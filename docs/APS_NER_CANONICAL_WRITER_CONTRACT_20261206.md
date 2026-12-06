@@ -50,6 +50,10 @@ Ta 的原始 APS 元数据明确给出关联 `arXiv:2505.22274`，该元数据�
 没有进行题名或公式推断、建立假 preprint 行、补填 active 生命周期或接受任何新身份绑定。
 已增加公共路由与元数据保管链的离线边界验证，8 项通过。
 缺失的 work/material/sample 绑定必须按真实来源核实；不能因为合成 catalogue fixture 验证成功而填成真实已审绑定。
+现已按真实 Ta 来源生成 [来源限定 catalogue 提案](APS_NER_CATALOGUE_PROPOSAL_CONTRACT_20261206.md)。
+原提案保留 pending 身份、unknown 生命周期和两个来源样品，不能作为 accepted/active 的 writer 输入。
+追加的行政审查/注册组件以明确的登记 current 状态形成有时效的独立评估，保留作者与受限证据；
+同一事务重验本地负面状态、目标/schema/行哈希和备份后才可产生真实 writer 绑定，没有生产注册或写入。
 
 当前主线隔离 PostgreSQL 验证共 19 项通过：包含真实保留 Ta 来源两条、合成目标 catalogue、
 真实外层提交后新 session 重放新增 0（含 source registry）、未知磁场/压力、PDF 原图 occurrence 与科学资格无损，
@@ -74,6 +78,9 @@ Ta 的原始 APS 元数据明确给出关联 `arXiv:2505.22274`，该元数据�
 完整 TypeScript 两次分别在 320/448 MiB V8 heap 限制下内存耗尽；日志及退出码保留，不能宣称类型检查或完整构建通过。
 448 MiB 工人峰值 RSS 632029184 字节，低于 768 MiB 软线，无系统应急；先准备其他组件和独立 CI 检查，
 不继续提高 Mac 内存或重复同样的 monolithic 检查，也不解除发布门槛。
+上述为历史 Mac 检查。已推送的 `7549619bc1ca7def2b5c855b6819252922e83394` 在独立 CI 中
+完成前端 types/build、mobile E2E、API offline 和迁移检查，完整 Test 与 Security 均为 success。
+追加的 catalogue 提案、行政审查/注册脚本及其合同不在该提交的 CI 范围内，须按自身提交独立检查；没有生产部署。
 
 ## 目标身份与来源
 

@@ -203,6 +203,25 @@ async def _catalogue(db, plan):
         and work["publication_status"] in {"active", "corrected"},
         "inactive_or_unknown_source_work",
     )
+    from services.source_lifecycle import (
+        resolve_paper_lifecycle,
+        resolve_work_lifecycle,
+    )
+    from services.source_lifecycle_status import lifecycle_review_required
+
+    paper_lifecycle = (await resolve_paper_lifecycle(db, [paper["id"]])).get(
+        paper["id"]
+    )
+    work_lifecycle = (await resolve_work_lifecycle(db, [str(work["id"])])).get(
+        str(work["id"])
+    )
+    require(
+        paper_lifecycle is not None
+        and work_lifecycle is not None
+        and not lifecycle_review_required(paper_lifecycle)
+        and not lifecycle_review_required(work_lifecycle),
+        "source_lifecycle_review_hold",
+    )
     require(snapshot["status"] == "building", "private_building_snapshot_required")
 
 
@@ -277,9 +296,17 @@ async def apply(db, root, request, *, dry_run=True):
         set(request["target"]) == {"identity_sha256", "schema_sha256"},
         "pinned_target_preflight_required",
     )
+    require(
+        (await db.execute(sa.text("SHOW transaction_isolation"))).scalar_one()
+        == "serializable",
+        "serializable_required",
+    )
     plan = prepare(root, request)
     transaction = await db.begin_nested()
     try:
+        # Match catalogue/source-governance lock order before the APS lock.
+        for name in ("research_integrity", "research_publication", "source_lifecycle"):
+            await db.execute(sa.text(f"SELECT public.sclib_{name}_lock_v1()"))
         await db.execute(sa.text("SELECT pg_advisory_xact_lock(1002402)"))
         # Static identifiers only. Stabilize the schema before comparing the
         # frozen fingerprint and acquiring the exact existing catalogue rows.

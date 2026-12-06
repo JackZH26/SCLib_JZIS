@@ -357,7 +357,9 @@ def run_case(url, scenario):
     from sqlalchemy.pool import NullPool
 
     async def run():
-        engine = create_async_engine(url, poolclass=NullPool)
+        engine = create_async_engine(
+            url, poolclass=NullPool, isolation_level="SERIALIZABLE"
+        )
         session = async_sessionmaker(engine, expire_on_commit=False)
         try:
             await scenario(session)
@@ -365,6 +367,30 @@ def run_case(url, scenario):
             await engine.dispose()
 
     asyncio.run(run())
+
+
+def test_postgres_writer_rejects_read_committed_before_source_replay(
+    isolated, monkeypatch
+):
+    def unexpected_prepare(*args):
+        raise AssertionError("Source replay must follow the isolation check")
+
+    monkeypatch.setattr(writer, "prepare", unexpected_prepare)
+
+    async def scenario(factory):
+        async with factory() as db:
+            await db.connection(
+                execution_options={"isolation_level": "READ COMMITTED"}
+            )
+            with pytest.raises(ValueError, match="serializable_required"):
+                await writer.apply(
+                    db,
+                    None,
+                    {"target": {"identity_sha256": "a" * 64, "schema_sha256": "b" * 64}},
+                    dry_run=False,
+                )
+
+    run_case(isolated, scenario)
 
 
 def test_postgres_commit_then_replay_adds_zero_and_registry_remains_unresolved(
