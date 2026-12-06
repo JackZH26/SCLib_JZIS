@@ -1,0 +1,140 @@
+{
+  "feature": "SCLib Discovery: strong-bond metallization",
+  "paper_repository": "https://github.com/JackZH26/strong-bond-metallization-limgalo2b2",
+  "paper_commit": "069d5e7c6563e427456e3b7c1594d7a5c6e37324",
+  "na_source_commit": "36eb693216f49815bdf1ab0a9774aa93d654b765",
+  "preprint": "https://zenodo.org/records/24893810",
+  "files": [
+    {
+      "path": "figures/Fig1_workflow.svg",
+      "sha256": "3a1cb8bb5be337ae7ad5e13b282cfca4a78977fe3cdc3fc1e2cfd1a79f2860d7",
+      "bytes": 23919
+    },
+    {
+      "path": "figures/Fig2_structure.svg",
+      "sha256": "d553144a89e25b17dc707a08c55a279db33ecca8846898e3dbbe5e50e555e12f",
+      "bytes": 220413
+    },
+    {
+      "path": "figures/Fig3_electronic.svg",
+      "sha256": "fe1a5e506327b1f01cca04e536d7e6d0d592fcb6a8193c5dbec93f938605fd5f",
+      "bytes": 125620
+    },
+    {
+      "path": "figures/Fig4_fermi_surfaces.svg",
+      "sha256": "894263f6821028fdb091c86a1728fe38fb02124db1b9b61b69b32cc5049c7c5d",
+      "bytes": 1257271
+    },
+    {
+      "path": "figures/Fig5_phonon_epc.svg",
+      "sha256": "6ebc3246a9a7bb549a770041c903151d442a55a8daf8be58e6e72fe077f119b9",
+      "bytes": 118014
+    },
+    {
+      "path": "figures/Fig6_pairing.svg",
+      "sha256": "a1a7bca0aa7d222516a57710c9f2d84bcc9a0f7d6ed6c4df0d34191c06c1a14a",
+      "bytes": 19712
+    },
+    {
+      "path": "figures/Fig7_stability.svg",
+      "sha256": "a9bcb31be07d3e27d4ca6b845182f9ee2e301fb937cfd2a1b26e5c24e8fc4db3",
+      "bytes": 30024
+    },
+    {
+      "path": "figures/FigS11_fingerprints.svg",
+      "sha256": "0ca9733df353c5a2a23b4323f93a67a93abd6a2fa0e7b765b3ae11f1e1faffe7",
+      "bytes": 23392
+    },
+    {
+      "path": "figures/FigS6_li2_phonon.svg",
+      "sha256": "6a39c0bbe10625454d80baa84cc9edc6d6f27fd528a1d1e11e51248686cd4530",
+      "bytes": 111347
+    },
+    {
+      "path": "figures/FigS7_broadening.svg",
+      "sha256": "83982a24416c05eda5ee4ee8466b42f989b0b105803542e61b3f77b811905077",
+      "bytes": 26576
+    },
+    {
+      "path": "figures/FigS8_independent_phonon.svg",
+      "sha256": "2f4a5a186d1c0f7f4a98165142c1524d382fc114a6abc4ee9d43cb31705e4d92",
+      "bytes": 117769
+    },
+    {
+      "path": "models/Fermi_surfaces_v11.html",
+      "sha256": "bc3e4932b35707c39a81ad20f5713ad6230a6025587f30f01065ff9deaf65ef9",
+      "bytes": 6706432
+    },
+    {
+      "path": "models/LiMgAlO2B2_S2.html",
+      "sha256": "104cf1384882e839d23636429fd2315226ebc78421275b3e1d40eac67cb58242",
+      "bytes": 64156
+    },
+    {
+      "path": "models/li-geometry.json",
+      "sha256": "067a3dc479158d3d5eb033026f0778fa95b42a44e59a09db41d0ef41ba290f1d",
+      "bytes": 99986
+    },
+    {
+      "path": "models/na-conventional-geometry.json",
+      "sha256": "33128f32bfb4bc93ffb22973e2c4655bc2eba45433f763ebbec4073d451e8362",
+      "bytes": 55642
+    },
+    {
+      "path": "models/na-geometry.json",
+      "sha256": "e86aad3e61768405efdc865eb239978fffb6430bd65d1a350013720b80d0d86c",
+      "bytes": 20998
+    },
+    {
+      "path": "papers/Zhou_From_Strong_Bond_Metallization_To_LiMgAlO2B2_Mechanistic_Large_Language_Model_And_Lightweight_DFT_Co_Design_Of_Polar_Aluminum_Oxyboride_Superconductor_Candidates_2026.pdf",
+      "sha256": "789fce0b46dddb3e14f62f0e3b9612977617c97b327ced37b19147d4ff5e3933",
+      "bytes": 1391275
+    },
+    {
+      "path": "papers/Zhou_From_Strong_Bond_Metallization_To_LiMgAlO2B2_Mechanistic_Large_Language_Model_And_Lightweight_DFT_Co_Design_Of_Polar_Aluminum_Oxyboride_Superconductor_Candidates_Supplementary_Information_2026.pdf",
+      "sha256": "4b003e3ab10bb44edf56f2f9cb8aebdc2184f6c8c82ba95525544fa79aab006e",
+      "bytes": 631551
+    },
+    {
+      "path": "sources/RESEARCH_LICENSE.txt",
+      "sha256": "f9aa827df47a7e89fc2c40d9de6305da1f32f2382d6aeec045f69f4a6133e76e",
+      "bytes": 1929
+    },
+    {
+      "path": "sources/SCIENTIFIC_CONTRACT.md",
+      "sha256": "5f270f3025396b2f00095f564977eb7f24db2c840caf4e20ab94cad0d4ae22b8",
+      "bytes": 7310
+    },
+    {
+      "path": "sources/na-o3-evidence.json",
+      "sha256": "b0bd2568459f9b1568bba9b68c54d41d7e11a01082088fc54ce3a556adefced4",
+      "bytes": 8410
+    },
+    {
+      "path": "structures/LiMgAlO2B2_S2_PBE.cif",
+      "sha256": "846a867f7e412b81b555c355944176c264ff916f15687b45a5c364a5aeb36bc3",
+      "bytes": 1131
+    },
+    {
+      "path": "structures/LiMgAlO2B2_S2_PBEsol.cif",
+      "sha256": "aebe93f1430787e8e6b08e631b8fc0f70c39997cf1867c372fc5f34f621a7182",
+      "bytes": 1126
+    },
+    {
+      "path": "structures/NaMgAlO2B2_O3_Niggli_PBEPAW_T389.cif",
+      "sha256": "7f0b2471ab783cc3e3cb55079e8a1ea509423992b8684099b697fe64d8890bbd",
+      "bytes": 1250
+    },
+    {
+      "path": "structures/NaMgAlO2B2_O3_R3m_conv21_PBE_PAW_T389.cif",
+      "sha256": "43162bea23c8be71ec0d6c355df4f9d44906e6ebb2d91cbef20dd296af062418",
+      "bytes": 1758
+    },
+    {
+      "path": "structures/NaMgAlO2B2_O3_R3m_conv21_PBEsol_ONCV_T389.cif",
+      "sha256": "cff0cc7d06c04901bba3891d153b14ed0d6c3e7984f515262124f56a364264ca",
+      "bytes": 1758
+    }
+  ],
+  "prepared_on": "2026-12-06"
+}

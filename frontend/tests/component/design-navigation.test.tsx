@@ -1,49 +1,35 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { DiscoveryNav } from "@/components/DiscoveryNav";
 import DiscoveryPage from "@/app/discovery/page";
 import { Brand } from "@/components/Brand";
 
-const route = vi.hoisted(() => ({ pathname: "/timeline" }));
-vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
-vi.mock("@/components/discovery/DiscoveryCandidatesContent", () => ({ DiscoveryCandidatesContent: () => <p>Source catalogue</p> }));
-beforeEach(() => { route.pathname = "/timeline"; });
+// Browser tests exercise actual geometry loading and controls. This suite checks
+// the independently usable server article and site navigation.
+vi.mock("@/components/discovery/editorial/ResearchEnhancer", () => ({ ResearchEnhancer: () => null }));
 
 describe("SCLib research navigation", () => {
-  it("keeps Discovery tools separate from the independent Timeline", () => {
+  it("keeps documentation reachable on its own canonical routes", () => {
     render(<DiscoveryNav />);
-    expect(screen.getByRole("navigation", { name: "Discovery" })).toBeVisible();
-    expect(screen.queryByRole("link", { name: "TcTimeline" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Candidates" })).toHaveAttribute("href", "/discovery#candidates");
-    expect(screen.getByRole("link", { name: "Data & methodology" })).toHaveAttribute("href", "/discovery#data-methodology");
-    expect(screen.getByRole("link", { name: "API reference" })).toHaveAttribute("href", "/discovery#api-reference");
+    expect(screen.getByRole("navigation", { name: "Research and documentation" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Discovery" })).toHaveAttribute("href", "/discovery");
+    expect(screen.getByRole("link", { name: "Data & methodology" })).toHaveAttribute("href", "/docs/data");
+    expect(screen.getByRole("link", { name: "API reference" })).toHaveAttribute("href", "/docs/api");
   });
-  it("provides a usable overview with explicit scientific limits", () => {
+  it("renders research and scientific limits without waiting for a research API", () => {
     render(<DiscoveryPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Discovery");
-    expect(screen.getByRole("heading", { name: "Candidates" })).toBeVisible();
-    expect(screen.getByText(/not probabilities of superconductivity or confirmed discoveries/)).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Strong-bond metallization");
+    expect(screen.getByText(/Synthesis and superconductivity have not been experimentally verified/)).toBeVisible();
+    expect(screen.getByRole("tab", { name: /NaMgAlO2B2/ })).toBeVisible();
+    expect(document.querySelector(".byline")).toBeNull();
+    expect(document.querySelector("#discovery-source-candidates")).toBeNull();
   });
-  it("keeps all three sections in one page and opens documentation only on request", () => {
-    route.pathname = "/discovery";
+  it("publishes the eight research chapters with distinct preprint and Na evidence", () => {
     render(<DiscoveryPage />);
-    const sections = Array.from(document.querySelectorAll("main > section")).map(node => node.id);
-    expect(sections).toEqual(["candidates", "data-methodology", "api-reference"]);
-    expect(screen.queryByRole("link", { name: "TcTimeline" })).not.toBeInTheDocument();
-    const data = screen.getByText("Read data and methodology").closest("details")!;
-    const api = screen.getByText("Read API reference").closest("details")!;
-    expect(data.open).toBe(false); expect(api.open).toBe(false);
-    const nav = screen.getByRole("link", { name: "Data & methodology" });
-    expect(nav).toHaveAttribute("href", "#data-methodology");
-    fireEvent.click(nav);
-    expect(nav).toHaveAttribute("aria-current", "location");
-    expect(data.open).toBe(false);
-    fireEvent.click(data.querySelector("summary")!);
-    expect(screen.getByRole("heading", { name: "Coverage and updates" })).toBeVisible();
-    fireEvent.click(api.querySelector("summary")!);
-    expect(screen.getByRole("heading", { name: "Quick start" })).toBeVisible();
-    expect(api.querySelectorAll("details").length).toBeGreaterThan(0);
-    expect(Array.from(api.querySelectorAll("details")).every(item => !item.open)).toBe(true);
+    const nav = document.querySelector(".chapter-nav") as HTMLElement;
+    expect(within(nav).getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("#"))).toHaveLength(8);
+    expect(screen.getAllByRole("link", { name: /Read the preprint/ })[0]).toHaveAttribute("href", "https://zenodo.org/records/24893810");
+    expect(screen.getByRole("link", { name: /Na-O3 evidence record/ })).toHaveAttribute("href", "/discovery-research/sources/na-o3-evidence.json");
   });
   it("gives the approved brand an accessible name", () => {
     render(<Brand />);

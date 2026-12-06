@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 const researchRoutes = [
   { href: "/materials", title: "Materials", description: "Reported properties, measurement conditions and original sources." },
-  { href: "/discovery", title: "Discovery", description: "Candidate hypotheses, research evidence and data access." },
+  { href: "/discovery", title: "Discovery", description: "Crystal structures, research methods and first-principles evidence." },
 ];
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
