@@ -123,3 +123,13 @@
 唯一尚未调用的剩余 20 篇属于批次 `8de095...`，完整 sheet 有 3 个 eligible 案例。v4 计划为 **1 次请求**，原文 4,833 字符，保守输入上界 33,249、输出上限 12,000，最坏预留 **$0.014312250**。新 review 引用使用独立的 `…-v4.json` 路径；尚未创建，也未调用 API。原失败批次的两个未调用 chunk 不进入此范围。
 
 20 项恢复范围/精确故障/旧调用与孤立目录拒绝检查通过；真实规划与旧回执重放在资源监督下耗时 18.07 秒，平均 CPU 0.583 核，峰值 RSS 209.38 MiB。原 ledger、控制、status、审核指针和里程碑保持不变，累计理论费用仍 $5.126117975。当前 native capsule 固定 ce79，新候选尚不兼容该固定值；外部来源校验 worker 的哈希已单独核对且未改，不能把它误认为 NER manifest 内的文件，也不能直接改 pin 宣称兼容。执行计划仍为 `execution_ready=false`，尚需受限恢复事务、故障恢复边界及最终 capsule 兼容验证。
+
+### 负面案例已追溯到原始抽取与字段绑定
+
+`aps_ner_quality_trace.py` 对 10 个已完成来源绑定的负面案例，以及失败返回内的 2 个未接受案例进行了只读追踪。它核对原包、bundle、scope、请求/响应、packet 和候选哈希，用原 ce79 编译器重新生成 8 个抽取窗口的候选，结果与留存文件完全一致。失败返回内的判断继续单列，未成为有效科学判定。报告为 `e2c8182824c2596dc2943caf786c49ea850530dcfe8ac78d60fa1302d845391e`。
+
+VP 的三个案例确有一个可明确定位的字段绑定缺口：模型原始 `method_raw` 为 `high-pressure electrical resistance measurements`，在提供给模型的阅读窗口中均有唯一逐字匹配，但不在模型选中的 evidence 引文中，故编译器将其置空。当前唯一文字补充绑定覆盖 context、criterion 和部分 pressure statement，没有覆盖 method。原 evidence 实际也保留了 van der Pauw、无传压介质和准单轴 c 轴相关原文，不能说所有这些文字在原始抽取中消失；问题包括结构字段表达及其归属是否充分。可准备一个独立版本的精确方法文字绑定修复，严格限于同一已提供窗口的唯一位置，并保留原负面结果。仅补上该方法文字并不能证明压力条件已修复或这三个案例已通过审核。
+
+其余两类问题更早发生在模型输出：`10.1103/clbr-64nf` 的原始 pressure quantity 已为 exact、approximate=false，虽然原 pressure statement 写着 `around 28.0 GPa`；`10.1103/bgbf-b39l` 的原始 criterion 已是 Tc=11.2 K 的陈述。此次 12 个案例的 pressure quantity 从原始 Fact 到候选图均未丢失或改变，不能用修改投影器来掩盖原始近似/判据冲突。NbN 和 KV3Sb5 的 measured→observed 是既有映射，归属疑问仍需原文审查，不能改 enum 就宣称解决。
+
+本次真实回放在监督下耗时 6.12 秒，平均 CPU 0.302 核，峰值 RSS 136.38 MiB。账本、控制、status、审核指针、完成时点和 active release 前后不变，新增 API、下载和删除均为零。它只定位返工来源，没有应用修复、恢复生产或形成新的科学验收；完整链路仍未达到可报告的 40–60 篇/小时。
