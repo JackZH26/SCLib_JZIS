@@ -104,6 +104,32 @@ def retain(root, prefix, value):
     return dict(report_path=str(path), report_sha256=pin)
 
 
+def publish_reference(root, reference):
+    """Local metadata only; no import from the separate frozen NER package."""
+    path = Path(reference["report_path"])
+    if (
+        set(reference) != {"report_path", "report_sha256"}
+        or not path.is_relative_to(root / "reports")
+        or path.resolve(strict=True) != path
+        or digest(json.loads(path.read_bytes())) != reference["report_sha256"]
+    ):
+        raise ValueError("Retained native observation reference changed")
+    pointer = root / "state/campaign/private-native-transport-current.json"
+    if pointer.parent.resolve(strict=True) != pointer.parent:
+        raise ValueError("Native metadata directory changed")
+    fd, temporary = tempfile.mkstemp(prefix=".native-current-", dir=pointer.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(json.dumps(reference, indent=2).encode())
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, pointer)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def transmit(value, host):
     data = canonical(value)
     if len(data) > LIMIT:
@@ -229,11 +255,7 @@ def worker(mode):
         published=False,
     )
     reference = retain(ROOT, "aps-private-native-transport-", result)
-    from ingestion.materials_ner.aps_resources import write_state
-
-    write_state(
-        ROOT / "state/campaign/private-native-transport-current.json", reference
-    )
+    publish_reference(ROOT, reference)
     print(json.dumps(reference))
     if code:
         raise SystemExit(code)

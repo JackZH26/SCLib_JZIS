@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import sys
+import json
 
 import pytest
 
@@ -9,6 +10,7 @@ SITE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(SITE / x) for x in ("scripts", "api", "ingestion")]
 import aps_ner_native_host as host  # noqa:E402
 import aps_ner_native_worker as worker  # noqa:E402
+import aps_ner_native_transport as transport  # noqa:E402
 import materials_aps_native_intake as intake  # noqa:E402
 from services.source_registry import provenance_sha256 as digest  # noqa:E402
 from test_aps_native_intake import seed, build  # noqa:E402
@@ -96,6 +98,33 @@ def test_one_job_uses_stdin_existing_image_readonly_mounts_and_only_named_databa
         "postgresql://" in item for item in argv
     )
     assert not any(item in {"--privileged", "--network=host", "-p"} for item in argv)
+
+
+def test_local_observation_pointer_is_atomic_without_importing_frozen_ingestion(
+    tmp_path, monkeypatch
+):
+    import builtins
+
+    (tmp_path / "reports").mkdir()
+    (tmp_path / "state/campaign").mkdir(parents=True)
+    reference = transport.retain(
+        tmp_path, "observation-", {"synthetic": "verified private response"}
+    )
+    original = builtins.__import__
+
+    def checked_import(name, *args, **kwargs):
+        if name.startswith("ingestion"):
+            raise AssertionError(
+                "The API parent must not load frozen ingestion helpers"
+            )
+        return original(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", checked_import)
+    transport.publish_reference(tmp_path, reference)
+    pointer = tmp_path / "state/campaign/private-native-transport-current.json"
+    assert json.loads(pointer.read_bytes()) == reference
+    assert pointer.stat().st_mode & 0o777 == 0o600
+    assert not list(pointer.parent.glob(".native-current-*"))
 
 
 def request(plan, capsule, mode, backup=None):

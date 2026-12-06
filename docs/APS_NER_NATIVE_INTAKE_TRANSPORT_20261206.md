@@ -46,6 +46,7 @@ the deployed API files stay intact. The job has no published port, all capabilit
 and only the existing database URL supplied in VPS process memory/environment. No database URL enters argv or returns to the Mac.
 Code files, manifests, source capsules and results stay private and content addressed. The Mac parent and frozen child share
 the existing CPU/RSS guard; software/source transfer is paced at 1 MiB/s.
+Local observation pointers use an atomic metadata writer in the API parent, without importing helpers from the separate frozen NER namespace.
 
 The initial CLI is limited to the explicitly reviewed figure slice. Other source-kind mappings require separate reviewed inputs;
 it does not silently classify tables or abstracts as prose. No original paper is downloaded or deleted by this transport.
