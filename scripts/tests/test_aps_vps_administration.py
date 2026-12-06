@@ -93,7 +93,7 @@ def test_database_secret_stays_in_vps_child_environment_and_endpoint_is_checked(
         NetworkSettings={"Networks": {"private": {"IPAddress": "192.0.2.2"}}},
         Config={"Env": ["POSTGRES_USER=backup_owner", "POSTGRES_PASSWORD=" + secret]},
     )
-    environment = host.pg_environment(context, database)
+    environment = host.pg_environment(context, database, "f" * 32)
     assert (
         environment["PGPASSWORD"] == secret
         and environment["PGDATABASE"] == "owned_fixture"
@@ -102,7 +102,108 @@ def test_database_secret_stays_in_vps_child_environment_and_endpoint_is_checked(
     assert "--dbname" not in host.pg_argv("pg_dump", "--no-password")
     database["NetworkSettings"]["Networks"]["private"]["IPAddress"] = "192.0.2.3"
     with pytest.raises(ValueError, match="endpoint_not_in_pinned_container"):
-        host.pg_environment(context, database)
+        host.pg_environment(context, database, "f" * 32)
+
+
+@pytest.mark.parametrize(
+    "program,environment,arguments,expected",
+    [
+        (
+            "pg_dump",
+            b"PGAPPNAME=sclib-aps-admin-fixture\0",
+            b"pg_dump\0--format=custom\0",
+            True,
+        ),
+        (
+            "pg_restore",
+            b"PGAPPNAME=sclib-aps-admin-fixture\0",
+            b"/usr/bin/pg_restore\0--list\0",
+            True,
+        ),
+        ("pg_dump", b"PGAPPNAME=unrelated-backup\0", b"pg_dump\0", False),
+        ("postgres", b"PGAPPNAME=sclib-aps-admin-fixture\0", b"postgres\0", False),
+        ("pg_dump", b"PGAPPNAME=sclib-aps-admin-fixture-extra\0", b"pg_dump\0", False),
+        (
+            "pg_dump",
+            b"PGAPPNAME=sclib-aps-admin-fixture\0",
+            b"unrelated-command\0",
+            False,
+        ),
+    ],
+)
+def test_only_exact_marked_backup_clients_are_owned(
+    program, environment, arguments, expected
+):
+    assert (
+        host.owned_client(program, environment, arguments, "sclib-aps-admin-fixture")
+        is expected
+    )
+
+
+@pytest.mark.parametrize("failure", ["timeout", "exit"])
+def test_backup_timeout_stops_only_marked_job_and_retains_partial_artifact(
+    tmp_path, monkeypatch, failure
+):
+    from types import SimpleNamespace
+    import subprocess
+
+    root = tmp_path / "private"
+    root.mkdir(mode=0o700)
+    monkeypatch.setattr(host, "ROOT", root)
+    database = dict(
+        NetworkSettings={"Networks": {"private": {"IPAddress": "192.0.2.2"}}},
+        Config={"Env": ["POSTGRES_USER=backup_owner"]},
+    )
+    monkeypatch.setattr(host, "inspect", lambda *args: database)
+    monkeypatch.setattr(
+        host.shutil, "disk_usage", lambda path: SimpleNamespace(free=1024**4)
+    )
+    context = dict(
+        user="api_role",
+        database_name="owned_fixture",
+        port=5432,
+        resolved_ips=["192.0.2.2"],
+    )
+    binding = {"synthetic": "test cluster"}
+    before = dict(
+        target={"identity_sha256": "a" * 64, "schema_sha256": "b" * 64},
+        backup_binding_sha256=host.digest(binding),
+        database_size_bytes=1,
+    )
+    value = dict(job_id="c" * 32, expected_database_container_id="d" * 64)
+
+    def run(command, **kwargs):
+        if "psql" in command:
+            return SimpleNamespace(returncode=0, stdout=host.canonical(binding))
+        assert (
+            "pg_dump" in command
+            and kwargs["env"]["PGAPPNAME"] == "sclib-aps-admin-" + value["job_id"]
+        )
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(host.subprocess, "run", run)
+    stopped = []
+
+    def stop(job, pin):
+        stopped.append((job, pin))
+        return [123]
+
+    monkeypatch.setattr(host, "terminate_owned_clients", stop)
+    with pytest.raises(
+        subprocess.TimeoutExpired if failure == "timeout" else ValueError
+    ):
+        host.make_backup(value, before, context)
+    folder = root / "backups" / value["job_id"]
+    assert (folder / "before.dump").is_file()
+    assert stopped == [(value["job_id"], value["expected_database_container_id"])]
+    receipt = json.loads((folder / "interrupted-client.json").read_bytes())
+    assert (
+        receipt["terminated_owned_pids"] == [123]
+        and receipt["partial_archive_retained"]
+    )
+    assert not (folder / "descriptor.json").exists()
 
 
 @pytest.mark.parametrize("case", ["reuse", "stale", "tampered"])

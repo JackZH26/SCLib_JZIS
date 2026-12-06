@@ -113,7 +113,7 @@ def transport(value, host_source):
                 if due > time.monotonic():
                     time.sleep(due - time.monotonic())
             process.stdin.close()
-            code = process.wait(timeout=1500)
+            code = process.wait(timeout=7500)
         except BaseException:
             if process.poll() is None:
                 process.terminate()

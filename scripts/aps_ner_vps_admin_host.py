@@ -5,12 +5,14 @@ No registration, migration, shell-supplied SQL, HTTP, deletion or public route.
 """
 
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -228,7 +230,8 @@ def api_probe(value, mode):
     return answer
 
 
-def pg_environment(context, database):
+def pg_environment(context, database, job_id):
+    require(re.fullmatch(r"[0-9a-f]{32}", job_id), "backup_job_marker")
     ips = {
         net.get("IPAddress") for net in database["NetworkSettings"]["Networks"].values()
     }
@@ -253,6 +256,7 @@ def pg_environment(context, database):
         PGDATABASE=context["database_name"],
         PGHOST="/var/run/postgresql",
         PGPORT=str(context["port"]),
+        PGAPPNAME="sclib-aps-admin-" + job_id,
     )
     return environment
 
@@ -274,6 +278,8 @@ def pg_argv(program, *args):
         "PGHOST",
         "-e",
         "PGPORT",
+        "-e",
+        "PGAPPNAME",
         "sclib-postgres",
         "nice",
         "-n",
@@ -281,6 +287,49 @@ def pg_argv(program, *args):
         program,
         *args,
     ]
+
+
+def owned_client(program, environment, arguments, marker):
+    return (
+        program in {"pg_dump", "pg_restore"}
+        and (b"PGAPPNAME=" + marker.encode()) in environment.split(b"\0")
+        and arguments.split(b"\0")[0].rsplit(b"/", 1)[-1] == program.encode()
+    )
+
+
+def terminate_owned_clients(job_id, database_pin):
+    inspect("sclib-postgres", database_pin)
+    marker = "sclib-aps-admin-" + job_id
+    rows = (
+        subprocess.check_output(
+            ["docker", "top", "sclib-postgres", "-eo", "pid,comm"], timeout=10
+        )
+        .decode()
+        .splitlines()[1:]
+    )
+    terminated = []
+    for row in rows:
+        fields = row.split()
+        if len(fields) != 2 or fields[1] not in {"pg_dump", "pg_restore"}:
+            continue
+        pid, program = int(fields[0]), fields[1]
+        process = Path("/proc") / str(pid)
+        try:
+            fd = os.pidfd_open(pid)
+            try:
+                if owned_client(
+                    program,
+                    (process / "environ").read_bytes(),
+                    (process / "cmdline").read_bytes(),
+                    marker,
+                ):
+                    signal.pidfd_send_signal(fd, signal.SIGTERM)
+                    terminated.append(pid)
+            finally:
+                os.close(fd)
+        except (ProcessLookupError, FileNotFoundError):
+            continue
+    return terminated
 
 
 def existing_backup(target, now):
@@ -336,7 +385,7 @@ def remember_backup(descriptor):
 
 def make_backup(value, before, context):
     database = inspect("sclib-postgres", value["expected_database_container_id"])
-    environment = pg_environment(context, database)
+    environment = pg_environment(context, database, value["job_id"])
     sql = "SELECT json_build_object('cluster_identifier',system_identifier::text,'database_oid',(SELECT oid::text FROM pg_database WHERE datname=current_database()),'database_name',current_database(),'server_version',current_setting('server_version_num'),'server_port',current_setting('port')::integer) FROM pg_control_system()"
     identity = subprocess.run(
         pg_argv("psql", "--no-password", "-At", "-c", sql),
@@ -374,7 +423,7 @@ def make_backup(value, before, context):
     for path, command, source in (
         (
             archive,
-            pg_argv("pg_dump", "--format=custom", "--compress=1", "--no-password"),
+            pg_argv("pg_dump", "--format=custom", "--compress=0", "--no-password"),
             None,
         ),
         (listing, pg_argv("pg_restore", "--list"), archive),
@@ -391,14 +440,45 @@ def make_backup(value, before, context):
                     stdin=input_stream,
                     stdout=stream,
                     stderr=subprocess.PIPE,
-                    timeout=600,
+                    timeout=3600,
                 )
+            except BaseException as error:
+                stopped = terminate_owned_clients(
+                    value["job_id"], value["expected_database_container_id"]
+                )
+                retain(
+                    folder / "interrupted-client.json",
+                    canonical(
+                        dict(
+                            job_id=value["job_id"],
+                            error_type=type(error).__name__,
+                            terminated_owned_pids=stopped,
+                            partial_archive_retained=True,
+                        )
+                    ),
+                )
+                raise
             finally:
                 if source is not None:
                     input_stream.close()
             stream.flush()
             os.fsync(stream.fileno())
-        require(result.returncode == 0, "backup_client_failed_partial_retained")
+        if result.returncode != 0:
+            stopped = terminate_owned_clients(
+                value["job_id"], value["expected_database_container_id"]
+            )
+            retain(
+                folder / "interrupted-client.json",
+                canonical(
+                    dict(
+                        job_id=value["job_id"],
+                        error_type="NonZeroClientExit",
+                        terminated_owned_pids=stopped,
+                        partial_archive_retained=True,
+                    )
+                ),
+            )
+            require(False, "backup_client_failed_partial_retained")
     require(archive.open("rb").read(5) == b"PGDMP", "backup_custom_format")
     require(0 < listing.stat().st_size <= 16 * 1024**2, "backup_listing_size")
     require(
@@ -452,6 +532,10 @@ def main(raw):
     require(len(raw) <= LIMIT, "request_size")
     value = checked_request(json.loads(raw))
     private_directory(ROOT)
+    # Retain a VPS-side lease even if the Mac loses its SSH connection.
+    host_lock = (ROOT / "controller.lock").open("a")
+    os.chmod(ROOT / "controller.lock", 0o600)
+    fcntl.flock(host_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     require(shutil.disk_usage(ROOT).free >= 64 * 1024**3, "vps_free_floor")
     job = private_directory(ROOT / "jobs" / value["job_id"])
     retain(job / "request.json", canonical(value))
@@ -483,6 +567,12 @@ def main(raw):
 
 
 if __name__ == "__main__":
+
+    def interrupted(signum, frame):
+        raise ValueError("aps_vps_transport_backup_interrupted")
+
+    for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(signum, interrupted)
     try:
         print(json.dumps(main(sys.stdin.buffer.read(LIMIT + 1)), ensure_ascii=False))
     except Exception as error:
