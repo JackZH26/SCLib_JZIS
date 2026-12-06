@@ -8,6 +8,8 @@ Runtime adoption must use a new policy, new request hashes, and explicit scope.
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
+import json
 import re
 
 POLICY = "aps-row-bound-audit-output/1"
@@ -21,6 +23,19 @@ FIELDS = frozenset(
         "rationale",
     }
 )
+SOURCE_CHARS = 25000
+INPUT_BOUND = 60000
+INPUT_OVERHEAD = 1024
+
+
+def _canonical(value):
+    return json.dumps(
+        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    )
+
+
+def _digest(value):
+    return hashlib.sha256(_canonical(value).encode()).hexdigest()
 
 
 def _cases(chunk):
@@ -122,3 +137,90 @@ def parse_records(output, chunk):
             raise ValueError("aps_row_audit_verdict_not_source_bound")
         result.append(deepcopy(row))
     return result
+
+
+def iter_chunks(cases, payload, request_body):
+    """Keep complete candidate anchors while partitioning every context character.
+
+    This opt-in partition has its own request policy. It never changes legacy
+    chunking or reuses a response across changed source/request identities.
+    """
+    if len({c["row_id"] for c in cases}) != len(cases):
+        raise ValueError("aps_row_audit_duplicate_case")
+
+    def fits(items):
+        if len(items) > 8:
+            return False
+        chunk = payload(items)
+        return (
+            sum(len(b["text"]) for b in chunk["contexts"].values()) <= SOURCE_CHARS
+            and len(_canonical(request_body(chunk)).encode()) + INPUT_OVERHEAD <= INPUT_BOUND
+        )
+
+    def split(case):
+        if fits([case]):
+            return [case]
+        base = {k: v for k, v in case.items() if k != "original_context"}
+        placeholder = {"index": 10**20, "count": 10**20}
+
+        def bounded(blocks):
+            return fits([{**base, "context_part": placeholder, "original_context": blocks}])
+
+        if not bounded([]):
+            raise ValueError("aps_row_audit_core_and_anchors_exceed_budget")
+        groups, pending = [], []
+        for block in case["original_context"]:
+            source = block["text"]
+            metadata = {k: v for k, v in block.items() if k != "text"}
+            block_pin = _digest(block)
+
+            def fragment(start, end):
+                return {
+                    "original_block_sha256": block_pin,
+                    "original_block": metadata,
+                    "start_char": start,
+                    "end_char": end,
+                    "text": source[start:end],
+                }
+
+            start = 0
+            while True:
+                if bounded([*pending, fragment(start, len(source))]):
+                    pending.append(fragment(start, len(source)))
+                    break
+                low, high = start, len(source)
+                while low < high:
+                    mid = (low + high + 1) // 2
+                    if bounded([*pending, fragment(start, mid)]):
+                        low = mid
+                    else:
+                        high = mid - 1
+                if low == start and not pending:
+                    raise ValueError("aps_row_audit_context_metadata_exceeds_budget")
+                if low > start:
+                    pending.append(fragment(start, low))
+                    start = low
+                groups.append(pending)
+                pending = []
+        if pending:
+            groups.append(pending)
+        return [
+            {
+                **base,
+                "context_part": {"index": i + 1, "count": len(groups)},
+                "original_context": blocks,
+            }
+            for i, blocks in enumerate(groups)
+        ]
+
+    pending = []
+    for case in cases:
+        for part in split(case):
+            if pending and (
+                part["row_id"] in {c["row_id"] for c in pending} or not fits([*pending, part])
+            ):
+                yield payload(pending)
+                pending = []
+            pending.append(part)
+    if pending:
+        yield payload(pending)

@@ -107,3 +107,86 @@ def test_ambiguous_or_unbounded_requests_fail_before_schema_construction(fault):
         chunk["cases"] *= 5
     with pytest.raises(ValueError):
         audit.output_schema(chunk)
+
+
+def payload(cases):
+    contexts = {audit._digest(b): b for c in cases for b in c["original_context"]}
+    return {
+        "cases": [
+            {
+                **{k: v for k, v in c.items() if k != "original_context"},
+                "context_ids": [audit._digest(b) for b in c["original_context"]],
+            }
+            for c in cases
+        ],
+        "contexts": contexts,
+    }
+
+
+def request(chunk):
+    return {"input": audit._canonical(chunk), "schema": audit.output_schema(chunk)}
+
+
+@pytest.mark.parametrize("text", ["x" * 55000, '中文💎\\"\n' * 9000])
+def test_long_source_retains_every_character_and_complete_original_anchors(text):
+    chunk, _ = fixture()
+    case = {
+        **chunk["cases"][0],
+        "core_to_verify": {"pressure": "unknown"},
+        "original_context": [{"block_id": "b1", "locator": "body/p[1]", "text": text}],
+    }
+    before = deepcopy(case)
+    pieces = list(audit.iter_chunks([case], payload, request))
+    assert len(pieces) > 1
+    fragments = []
+    for piece in pieces:
+        assert sum(len(b["text"]) for b in piece["contexts"].values()) <= 25000
+        assert len(audit._canonical(request(piece)).encode()) + 1024 <= 60000
+        row = piece["cases"][0]
+        assert row["anchors"] == case["anchors"]
+        assert row["core_to_verify"] == case["core_to_verify"]
+        fragments.extend(piece["contexts"][key] for key in row["context_ids"])
+    cursor = 0
+    for block in fragments:
+        assert block["start_char"] == cursor
+        cursor = block["end_char"]
+        assert block["original_block_sha256"] == audit._digest(
+            case["original_context"][0]
+        )
+    assert cursor == len(text)
+    assert "".join(b["text"] for b in fragments) == text
+    assert case == before
+
+
+def test_shared_context_preserves_all_rows_and_caps_each_request_at_eight():
+    base = fixture()[0]["cases"][0]
+    source = [
+        {
+            **base,
+            "row_id": f"{i:064x}",
+            "original_context": [{"block_id": "b1", "text": "original source"}],
+        }
+        for i in range(10)
+    ]
+    pieces = list(audit.iter_chunks(source, payload, request))
+    assert [len(p["cases"]) for p in pieces] == [8, 2]
+    assert [c["row_id"] for p in pieces for c in p["cases"]] == [
+        c["row_id"] for c in source
+    ]
+    assert all(len(p["contexts"]) == 1 for p in pieces)
+
+
+def test_complete_request_budget_counts_schema_and_unbounded_anchors_fail():
+    case = {**fixture()[0]["cases"][0], "original_context": [{"text": "x" * 20000}]}
+
+    def large_request(chunk):
+        return {**request(chunk), "schema_metadata": "z" * 43000}
+
+    pieces = list(audit.iter_chunks([case], payload, large_request))
+    assert len(pieces) > 1
+    assert all(
+        len(audit._canonical(large_request(p)).encode()) + 1024 <= 60000 for p in pieces
+    )
+    case["anchors"]["a" * 64] = {"quote": "z" * 61000}
+    with pytest.raises(ValueError, match="core_and_anchors_exceed_budget"):
+        list(audit.iter_chunks([case], payload, request))
