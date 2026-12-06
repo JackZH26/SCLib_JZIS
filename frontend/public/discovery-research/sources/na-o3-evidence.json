@@ -6,7 +6,6 @@
   "source_repository": "JackZH26/al-o-superconductivity",
   "source_commit": "36eb693216f49815bdf1ab0a9774aa93d654b765",
   "source_date": "2026-12-04",
-  "method": "QE 7.5 + PseudoDojo v0.4 SR Standard PBEsol-ONCVPSP (88/704 Ry, Norm-Conserving), Niggli 7-atom R3m cell, nosym=.true.",
   "q_grid": [
     3,
     3,
@@ -307,5 +306,7 @@
       "sha256": "ad332f262ee013b4a7f5997514d9fcec9e3120a63f132e50959ea6301177a5aa"
     }
   ],
-  "summary_prepared_on": "2026-12-06"
+  "summary_prepared_on": "2026-12-06",
+  "epc_and_phonon_method": "QE 7.5 + PseudoDojo v0.4 SR Standard PBEsol-ONCVPSP (88/704 Ry, Norm-Conserving), Niggli 7-atom R3m cell, nosym=.true.",
+  "method_scope_note": "The PBEsol method and meshes describe EPC and phonon records. Defect, antisite, finite-pool and epitaxial results are separate T389 calculations, not PBEsol EPC outputs."
 }

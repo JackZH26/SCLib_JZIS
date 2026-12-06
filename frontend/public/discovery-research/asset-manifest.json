@@ -107,8 +107,8 @@
     },
     {
       "path": "sources/na-o3-evidence.json",
-      "sha256": "b0bd2568459f9b1568bba9b68c54d41d7e11a01082088fc54ce3a556adefced4",
-      "bytes": 8410
+      "sha256": "caef0516f07e500e1d8ecb34fa140cf19161d84078c38175f3aad4ff4f9f97f9",
+      "bytes": 8621
     },
     {
       "path": "structures/LiMgAlO2B2_S2_PBE.cif",
