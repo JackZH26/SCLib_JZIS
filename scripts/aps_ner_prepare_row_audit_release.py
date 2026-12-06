@@ -13,13 +13,14 @@ from aps_ner_prepare_throughput_release import raw_json, replace_once
 PARENT = "ce799db48b3c3964458bb3bbd60ca1f04d469d953b6cd4b1b2711ab664ec0545"
 PACKAGE = "ingestion/ingestion/materials_ner/"
 MODULE = PACKAGE + "aps_row_audit_schema.py"
+PARTIAL_MODULE = PACKAGE + "aps_partial_audit.py"
 
 
 def pin(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def transform(content, module):
+def transform(content, module, partial_module):
     changed = dict(content)
     value = content[PACKAGE + "aps_ner_audit.py"]
     replacements = [
@@ -101,6 +102,9 @@ def transform(content, module):
     if MODULE in changed:
         raise ValueError("aps_row_audit_module_already_exists")
     changed[MODULE] = module
+    if PARTIAL_MODULE in changed:
+        raise ValueError("aps_partial_audit_module_already_exists")
+    changed[PARTIAL_MODULE] = partial_module
     for name, raw in changed.items():
         if name.endswith(".py"):
             compile(raw, name, "exec")
@@ -128,7 +132,8 @@ def prepare(root):
             raise ValueError("aps_row_audit_parent_file_changed")
         content[name] = raw
     module = Path(__file__).resolve().parents[1] / MODULE
-    candidate = transform(content, module.read_bytes())
+    partial_module = Path(__file__).resolve().parents[1] / PARTIAL_MODULE
+    candidate = transform(content, module.read_bytes(), partial_module.read_bytes())
     if shutil.disk_usage(root).free < 100 * 1024**3 + 2 * sum(
         map(len, candidate.values())
     ):
@@ -155,7 +160,7 @@ def prepare(root):
         parent_release=PARENT,
         release=release.name,
         changed_files=sorted(k for k in content if content[k] != candidate[k]),
-        added_files=[MODULE],
+        added_files=[MODULE, PARTIAL_MODULE],
         file_count=len(candidate),
         installed=False,
         controls_unchanged=True,
