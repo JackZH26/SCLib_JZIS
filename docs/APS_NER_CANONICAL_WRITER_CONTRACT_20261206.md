@@ -149,6 +149,10 @@ API/UI 均未部署，下载/ML、真实 catalogue 绑定与实际目标的 writ
 
 ## 事务与验收
 
+新 [私有 source/native 传输合同](APS_NER_NATIVE_INTAKE_TRANSPORT_20261206.md) 将 fresh Mac 来源验证与 VPS SQL 分开，
+在同一外层事务中注册 catalogue、取得真实绑定后再准备 pending canonical 行。
+默认跨主机 verify 是只读；dry-run 临时插入与 write-pending 均保留真实备份、最终 schema 和全部来源/科学门槛。
+
 - 默认在隔离环境演练。真实目标先只读 preflight；有明确的 schema/身份、备份和回滚证据后，才执行有限写入。
 - 同一事务内获取 advisory lock、锁定并重验 catalogue 行、逐项 insert-or-verify、完整关系读回。
   任何冲突或 readback 差异回滚全部计划；不能用 `ON CONFLICT DO NOTHING` 掩盖其他唯一键或内容冲突。

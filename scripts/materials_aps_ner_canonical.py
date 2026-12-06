@@ -38,8 +38,6 @@ require(
 )
 
 
-
-
 async def _catalogue(db, plan):
     b = plan["bindings"]
     selected = {}
@@ -201,6 +199,29 @@ async def apply(db, root, request, *, dry_run=True):
         "serializable_required",
     )
     plan = prepare(root, request)
+    return await _apply_prepared_plan(db, plan, request["target"], dry_run=dry_run)
+
+
+async def _apply_prepared_plan(db, plan, target, *, dry_run=True):
+    """Internal SQL half; only the fresh-source wrapper or private capsule caller.
+
+    No public route or model request may invoke this with a cached JSON plan.
+    The composite caller validates its authenticated, freshly verified source
+    and computes these rows from the catalogue returned in this transaction.
+    """
+    require(
+        type(dry_run) is bool and db.in_transaction(),
+        "explicit_outer_transaction_required",
+    )
+    require(
+        set(target) == {"identity_sha256", "schema_sha256"},
+        "pinned_target_preflight_required",
+    )
+    require(
+        (await db.execute(sa.text("SHOW transaction_isolation"))).scalar_one()
+        == "serializable",
+        "serializable_required",
+    )
     transaction = await db.begin_nested()
     try:
         # Match catalogue/source-governance lock order before the APS lock.
@@ -217,7 +238,7 @@ async def apply(db, root, request, *, dry_run=True):
             )
         )
         require(
-            await target_identity(db) == request["target"],
+            await target_identity(db) == target,
             "target_identity_or_schema_changed",
         )
         await _catalogue(db, plan)
