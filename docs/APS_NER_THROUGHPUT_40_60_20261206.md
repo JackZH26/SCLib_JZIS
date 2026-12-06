@@ -101,3 +101,13 @@
 新增 14 项纯聚合检查和 12 项冻结运行包检查共 **26 项通过**，覆盖分段缺失、90% 边界、负面保留、原请求/费用变更、孤立 attempt、复用 extraction 响应及退役证明篡改。第一次测试暴露了 fixture 中共享上下文自动去重和遗漏价格版本的问题，已修正 fixture；失败日志保留。通过轮次平均 CPU 0.563 核、峰值 RSS 105.59 MiB，真实账本、控制文件和 active release 保持不变。
 
 新候选包 `2880275f969a8ab4d60d73c8ef2a5e6ade818f48074b7cc7f56b3f7afa13ac65` 为 258 个文件；上一候选的 257 个文件字节完全相同，只新增只读清单模块，未激活。真实回放报告 SHA 为 `e6b950d40dcb0d351d5e6b25fce58f06afe47fa563952d67500f90ecff9fb6eb`。没有新增 API 请求、下载、删除或科学验收。仍需实现显式的“不完整来源审核且整批隔离”控制器分支，并验证下游覆盖诊断、续批和发布入口不会把它当作完整审核；完成这些检查后才能处理真实失败回执。
+
+### 不完整审核的隔离记录和下游门槛
+
+候选组件 `aps_incomplete_quarantine.py` 现提供独立的 `aps-incomplete-source-quarantine/1` 记录。记录前须重建完整 sheet、核对所有原包和候选来源、复用逐请求证据，并确认原批次即使取乐观上界也无法达到 90%。所有行均保守隔离，已核和未核案例分开记录。malformed 请求尚处于 hold 时只能生成方案；只有既有退役证明通过严格校验后，才能登记到独立的 `incomplete-audits` 与 `incomplete-audit-current`，不写科学审核 final-decision、evaluation 或 handoff。
+
+候选控制器可重放该记录后跳过其付费审核，并在其他批次结束时进入 `awaiting_incomplete_source_resolution`。它不写 `source_audit_completed`，完整链路速率保持空值。来源评价、完整审核复用、覆盖诊断、400→500 准入/应用及完成时点均增加了显式阻断；private handoff 重放也会经过同一来源门槛。旧控制器对于真实 `held` 状态的启动限制保持不变，本轮尚未增加或执行恢复入口。
+
+24 项冻结运行包检查通过，含未退役请求拒绝登记、注册与回放幂等、费用行变化、原负面保留、旧 packet/context 拒绝、损坏指针、8 个实际下游入口和 private handoff 阻断，以及正常完整批次路径不变。真实批次全部 98 行完成离线 sheet 重建：来源审核已核 9 个、未核 6 个，另 83 个不属于 eligible 审核样本；98 行隔离只是方案，**没有在真实状态中登记**。监督运行约 12.55 秒，平均 CPU 0.576 核，峰值 RSS 158.12 MiB。
+
+新候选包 `7d6e1bcac6546d3266d459343f11d9f26befcec3b9ce9c0345d400c819ef0cef` 共 259 文件；新增隔离模块，并在上一候选的 controller、cohort500、review、coverage 四个文件加入分支/门槛，其他原文件不变。预览报告 SHA `7fc1a5a31f28be911c88e8f8d900b45c840007f13fafec7dcc965010f1775878`。active release 仍为 `ce799...`；真实 ledger、hold、控制文件、审核指针和完成时点不变，零 API 调用、下载和删除。下一步是形成受限恢复入口，明确原失败请求零重试、其他未调用批次的 v4 请求身份和费用边界，并完成恢复与 native 来源冻结包的兼容检查；本轮不视为已恢复 NER。

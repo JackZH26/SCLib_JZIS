@@ -14,6 +14,104 @@ PARENT = "ce799db48b3c3964458bb3bbd60ca1f04d469d953b6cd4b1b2711ab664ec0545"
 PACKAGE = "ingestion/ingestion/materials_ner/"
 MODULE = PACKAGE + "aps_row_audit_schema.py"
 PARTIAL_MODULE = PACKAGE + "aps_partial_audit.py"
+QUARANTINE_MODULE = PACKAGE + "aps_incomplete_quarantine.py"
+
+
+def transform_incomplete(content, module):
+    """Separate incomplete quarantine from scientific and throughput endpoints."""
+    changed = dict(content)
+    if QUARANTINE_MODULE in changed:
+        raise ValueError("aps_incomplete_quarantine_module_already_exists")
+    changed[QUARANTINE_MODULE] = module
+    name = "scripts/aps_ner_campaign.py"
+    value = changed[name]
+    value = replace_once(
+        value,
+        b"from ingestion.materials_ner import aps_resources as resources  # noqa: E402\n",
+        b"from ingestion.materials_ner import aps_resources as resources  # noqa: E402\n"
+        b"from ingestion.materials_ner import aps_incomplete_quarantine as incomplete  # noqa: E402\n",
+    )
+    value = replace_once(
+        value,
+        b'    """Replay a finalized complete audit for unchanged papers, without new requests."""\n',
+        b'    """Replay a finalized complete audit for unchanged papers, without new requests."""\n'
+        b"    incomplete.require_complete(root, batch)\n",
+    )
+    value = replace_once(
+        value,
+        b"        required = required_context(root, row['batch_id'])\n",
+        b"        if incomplete.replay_if_present(root, row['batch_id'], packets) is not None:\n"
+        b"            return\n"
+        b"        required = required_context(root, row['batch_id'])\n",
+    )
+    value = replace_once(
+        value,
+        b"            reports = []\n            for batch in sorted({r['batch_id'] for r in rows}):\n",
+        b"            reports, incomplete_reports = [], []\n"
+        b"            for batch in sorted({r['batch_id'] for r in rows}):\n"
+        b"                partial = incomplete.replay_if_present(\n"
+        b"                    root, batch, batch_packets(root, batch, cfg['phase_papers']))\n"
+        b"                if partial is not None:\n"
+        b"                    incomplete_reports.append(partial)\n"
+        b"                    continue\n",
+    )
+    value = replace_once(
+        value,
+        b"            cohort.milestone(root, 'source_audit_completed')\n",
+        b"            if incomplete_reports:\n"
+        b"                value = dict(incomplete.controller_result(root, reports, incomplete_reports),\n"
+        b"                             at=stamp(), phase_papers=cfg['phase_papers'])\n"
+        b"                resources.write_state(folder/'status.json', value)\n"
+        b"                resources.write_state(folder/'notification-pending.json', {**value, 'budget':status(root)['budget']})\n"
+        b"                return\n"
+        b"            cohort.milestone(root, 'source_audit_completed')\n",
+    )
+    value = replace_once(
+        value,
+        b"def calibrate(root):\n",
+        b"def calibrate(root):\n    incomplete.require_complete(root)\n",
+    )
+    changed[name] = value
+    name = PACKAGE + "aps_review.py"
+    changed[name] = replace_once(
+        changed[name],
+        b"def evaluate_review(root: Path, batch_id: str, decisions):\n",
+        b"def evaluate_review(root: Path, batch_id: str, decisions):\n"
+        b"    from .aps_incomplete_quarantine import require_complete\n"
+        b"    require_complete(root, batch_id)\n",
+    )
+    name = PACKAGE + "aps_coverage_calibration.py"
+    old = b"def run(root, *, profile_path, budget_path, phase100=False, phase200=False, phase400=False, phase500=False, packing_policy=None):\n"
+    changed[name] = replace_once(
+        changed[name],
+        old,
+        old + b"    from .aps_incomplete_quarantine import require_complete\n"
+        b"    require_complete(root)\n",
+    )
+    name = "scripts/aps_ner_cohort500.py"
+    value = changed[name]
+    for function in ("prepare", "apply"):
+        old = f"def {function}(root):\n".encode()
+        value = replace_once(
+            value,
+            old,
+            old
+            + b"    from ingestion.materials_ner.aps_incomplete_quarantine import require_complete\n"
+            b"    require_complete(root)\n",
+        )
+    value = replace_once(
+        value,
+        b"def milestone(root, name):\n",
+        b"def milestone(root, name):\n"
+        b"    if name in {'source_audit_completed', 'coverage_diagnostic_completed'}:\n"
+        b"        from ingestion.materials_ner.aps_incomplete_quarantine import require_complete\n"
+        b"        require_complete(root)\n",
+    )
+    changed[name] = value
+    for name, raw in changed.items():
+        if name.endswith(".py"):
+            compile(raw, name, "exec")
+    return changed
 
 
 def pin(raw):
@@ -134,6 +232,10 @@ def prepare(root):
     module = Path(__file__).resolve().parents[1] / MODULE
     partial_module = Path(__file__).resolve().parents[1] / PARTIAL_MODULE
     candidate = transform(content, module.read_bytes(), partial_module.read_bytes())
+    candidate = transform_incomplete(
+        candidate,
+        (Path(__file__).resolve().parents[1] / QUARANTINE_MODULE).read_bytes(),
+    )
     if shutil.disk_usage(root).free < 100 * 1024**3 + 2 * sum(
         map(len, candidate.values())
     ):
@@ -160,7 +262,7 @@ def prepare(root):
         parent_release=PARENT,
         release=release.name,
         changed_files=sorted(k for k in content if content[k] != candidate[k]),
-        added_files=[MODULE, PARTIAL_MODULE],
+        added_files=[MODULE, PARTIAL_MODULE, QUARANTINE_MODULE],
         file_count=len(candidate),
         installed=False,
         controls_unchanged=True,
