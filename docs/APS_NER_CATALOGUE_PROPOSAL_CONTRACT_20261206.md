@@ -119,6 +119,9 @@ API 容器没有 PostgreSQL 客户端，因此使用与 API 数据库端点匹�
 修正版本使用无压缩 custom format、每个数据库客户端最多 3600 秒，并在 VPS 持有单控制器锁。
 每个客户端绑定唯一 `PGAPPNAME`；中断/超时时只终止同一容器内标记和程序都匹配的 pg_dump/pg_restore，
 不触碰 PostgreSQL 主进程、其他备份或论文文件，并记录中断与部分归档。
+第二次完整归档与可读清单已经生成；随后缓存指针的父目录权限检查暴露首次建目录的 umask 差异。
+只修正本任务新建的 administration/jobs 与 administration/backups，保持外层私有目录和所有原始论文归档权限不变。
+完整归档复用已有字节并重新核 SHA，不重新 pg_dump；新版本在首次任务前显式创建全部 0700 父目录。
 
 这一备份绑定当前实际 schema。后续迁移改变 schema 后，须按最终目标重新准备计划和适用的备份；
 已有只读观察、预迁移备份或脚本验证均不代表正式注册、pending intake、ProductionAdmission 或上线完成。

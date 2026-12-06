@@ -45,6 +45,17 @@ def test_transport_allowlist_accepts_only_hash_pinned_readonly_envelope():
     assert host.checked_request(deepcopy(value)) == value
 
 
+def test_first_job_creates_all_administration_parents_privately(tmp_path, monkeypatch):
+    root = tmp_path / "administration"
+    monkeypatch.setattr(host, "ROOT", root)
+    host.prepare_private_root()
+    job = host.private_directory(root / "backups" / ("a" * 32))
+    assert all(
+        path.stat().st_mode & 0o777 == 0o700
+        for path in (root, root / "jobs", root / "backups", job)
+    )
+
+
 @pytest.mark.parametrize(
     "message,expected",
     [

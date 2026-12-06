@@ -76,6 +76,13 @@ def private_directory(path):
     return path
 
 
+def prepare_private_root():
+    # mkdir(parents=True) applies its mode only to the final component.
+    # Create these parents explicitly before creating a per-job child.
+    for path in (ROOT, ROOT / "jobs", ROOT / "backups"):
+        private_directory(path)
+
+
 def retain(path, raw):
     if path.exists():
         require(
@@ -531,7 +538,7 @@ def main(raw):
     os.nice(19)
     require(len(raw) <= LIMIT, "request_size")
     value = checked_request(json.loads(raw))
-    private_directory(ROOT)
+    prepare_private_root()
     # Retain a VPS-side lease even if the Mac loses its SSH connection.
     host_lock = (ROOT / "controller.lock").open("a")
     os.chmod(ROOT / "controller.lock", 0o600)
