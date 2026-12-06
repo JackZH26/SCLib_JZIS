@@ -12,6 +12,11 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
 from materials_aps_ner_projection import VERSION, TABLES, prepare, require
+from materials_aps_ner_target import (
+    TARGET_TABLES,
+    inspect_target as inspect_target,
+    target_identity as target_identity,
+)
 from models.db import Base
 from services.source_registry import (
     import_source_provenance_bundle,
@@ -27,118 +32,12 @@ CATALOGUE_TABLES = (
     "materials",
 )
 REGISTRY_TABLES = ("source_revisions", "source_captures", "claim_source_occurrences")
-TARGET_TABLES = (*CATALOGUE_TABLES, *TABLES, *REGISTRY_TABLES)
+require(
+    TARGET_TABLES == (*CATALOGUE_TABLES, *TABLES, *REGISTRY_TABLES),
+    "target_table_contract_changed",
+)
 
 
-async def target_identity(db):
-    """Private target fingerprint, not a DSN and never part of a public export."""
-    identity = dict(
-        (
-            await db.execute(
-                sa.text("""SELECT current_database() AS database_name,
-        (SELECT oid::text FROM pg_database WHERE datname=current_database()) AS database_oid,
-        current_user AS role_name,inet_server_addr()::text AS server_address,
-        inet_server_port() AS server_port,current_setting('server_version_num') AS server_version,
-        current_setting('search_path') AS search_path,
-        system_identifier::text AS cluster_identifier,pg_postmaster_start_time() AS server_started_at
-        FROM pg_control_system()""")
-            )
-        )
-        .mappings()
-        .one()
-    )
-    params = {"names": list(TARGET_TABLES)}
-    columns = (
-        (
-            await db.execute(
-                sa.text("""SELECT c.relname,a.attname,format_type(a.atttypid,a.atttypmod) AS data_type,
-        a.attnotnull,pg_get_expr(d.adbin,d.adrelid) AS default_value,c.relrowsecurity
-        FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-        JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
-        LEFT JOIN pg_attrdef d ON d.adrelid=c.oid AND d.adnum=a.attnum
-        WHERE n.nspname='public' AND c.relname=ANY(CAST(:names AS text[]))
-        ORDER BY c.relname,a.attnum"""),
-                params,
-            )
-        )
-        .mappings()
-        .all()
-    )
-    require(
-        {x["relname"] for x in columns} == set(TARGET_TABLES), "target_tables_missing"
-    )
-    constraints = (
-        (
-            await db.execute(
-                sa.text("""SELECT c.relname,k.conname,pg_get_constraintdef(k.oid,true) AS definition
-        FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE n.nspname='public' AND c.relname=ANY(CAST(:names AS text[])) ORDER BY c.relname,k.conname"""),
-                params,
-            )
-        )
-        .mappings()
-        .all()
-    )
-    indexes = (
-        (
-            await db.execute(
-                sa.text("""SELECT tablename,indexname,indexdef FROM pg_indexes
-        WHERE schemaname='public' AND tablename=ANY(CAST(:names AS text[])) ORDER BY tablename,indexname"""),
-                params,
-            )
-        )
-        .mappings()
-        .all()
-    )
-    triggers = (
-        (
-            await db.execute(
-                sa.text("""SELECT c.relname,t.tgname,pg_get_triggerdef(t.oid,true) AS definition
-        FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE n.nspname='public' AND NOT t.tgisinternal AND c.relname=ANY(CAST(:names AS text[]))
-        ORDER BY c.relname,t.tgname"""),
-                params,
-            )
-        )
-        .mappings()
-        .all()
-    )
-    functions = (
-        (
-            await db.execute(
-                sa.text("""SELECT p.oid::regprocedure::text AS name,pg_get_functiondef(p.oid) AS definition
-        FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public'
-        AND p.prokind='f' AND left(p.proname,6)='sclib_' ORDER BY p.oid::regprocedure::text""")
-            )
-        )
-        .mappings()
-        .all()
-    )
-    schema = {
-        k: [dict(x) for x in v]
-        for k, v in [
-            ("columns", columns),
-            ("constraints", constraints),
-            ("indexes", indexes),
-            ("triggers", triggers),
-            ("functions", functions),
-        ]
-    }
-    return {"identity_sha256": digest(identity), "schema_sha256": digest(schema)}
-
-
-async def inspect_target(db):
-    require(not db.in_transaction(), "fresh_readonly_preflight_session_required")
-    async with db.begin():
-        await db.execute(
-            sa.text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        )
-        require(
-            (await db.execute(sa.text("SHOW transaction_read_only"))).scalar_one()
-            == "on",
-            "readonly_preflight_required",
-        )
-        return await target_identity(db)
 
 
 async def _catalogue(db, plan):

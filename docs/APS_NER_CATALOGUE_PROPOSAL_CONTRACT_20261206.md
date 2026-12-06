@@ -97,3 +97,24 @@ Crossref 说明 Crossmark 可反映更正、撤回与更新，同时指出采用
 任何冲突回滚整个 savepoint；helper 不提交外层事务，不授予 ProductionAdmission 或公开发布。
 调用方只有在 catalogue 和 pending claims 均成功后才提交，再用新 session 验证相同计划重放新增 0。
 本组件的隔离 PostgreSQL 测试使用真实测试库备份，不能冒充正式库已备份、注册或发布。
+
+## VPS 私有 preflight 与备份传输
+
+`scripts/aps_ner_vps_admin.py` 仅提供 `preflight` 和 `backup` 两种模式，拒绝未提交源码。
+经已固定 SSH 主机和完整 API/PostgreSQL 容器 ID 执行；不增加公共路由，也没有注册、迁移或删除命令。
+三个私有脚本按内容 SHA 留存在 VPS，并在 API UID 的独立私有目录执行，前后复核源码；不覆盖 `/app`。
+`materials_aps_ner_target.py` 保存与 writer 共用的只读目标函数；writer 导出保持兼容并检查目标表合同一致。
+
+真实 SQL preflight 使用 SERIALIZABLE READ ONLY、语句超时及目标/schema/完整 paper 行哈希，
+重新检查登记状态评估时效、同 DOI/供应方关联 work、拟议 ID 冲突和本地负面状态。
+它不会通过试插入再回滚冒充只读，也不指定正式导入目标或接受科学数据。
+
+备份在 VPS 保留 custom-format `pg_dump`、`pg_restore --list` 与哈希回执。
+API 容器没有 PostgreSQL 客户端，因此使用与 API 数据库端点匹配、ID 已固定的 PostgreSQL 容器现有客户端。
+另核 cluster/database/port 指纹、备份前后 API 目标/schema及候选行，预留数据库大小两倍并保持 VPS 64 GiB 空闲底线。
+数据库凭据只存在 VPS 内存和子进程环境中，不出现在 argv、Mac 响应、源码或日志；返回错误仅允许有限状态码。
+同目标、24 小时内且字节哈希无损的备份可复用，避免重复归档增长；过期旧备份保留，损坏的有效备份拒绝复用。
+失败的部分备份保留并报 hold，不自动删除任何论文或其他数据。清单可读仍不等于完整恢复验收。
+
+这一备份绑定当前实际 schema。后续迁移改变 schema 后，须按最终目标重新准备计划和适用的备份；
+已有只读观察、预迁移备份或脚本验证均不代表正式注册、pending intake、ProductionAdmission 或上线完成。

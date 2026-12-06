@@ -139,7 +139,8 @@ except Exception as error:
 
 def worker():
     source = source_relation()
-    module = ast.parse((SITE / "scripts/materials_aps_ner_canonical.py").read_text())
+    target_source = (SITE / "scripts/materials_aps_ner_target.py").read_text()
+    module = ast.parse(target_source)
     function = next(
         x
         for x in module.body
@@ -171,6 +172,7 @@ def worker():
         "claim_source_occurrences",
     )
     assert isinstance(tables, ast.Tuple)
+    assert ast.literal_eval(tables) == names
     code = (
         """import asyncio,json,os
 from datetime import datetime,timezone
@@ -186,9 +188,7 @@ def require(ok,message):
         + "\nsource="
         + repr(source)
         + "\n"
-        + ast.get_source_segment(
-            (SITE / "scripts/materials_aps_ner_canonical.py").read_text(), function
-        )
+        + ast.get_source_segment(target_source, function)
         + "\n"
         + BODY
     )

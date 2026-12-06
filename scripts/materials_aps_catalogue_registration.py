@@ -15,7 +15,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
 from materials_aps_catalogue_review import registration_plan, instant
-from materials_aps_ner_canonical import target_identity
+from materials_aps_ner_target import target_identity
 from models.db import Base
 from services.source_lifecycle import resolve_paper_lifecycle, resolve_work_lifecycle
 from services.source_lifecycle_status import lifecycle_review_required
