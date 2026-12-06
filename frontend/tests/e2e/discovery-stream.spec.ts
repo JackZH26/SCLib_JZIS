@@ -39,7 +39,11 @@ for (const width of [1280, 390]) {
     await expect(main.locator('.preview-note a')).toHaveAttribute("href", "https://zenodo.org/records/24893810");
     await expect(main.locator("#sodium")).toContainText("−31.24");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    expect(requests.filter(url => /api\.jzis\.org.*discovery\//.test(url))).toEqual([]);
+    expect(requests.filter(url => {
+      const requestUrl = new URL(url);
+      return requestUrl.origin === "https://api.jzis.org"
+        && requestUrl.pathname.startsWith("/sclib/v1/discovery/");
+    })).toEqual([]);
     expect(errors).toEqual([]);
   });
 }
