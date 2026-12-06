@@ -159,6 +159,43 @@ UI、下载与训练分区必须消费同一版本投影，不能只在 DB 保�
 完成全部必要门槛后，按 ArXiv Production-90 的备份、版本 manifest、部署身份/健康与公共行为读回发布。
 发布及验收不会触发论文清理。
 
+## APS 下载与训练快照投影
+
+`api/services/materials_aps_export.py` 定义 `aps-public-source-fields/1`，与 API 共用有限资格、
+text/figure 位置和 DOI URL 校验。只有符合现有 Production-90 准入与当前生命周期筛选的行才能导出；
+私有 pending NER 结果不能单凭已有候选而进入下载。投影不授予科学验收、专家审查或全篇召回保证。
+
+canonical JSONL 在包含 APS 行时使用 `materials-production90-export/3`；原有 ArXiv 行保留既有字段与原文复核路径。
+APS 分支只读取同一只读 SQL 快照中的已准入结果、来源修订和位置，不重新读取原论文或输出证据引文。
+公开内容保留原数量、条件和科学限定；剥离 `aps_native_origin`、私有原始证据、缓存路径与完整原始结果信封。
+原图仍区分 full-page/detail，保留原 PDF/图片哈希、页码、panel、近似值及旧负面判决；未知版本不补 `v1`。
+APS 行只允许 `--export-only`，不能写入 ArXiv 的语料账本。
+
+训练快照包含 APS 行时使用 `materials-reported-tc-training-view/3`，保留同一来源投影、
+科学限定与审查范围，并校验重复的数量、证据、URL、来源种类及审查字段一致。
+这些内容位于 target context / provenance，五项模型输入 allowlist 及既有分区 namespace 不变；
+未知压力/磁场不补零，组间隔离不因投影升级重排。纯 ArXiv 快照仍使用原有版本。
+
+本组件通过 39 项隔离测试，包含实际临时 PostgreSQL 的只读导出、原论文读取被禁止、
+私有信息移除、原图双视图、限定丢失/篡改拒绝、训练输入隔离和旧导出/训练回归；
+该 PostgreSQL 准入为明确的合成 fixture，不是生产科学准入。
+`scripts/materials_ner_tc_tabular.py` 定义 `materials-tabular-export/4` 和
+`materials-csv-verification/5`，在旧结果/证据/训练列之后增加有类型的位置、完整来源资格与训练来源投影。
+APS 证据的引文、解析表示/字符坐标为空，原图保留真实图像位置与哈希；ArXiv 引文保留原字节内容。
+验证器从相同 canonical JSONL 重放训练策略，再逐格重建三张 CSV，不把自报验证标志作为准入依据。
+相对路径、输入/输出 SHA、列集合、条件未知、图像双视图及非输入 metadata 均受检。
+
+publisher 对新版候选重新执行该验证，再执行真实只读 canonical SQL 重导出与前后状态指纹比较；
+APS 行拒绝降级到旧表格策略。复制前再次核验实际 CSV 字节；任一差异保持原 CURRENT。
+新版下载身份同时包含表格策略、三张表内容及 canonical 状态，避免与旧同源快照目录冲突；
+同一身份的二次发布保留初次时间和全部原字节。实际发布仍须独立的科学准入、备份及生产验收。
+上述链路在私有临时 PostgreSQL 与下载目录演练；尚未修改公共下载 CURRENT 或生产数据库，
+真实 APS/ArXiv 混合生产快照和所有公共渠道读回仍待完成。
+CSV/下载与语言检查共 23 项通过，包含实际 SQL 重导出、第二次发布字节不变、旧策略降级拒绝、
+复制前字节变更拒绝，以及撤回后旧下载返回 409 的状态合同。
+另以本机保留的既有 ArXiv 下载版本的 8 条真实结果作兼容抽样：8 个结果、31 个证据、7 个训练行，
+旧科学/审查/分区列及原引文均一致；新子集拥有独立 dataset version。该抽样不代表全部 12,944 条已重验。
+
 ## 历史全库留存容量情景与新缓存策略
 
 下列 89.20 GiB 情景基于 Mac 同时保留全库原包，已被用户新选定的 200 篇滚动原包缓存替代，不再作为要求用户选择新卷的当前阻塞。

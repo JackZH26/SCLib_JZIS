@@ -4,8 +4,10 @@ Only the features object is model input. Quotes, sample labels, Tc criteria,
 review metadata and identifiers are deliberately outside that object. This
 does not change scientific admission, infer stoichiometry or impute conditions.
 """
+
 import argparse
 from collections import Counter, defaultdict
+from copy import deepcopy
 import hashlib
 import json
 import math
@@ -64,6 +66,11 @@ def build(dataset, output):
 
     included, excluded = [], []
     for row in rows:
+        aps_source = None
+        if row["paper_id"].startswith("aps:"):
+            from services.materials_aps_export import validate_public_row
+
+            aps_source = validate_public_row(row)
         reasons = []
         if row.get('validity_status') not in ('pending', 'accepted'):
             reasons.append('claim_not_currently_usable')
@@ -112,6 +119,14 @@ def build(dataset, output):
                 source_scope=quality['source_scope'], complete_paper=quality['complete_paper'],
                 validity_status=row['validity_status'], paper_status=row.get('paper_status') or 'unknown',
                 publication_status=row.get('publication_status') or 'unknown')))
+        if aps_source is not None:
+            included[-1]["target_context"]["source_qualifications"] = deepcopy(
+                aps_source["source_qualifications"]
+            )
+            included[-1]["target_context"]["scientific_limitations"] = deepcopy(
+                aps_source["scientific_limitations"]
+            )
+            included[-1]["provenance"]["source_projection"] = deepcopy(aps_source)
 
     assignments = defaultdict(set)
     formula_splits = defaultdict(set)
@@ -125,33 +140,71 @@ def build(dataset, output):
     output.mkdir(parents=True, exist_ok=True)
     write_rows(output / 'TRAINING_ROWS.jsonl', included)
     write_rows(output / 'EXCLUDED_FROM_SCALAR_VIEW.jsonl', excluded)
-    manifest = dict(schema=VERSION, source_dataset=dataset_pin, builder=rr.reference(__file__),
-        rows=len(included), source_rows=len(rows), excluded_from_scalar_view=len(excluded),
-        training_rows=rr.reference(output / 'TRAINING_ROWS.jsonl'),
-        excluded_rows=rr.reference(output / 'EXCLUDED_FROM_SCALAR_VIEW.jsonl'),
-        exclusion_counts=dict(Counter(reason for row in excluded for reason in row['reasons'])),
-        feature_allowlist=list(FEATURES), composition_only_features=['formula_as_written'],
-        feature_presence={key:sum(key in row['features'] for row in included) for key in FEATURES},
-        target_context_is_not_model_input=True, source_text_is_not_model_input=True,
+    aps_rows = sum(row["paper_id"].startswith("aps:") for row in rows)
+    manifest = dict(
+        schema="materials-reported-tc-training-view/3" if aps_rows else VERSION,
+        source_dataset=dataset_pin,
+        builder=rr.reference(__file__),
+        rows=len(included),
+        source_rows=len(rows),
+        excluded_from_scalar_view=len(excluded),
+        training_rows=rr.reference(output / "TRAINING_ROWS.jsonl"),
+        excluded_rows=rr.reference(output / "EXCLUDED_FROM_SCALAR_VIEW.jsonl"),
+        exclusion_counts=dict(
+            Counter(reason for row in excluded for reason in row["reasons"])
+        ),
+        feature_allowlist=list(FEATURES),
+        composition_only_features=["formula_as_written"],
+        feature_presence={
+            key: sum(key in row["features"] for row in included) for key in FEATURES
+        },
+        target_context_is_not_model_input=True,
+        source_text_is_not_model_input=True,
         provenance_is_not_model_input=True,
-        publication_status_policy='Exclude known retracted, withdrawn or refuted papers and works. Unknown status remains unknown; no independent retraction audit is implied.',
-        quality_status_counts=dict(Counter(row['provenance']['quality_status'] for row in included)),
-        publication_status_counts=dict(Counter(row['provenance']['publication_status'] for row in included)),
-        target='Reported sample transition temperature; not an intrinsic bulk-material constant.',
+        publication_status_policy="Exclude known retracted, withdrawn or refuted papers and works. Unknown status remains unknown; no independent retraction audit is implied.",
+        quality_status_counts=dict(
+            Counter(row["provenance"]["quality_status"] for row in included)
+        ),
+        publication_status_counts=dict(
+            Counter(row["provenance"]["publication_status"] for row in included)
+        ),
+        target="Reported sample transition temperature; not an intrinsic bulk-material constant.",
         split_namespace=SPLIT_NAMESPACE,
-        split_policy='Deterministic 80/10/10 hash allocation by work and known shared/reused sample components.',
-        split_rows=dict(Counter(row['groups']['split'] for row in included)),
-        split_papers={split:len({row['groups']['work_id'] for row in included if row['groups']['split']==split})
-                      for split in ['train','validation','test']},
+        split_policy="Deterministic 80/10/10 hash allocation by work and known shared/reused sample components.",
+        split_rows=dict(Counter(row["groups"]["split"] for row in included)),
+        split_papers={
+            split: len(
+                {
+                    row["groups"]["work_id"]
+                    for row in included
+                    if row["groups"]["split"] == split
+                }
+            )
+            for split in ["train", "validation", "test"]
+        },
         same_paper_versions_and_known_shared_samples_stay_together=True,
-        known_cross_paper_reuse_rows=sum(row['cross_paper_reused_sample_group'] not in UNKNOWN for row in rows),
-        literal_formula_groups_in_multiple_splits=sum(len(splits)>1 for splits in formula_splits.values()),
-        split_scope='Held-out papers, not guaranteed unseen compositions. Formula aliases and unknown cross-paper sample reuse remain unresolved.',
-        uncertainty_policy='Approximate point labels are retained and flagged. Bounds and intervals remain in the source dataset; no midpoint is created.',
-        composition_policy='As-written formula text is a feature; normalized or measured stoichiometry is not inferred.',
-        interpretation_policy='Inspect attribution and sample context in the source snapshot for task-specific selection. Specimen form is not proof of bulk superconductivity.',
-        missing_condition_policy='Missing numeric conditions are omitted. Explicitly reported numeric pressure is retained even when its regime is unknown; unknown never supplies an ambient label or a zero value.',
-        admission_policy_changed=False, independent_expert_review=False, predictive_model_trained=False)
+        known_cross_paper_reuse_rows=sum(
+            row["cross_paper_reused_sample_group"] not in UNKNOWN for row in rows
+        ),
+        literal_formula_groups_in_multiple_splits=sum(
+            len(splits) > 1 for splits in formula_splits.values()
+        ),
+        split_scope="Held-out papers, not guaranteed unseen compositions. Formula aliases and unknown cross-paper sample reuse remain unresolved.",
+        uncertainty_policy="Approximate point labels are retained and flagged. Bounds and intervals remain in the source dataset; no midpoint is created.",
+        composition_policy="As-written formula text is a feature; normalized or measured stoichiometry is not inferred.",
+        interpretation_policy="Inspect attribution and sample context in the source snapshot for task-specific selection. Specimen form is not proof of bulk superconductivity.",
+        missing_condition_policy="Missing numeric conditions are omitted. Explicitly reported numeric pressure is retained even when its regime is unknown; unknown never supplies an ambient label or a zero value.",
+        admission_policy_changed=False,
+        independent_expert_review=False,
+        predictive_model_trained=False,
+    )
+    if aps_rows:
+        manifest.update(
+            aps_rows=aps_rows,
+            aps_source_qualifications_preserved=True,
+            source_qualifications_are_not_model_input=True,
+            aps_evidence_quotes_omitted=True,
+        )
     rr.put(output / 'MANIFEST.json', manifest)
     return manifest
 
