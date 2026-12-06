@@ -17,7 +17,7 @@ from pathlib import Path
 from services.source_registry import provenance_sha256 as digest
 
 VERSION = "aps-fresh-private-source-capsule/1"
-RELEASE = "dffeaec598ce380f0847e521a2dc2f085c56cdab4e97841ba41fff88f81c42ed"
+RELEASE = "ce799db48b3c3964458bb3bbd60ca1f04d469d953b6cd4b1b2711ab664ec0545"
 WORKER = "fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e"
 LIMIT = 32 * 1024**2
 MAX_AGE_SECONDS = 900
