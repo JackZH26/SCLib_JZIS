@@ -1065,7 +1065,7 @@ class MaterialClaim(Base):
             name="ck_material_claims_pressure_state",
         ),
         CheckConstraint(
-            "source_kind IN ('prose', 'abstract', 'table', 'synthetic_fact', 'legacy')",
+            "source_kind IN ('prose', 'abstract', 'table', 'synthetic_fact', 'legacy', 'figure')",
             name="ck_material_claims_source_kind",
         ),
         CheckConstraint(

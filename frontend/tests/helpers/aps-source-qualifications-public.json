@@ -1,0 +1,128 @@
+[
+  {
+    "approximate_value_only": true,
+    "experimental_uncertainty_assigned": false,
+    "field_value_assigned": false,
+    "figure_panel": "Figure1(b)",
+    "kind": "approximate_figure_value",
+    "metadata_sha256": "25f967089b26332215c9e575e31b5aec712d7520b7c1cb164a0a799a141aac48",
+    "numerical_digitization_performed": false,
+    "page": 2,
+    "policy": "aps-ta-original-figure-formal-tc-qualification/1",
+    "pressure_value_assigned": false,
+    "prior_source_judgments": [
+      {
+        "generation": "original_text",
+        "verdict": "indeterminate"
+      },
+      {
+        "generation": "superseded_zero",
+        "verdict": "incorrect"
+      }
+    ],
+    "quantity_sha256": "2f16b4a48548c158552d021d1052cd56e1c3d2fbbca3c84ee9cb07a6085c701a",
+    "scope": "bound_source_assertion_not_whole_paper",
+    "source_hashes": [
+      "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+      "4eb7c3a397575fcff44df027a993c64838a27104cc71102691e15ba2aa811ab4",
+      "5d18c0ff4b7884823b4f460adebf82a17cf69e8dbf8de45f95bdbbdea86eebf7"
+    ],
+    "summary": "This device's approximate formal Tc is supported by its point in original Figure 1(b), linked to the 1%-of-Rn definition. It is not obtained by equating zero resistance with that criterion. The unchanged quantity raw wording comes from the original text extraction, not an individual numeric plot label. No numerical digitization, experimental uncertainty, zero field or ambient pressure is assigned. Earlier text-only and zero-resistance source judgments remain distinct historical records.",
+    "version": "tc-source-qualification-public/1"
+  },
+  {
+    "approximate_value_only": null,
+    "experimental_uncertainty_assigned": null,
+    "field_value_assigned": null,
+    "figure_panel": null,
+    "kind": "separate_operating_context",
+    "metadata_sha256": "2a03c157cf9e189b8e95dcf8918106811ea105bafd4bd1f33e6c75188b0257fc",
+    "numerical_digitization_performed": null,
+    "page": null,
+    "policy": "aps-snspd-operating-context-repair/1",
+    "pressure_value_assigned": null,
+    "prior_source_judgments": [],
+    "quantity_sha256": "271de95036680875e567d725d8ff14a982fa3b54281b554546201c7d0ea8b4ea",
+    "scope": "bound_source_assertion_not_whole_paper",
+    "source_hashes": [
+      "3c3a45ab9c5b2fd3c8cc947b295ea822e8da56656159099b727d7060b4cc3abe"
+    ],
+    "summary": "The 2.2 K SNSPD operating temperature is separate from the measured NbN critical temperature of 9.4 K. The operating setup is not assigned as the Tc measurement context; that context remains unset.",
+    "version": "tc-source-qualification-public/1"
+  },
+  {
+    "approximate_value_only": null,
+    "experimental_uncertainty_assigned": null,
+    "field_value_assigned": false,
+    "figure_panel": null,
+    "kind": "unresolved_measurement_field",
+    "metadata_sha256": "552101417750acd9d2f0b4aab7246590e99e0fb070e15d9647d546c85b4d30d5",
+    "numerical_digitization_performed": null,
+    "page": null,
+    "policy": "aps-fese-field-scope-qualification/1",
+    "pressure_value_assigned": null,
+    "prior_source_judgments": [],
+    "quantity_sha256": "48d6fe9bf4739ce05798b341e62767fc7fc52bbc715ad4a014de3d0161c768c4",
+    "scope": "bound_source_assertion_not_whole_paper",
+    "source_hashes": [
+      "252dd340328a165e3df7f56a8048d5eab5c3ed8547900e0c5bf7001539450571",
+      "8573a6361c2796abe5bf8a5ee12f04cde2ef7803970e116e8d7c70b643a2bf96",
+      "afcc5f5c3ba5fdcbbd6da265a635fa33628117a5992aea4157c0c711bc5fe97d",
+      "cbc8a1eeecbffbb9c21ba92e6f1352c2a6bfa593f619c5f5e54ef69d4e898347"
+    ],
+    "summary": "The magnetic-field setting of the Figure 1(b) Tc scan is unresolved in its bound passage. The 17 T magnet is instrumentation; 0.6 T and 2.1/4.2 K describe the separate Figure 1(c) current scans. They are not assigned to this Tc measurement. No zero-field or ambient-pressure condition is inferred.",
+    "version": "tc-source-qualification-public/1"
+  },
+  {
+    "approximate_value_only": null,
+    "experimental_uncertainty_assigned": null,
+    "field_value_assigned": false,
+    "figure_panel": null,
+    "kind": "supplement_phase_assignment",
+    "metadata_sha256": "5d900cb19bf2706df47449cefafe3409f3744d4beaf76aceb0345e3904f8526e",
+    "numerical_digitization_performed": null,
+    "page": null,
+    "policy": "aps-sr-supplement-phase-qualification/1",
+    "pressure_value_assigned": false,
+    "prior_source_judgments": [],
+    "quantity_sha256": "36d68a23ff51e19c743d4b06fc936ee6ef5745b6b8d1b7b9789ac9aa9c9f179f",
+    "scope": "bound_source_assertion_not_whole_paper",
+    "source_hashes": [
+      "034780e99184f6f64b4f72e9355d63e3c464666a6f799bc50dcaeb0f114165cf",
+      "86aaa056301cd204d15ee46116d2d664b52cccdb9de85d4bedf0464b8329252e"
+    ],
+    "summary": "The original supplement assigns 2.2±0.25 K to the Sr11−xHg54+x phase within a multiphase sample, including FC and ZFC susceptibility conditions. The separate transition near 3 K belongs to SrHg8. No pure bulk specimen, numerical measurement-field setting, zero field or ambient pressure is inferred.",
+    "version": "tc-source-qualification-public/1"
+  },
+  {
+    "approximate_value_only": true,
+    "experimental_uncertainty_assigned": false,
+    "field_value_assigned": false,
+    "figure_panel": "Figure1(b)",
+    "kind": "approximate_figure_value",
+    "metadata_sha256": "e7c02af0823b11ad4a48f03c2aa5425b2318a1fff1cafad96d38e1526edb1d1c",
+    "numerical_digitization_performed": false,
+    "page": 2,
+    "policy": "aps-ta-original-figure-formal-tc-qualification/1",
+    "pressure_value_assigned": false,
+    "prior_source_judgments": [
+      {
+        "generation": "original_text",
+        "verdict": "indeterminate"
+      },
+      {
+        "generation": "superseded_zero",
+        "verdict": "incorrect"
+      }
+    ],
+    "quantity_sha256": "2f16b4a48548c158552d021d1052cd56e1c3d2fbbca3c84ee9cb07a6085c701a",
+    "scope": "bound_source_assertion_not_whole_paper",
+    "source_hashes": [
+      "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+      "4eb7c3a397575fcff44df027a993c64838a27104cc71102691e15ba2aa811ab4",
+      "5d18c0ff4b7884823b4f460adebf82a17cf69e8dbf8de45f95bdbbdea86eebf7"
+    ],
+    "summary": "This device's approximate formal Tc is supported by its point in original Figure 1(b), linked to the 1%-of-Rn definition. It is not obtained by equating zero resistance with that criterion. The unchanged quantity raw wording comes from the original text extraction, not an individual numeric plot label. No numerical digitization, experimental uncertainty, zero field or ambient pressure is assigned. Earlier text-only and zero-resistance source judgments remain distinct historical records.",
+    "version": "tc-source-qualification-public/1"
+  }
+]

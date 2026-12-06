@@ -1,5 +1,24 @@
 import type { TcDisplayPolicy } from "./tc-display-policy";
 
+export type TcSourceQualification = {
+  version: "tc-source-qualification-public/1";
+  kind: "unresolved_measurement_field" | "separate_operating_context" | "supplement_phase_assignment" | "approximate_figure_value";
+  policy: string; summary: string; scope: "bound_source_assertion_not_whole_paper";
+  metadata_sha256: string; quantity_sha256: string; source_hashes: string[];
+  figure_panel: "Figure1(b)" | null; page: number | null;
+  approximate_value_only: boolean | null; numerical_digitization_performed: boolean | null;
+  experimental_uncertainty_assigned: boolean | null; field_value_assigned: boolean | null;
+  pressure_value_assigned: boolean | null;
+  prior_source_judgments: { generation: "original_text" | "superseded_zero"; verdict: "indeterminate" | "incorrect" }[];
+};
+
+export const tcSourceQualificationLabels: Record<TcSourceQualification["kind"], string> = {
+  unresolved_measurement_field: "Tc field setting unresolved",
+  separate_operating_context: "Operating temperature kept separate",
+  supplement_phase_assignment: "Phase assignment from supplement",
+  approximate_figure_value: "Approximate value from figure",
+};
+
 export type AdmittedTcResult = {
   id: string; material_id: string; formula: string; family?: string;
   display?: Record<string, string>;
@@ -11,8 +30,11 @@ export type AdmittedTcResult = {
   pressure_regime: "explicit_ambient" | "nonambient" | "unknown";
   pressure_gpa: number | null; pressure_raw: string | null;
   paper_id: string; paper_title: string; source_url: string; source_versions: string[];
-  evidence: { locator: string; page: number | null; quote_sha256: string; field_paths: string[] }[];
+  evidence: { locator: string; page: number | null; quote_sha256: string | null; field_paths: string[];
+    evidence_kind?: "text" | "figure"; document_sha256?: string | null; image_sha256?: string | null;
+    image_role?: "full_page" | "detail" | null; figure_panel?: string | null; qualification_sha256?: string | null }[];
   validity_status: string;
+  source_qualifications?: TcSourceQualification[];
   review: { quality_status: "model_source_checked" | "batch_sampled"; per_record_checked: boolean;
     admission_route?: "qualified_batch" | "individual_source_check"; batch_qualified?: boolean;
     independent_expert_review: false; complete_paper: false };

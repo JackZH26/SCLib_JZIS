@@ -1,17 +1,39 @@
 """A compact read model for admitted, source-scoped Tc observations."""
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from models.ml_foundation import ProductionAdmissionResponse
 from models.materials_display_policy import TcDisplayPolicy
+from models.materials_scope_qualifications import Sha256, TcSourceQualification
+from models.ml_foundation import ProductionAdmissionResponse
 
 
 class TcEvidenceLocation(BaseModel):
-    locator: str
-    page: int | None = None
-    quote_sha256: str
-    field_paths: list[str] = Field(default_factory=list)
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    locator: str = Field(min_length=1, max_length=512)
+    page: int | None = Field(default=None, ge=1, le=10000)
+    evidence_kind: Literal["text", "figure"] = "text"
+    quote_sha256: Sha256 | None = None
+    document_sha256: Sha256 | None = None
+    image_sha256: Sha256 | None = None
+    image_role: Literal["full_page", "detail"] | None = None
+    figure_panel: str | None = Field(default=None, min_length=1, max_length=80)
+    qualification_sha256: Sha256 | None = None
+    field_paths: list[str] = Field(default_factory=list, max_length=128)
+
+    @model_validator(mode="after")
+    def distinct_source_coordinates(self):
+        graphical = (self.image_sha256, self.image_role, self.figure_panel, self.qualification_sha256)
+        if self.evidence_kind == "text":
+            if self.quote_sha256 is None or any(x is not None for x in graphical):
+                raise ValueError("Text evidence requires a quotation hash and no figure fields")
+        elif (self.quote_sha256 is not None or self.page is None or self.document_sha256 is None
+              or any(x is None for x in graphical)):
+            raise ValueError("Figure evidence requires source coordinates and no quotation hash")
+        if any(not path or len(path) > 512 for path in self.field_paths):
+            raise ValueError("Bounded evidence field paths required")
+        return self
 
 
 class AdmittedTcResult(BaseModel):
@@ -45,6 +67,7 @@ class AdmittedTcResult(BaseModel):
     evidence: list[TcEvidenceLocation]
     validity_status: str
     review: ProductionAdmissionResponse
+    source_qualifications: list[TcSourceQualification] = Field(default_factory=list, max_length=4)
 
 
 class AdmittedTcPage(BaseModel):
