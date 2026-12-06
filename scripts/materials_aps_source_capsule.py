@@ -19,6 +19,11 @@ from services.source_registry import provenance_sha256 as digest
 VERSION = "aps-fresh-private-source-capsule/1"
 RELEASE = "ce799db48b3c3964458bb3bbd60ca1f04d469d953b6cd4b1b2711ab664ec0545"
 WORKER = "fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e"
+# Keep the original identity valid; no caller-supplied release can extend this set.
+RELEASE_WORKERS = {
+    RELEASE: WORKER,
+    "1ac1793e99d982cc6948689fcbd9607d880a59afcf243880217a6a0e873e51d9": WORKER,
+}
 LIMIT = 32 * 1024**2
 MAX_AGE_SECONDS = 900
 
@@ -66,14 +71,13 @@ def validate(capsule, expected_sha256, catalogue_plan, now):
         "fresh_source_verification_required",
     )
     manifest_raw = decode(capsule["manifest_base64"])
-    require(
-        hashlib.sha256(manifest_raw).hexdigest() == RELEASE, "frozen_manifest_changed"
-    )
+    release = hashlib.sha256(manifest_raw).hexdigest()
+    require(release in RELEASE_WORKERS, "frozen_manifest_changed")
     manifest = json.loads(manifest_raw)
     verified = capsule["verified"]
     require(
         verified["source_verifier"]
-        == dict(frozen_release_sha256=RELEASE, worker_sha256=WORKER),
+        == dict(frozen_release_sha256=release, worker_sha256=RELEASE_WORKERS[release]),
         "source_worker_identity_changed",
     )
     imported = verified["imported_source_files"]
@@ -175,7 +179,9 @@ def prepare(root, catalogue_plan, source_kinds):
     root = Path(root).resolve(strict=True)
     verified = verify_staging(root, catalogue_plan["source"]["staging_sha256"])
     release = root.parent / "materials-aps-ner-software" / "current"
-    require(release.resolve(strict=True).name == RELEASE, "active_release_changed")
+    require(
+        release.resolve(strict=True).name in RELEASE_WORKERS, "active_release_changed"
+    )
     manifest = bounded_bytes(release / "manifest.json")
     stage_path = Path(verified["staging_path"])
     require(

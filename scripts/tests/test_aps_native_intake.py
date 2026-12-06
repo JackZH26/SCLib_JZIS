@@ -29,6 +29,12 @@ MANIFEST = base64.b64decode(
     .strip(),
     validate=True,
 )
+ROW_AUDIT_MANIFEST = base64.b64decode(
+    (SITE / "scripts/tests/fixtures/aps-row-audit-source-manifest.b64")
+    .read_bytes()
+    .strip(),
+    validate=True,
+)
 
 
 def canonical(value):
@@ -41,7 +47,7 @@ def canonical(value):
     ).encode()
 
 
-def complete_verified(value, batch, tmp_path):
+def complete_verified(value, batch, tmp_path, manifest=MANIFEST):
     value = deepcopy(value)
     stage = dict(
         value["staging"],
@@ -55,7 +61,7 @@ def complete_verified(value, batch, tmp_path):
     raw = canonical(stage)
     path = tmp_path / (digest(stage) + ".json")
     path.write_bytes(raw)
-    imported_name, imported_sha = next(iter(json.loads(MANIFEST)["files"].items()))
+    imported_name, imported_sha = next(iter(json.loads(manifest)["files"].items()))
     value.update(
         staging=stage,
         staging_sha256=digest(stage),
@@ -63,28 +69,30 @@ def complete_verified(value, batch, tmp_path):
         staging_path=str(path),
         imported_source_files={imported_name: imported_sha},
         source_verifier=dict(
-            frozen_release_sha256=source_capsule.RELEASE,
+            frozen_release_sha256=hashlib.sha256(manifest).hexdigest(),
             worker_sha256=source_capsule.WORKER,
         ),
     )
     return value, raw
 
 
-def build(verified, plan, raw, completed=None):
+def build(verified, plan, raw, completed=None, manifest=MANIFEST):
     kinds = {item["native"]["assertion_key"]: "prose" for item in verified["rows"]}
     return source_capsule.build(
         verified,
         plan,
         kinds,
-        MANIFEST,
+        manifest,
         raw,
         completed or datetime.now(timezone.utc).isoformat(),
     )
 
 
-@pytest.fixture
-def capsule_inputs(native, tmp_path):
-    verified, raw = complete_verified(native[0], "b" * 64, tmp_path)
+@pytest.fixture(
+    params=[MANIFEST, ROW_AUDIT_MANIFEST], ids=["original-runtime", "row-audit-runtime"]
+)
+def capsule_inputs(native, tmp_path, request):
+    verified, raw = complete_verified(native[0], "b" * 64, tmp_path, request.param)
     row = verified["rows"][0]["native"]
     plan = dict(
         source=dict(
@@ -97,7 +105,7 @@ def capsule_inputs(native, tmp_path):
             dict(assertion_key=row["assertion_key"], graph_sha256=digest(row["graph"]))
         ],
     )
-    capsule = build(verified, plan, raw)
+    capsule = build(verified, plan, raw, manifest=request.param)
     return capsule, plan
 
 
@@ -108,7 +116,10 @@ def test_capsule_is_bounded_dated_software_and_exact_staging_evidence(capsule_in
         capsule, digest(capsule), plan, datetime.now(timezone.utc)
     )
     assert verified == capsule["verified"] and capsule == original
-    assert hashlib.sha256(MANIFEST).hexdigest() == source_capsule.RELEASE
+    assert (
+        hashlib.sha256(base64.b64decode(capsule["manifest_base64"])).hexdigest()
+        in source_capsule.RELEASE_WORKERS
+    )
     assert "api_key" not in capsule and "database_url" not in capsule
 
 
@@ -128,6 +139,7 @@ def test_capsule_is_bounded_dated_software_and_exact_staging_evidence(capsule_in
         "member",
         "naive_capture",
         "duplicate",
+        "supported_release_mismatch",
     ],
 )
 def test_rehashed_capsule_cannot_expand_or_replace_the_source_scope(
@@ -159,8 +171,16 @@ def test_rehashed_capsule_cannot_expand_or_replace_the_source_scope(
         row["original_member"]["sha256"] = "0" * 64
     elif case == "naive_capture":
         row["captured_at"] = "2026-12-06T12:00:00"
-    else:
+    elif case == "duplicate":
         capsule["verified"]["rows"].append(deepcopy(row))
+    else:
+        other = (
+            ROW_AUDIT_MANIFEST
+            if capsule["verified"]["source_verifier"]["frozen_release_sha256"]
+            == source_capsule.RELEASE
+            else MANIFEST
+        )
+        capsule["manifest_base64"] = base64.b64encode(other).decode()
     if case != "pin":
         pin = digest(capsule)
     with pytest.raises((ValueError, KeyError)):
@@ -185,6 +205,14 @@ def test_public_prepare_always_calls_frozen_source_worker_before_loading_artifac
                 tmp_path, {"source": {"staging_sha256": "a" * 64}}, {}
             )
     assert len(calls) == 2
+
+
+def test_native_capsule_trusts_only_the_two_explicit_runtime_worker_pairs():
+    assert source_capsule.RELEASE_WORKERS == {
+        hashlib.sha256(MANIFEST).hexdigest(): source_capsule.WORKER,
+        hashlib.sha256(ROW_AUDIT_MANIFEST).hexdigest(): source_capsule.WORKER,
+    }
+    assert hashlib.sha256(MANIFEST).hexdigest() == source_capsule.RELEASE
 
 
 async def seed(factory, inputs, tmp_path):
