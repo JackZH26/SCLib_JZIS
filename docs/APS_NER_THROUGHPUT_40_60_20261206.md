@@ -218,3 +218,15 @@ capsule 仅增加这一个明确的 runtime/worker 配对，保留旧版本；�
 两次请求共 $0.007478100，账本为 **3,516 条全部 settled，总理论费用 $5.133596075**，无 unknown/provider hold。旧 3,514 条账本逐字段不变。整个受监督执行（含测试及两次新鲜预检）134.66 秒，平均 CPU 0.493 核，峰值 RSS 279.59 MiB；两次 HTTP 分别 35.61 和 13.62 秒。
 
 控制器已从原技术故障 `held` 转为 `awaiting_incomplete_source_resolution`：5 个批次的审核步骤已结束，1 个批次来源审核仍不完整；这不是全体科学验收。完整链路速率保持空值，来源审核/覆盖诊断完成时点仍未写入。目标 40–60 篇/小时尚未实测达成，原 100 篇起点仍计入全部故障和等待时间。
+
+### VP 压力下界已回原文核实，语义修复仍待接入
+
+真实来源回放确认，当前负面行 `r3` 的原 XML `main:b00025` 字符 `[1057, 1078)` 为包含端点的压力短语，紧邻同一条 C-structure / 9.4 K 陈述。原文块 SHA 为 `a5506ec3d24c9092ab2db6c1fc8a89eadad4671513059a94087068ca3f8ef721`，该短语 SHA 为 `2fb40ed8379cd9e2f1a3b0f39166511732088d68365887e2b5604f43105eeff6`。证据来自原包重放，而非仅采用审核模型的理由。
+
+提案使用已有 Quantity 的 `relation=ge, lower=17.1, value=null, upper=null, unit=GPa`，保留完整 raw 短语及原文空白形式的独立 witness。派生的 `≥ 17.1 GPa` 只用于解析，不冒充原文引文；不推导压力上界，也不声称所有更高压力的 Tc 恒为 9.4 K。Tc、样品、方法及完整方法上下文、原证据和 held 的同窗 `r4` 均未改动。
+
+新增独立提案模块 `aps_pressure_suffix_bound.py` 只识别完整且唯一的 `At <number> <pressure unit> and above`。30 项测试覆盖端点、单位、近似/误差、严格与包含边界、歧义、仅引用端点、跨位置匹配及其他解析错误。当前 composite/2 的全部 9 个原判定已完整回放，保留 8 correct / 1 incorrect；其余 8 个案例哈希记录用于后续精确复用。
+
+私有提案报告 `aps-vp-pressure-suffix-proposal-04614ced4dcc07a66ec5f5fd51531ddb7ae8e603c610e71198f640242f71007c.json` 同时记录：现行编译器仍以 `numeric_raw_requires_review` 拒绝完整后缀短语。现有 `BOUND_POLICY` 只允许既有 bound 的字段位置修正，不能用于把 `exact` 变成 `ge`。因此尚未注册修复、替换 packet、改变审核或安装新包；下一步需单独版本化的语义修复与编译/回放支持，并保留已有方法修复的来源链。
+
+监督执行 27.91 秒，平均 CPU 0.589 核，峰值 RSS 268.75 MiB。控制、队列、账本、审核指针、完成时点、缓存记录和 current 全部保持不变；零 API 调用、零新增费用、零原包传输或删除。该提案不构成科学验收或吞吐达标。
