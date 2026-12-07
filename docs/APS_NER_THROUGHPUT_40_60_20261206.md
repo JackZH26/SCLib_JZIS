@@ -1,6 +1,6 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07 21:00，UTC+8）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 跨窗口修订及八条字段见证投影已准备，但 native 仍有未完整覆盖、粉末样品 bulk 分类缺少精确见证两项，valid=false。新的有限重复付费拒绝组件已核实真实付费 peer 的完整请求、响应和账本，41 项检查通过；该组件尚未接入实际调度，不能转授 peer correct 或删案例抬分。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，WN 受限检查路由完成）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 跨窗口修订及八条字段见证投影已准备，但 native 仍有未完整覆盖、粉末样品 bulk 分类缺少精确见证两项，valid=false。有限重复付费拒绝已接入独立的只读检查路由并完成原冻结历史回放；新包保留全部原候选与判定，拒绝付款、普通审核和 native 入库，尚未接入生产调度。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
 
 ### WN 已付 peer 的有限重复付费拒绝
 
@@ -12,7 +12,21 @@ peer 并非旧 17ac partial 中已完成的案例；当时该项属于未调用�
 
 新增 41 项私有来源检查通过，pytest 6.49 秒；guard 总耗时 10.201216 秒，平均 CPU 0.509449 核，峰值 RSS 153,468,928 B。真实 prepare 为 26.523039 秒、0.551116 核、207,536,128 B，节流 10 秒，无 emergency。无私有 fixture 的默认收集按预期 1 skip / pytest exit 5，不充当来源验证。helper `aps-wn-paid-peer-run-20261207.py` SHA `701b160bd654fd175f42b4f2554c88392d59eda4facfe3be27429d2b95a125f6`；三组日志、stderr 和 resources 均在 runtime reports 下的 `aps-wn-paid-peer-{tests,prepare,no-fixture}-20261207.log*`，权限 0600。完整生产保护 `496de7ca0af23460e0331a0400893b74b3df5504d437fdfb358aeb699b2b5630`、审核历史 `1a94df98f5a0b52c59af3f099b0bbe4a581f78cb770091c52ed0aef1a519641c` 和缓存前后不变。
 
-下一步是将这一只拒绝付款的证明接入受限 packet / 历史验证路径，保留全部候选及原判定；同时处理上述真实 native 证据缺口。新 runtime 的 La/Ta 编译与历史兼容必须另外验证，不能通过替换 pin、续时间戳或直接转授 peer 判定绕过。当前组件的成功测试与 prepare 不无改动重跑。
+本组件完成时的后续工作是将只拒绝付款的证明接入受限 packet / 历史验证路径；该独立检查路由现已完成，见下一节。新 runtime 的 La/Ta 编译与历史兼容仍必须另外验证，不能通过替换 pin、续时间戳或直接转授 peer 判定绕过。当前组件的成功测试与 prepare 不无改动重跑。
+
+### WN 保留原候选的受限 packet / 历史检查路由
+
+`aps_wn_packet_history_route.py`（SHA `61b2318aed6bd546d05f8b5feb64640c584dc322152bde842c6863e8c0505316`，policy `aps-wn-held-packet-history-route/1`）生成独立的 `held_offline_projection` 数据包，原 packet、11 个完整候选、两原付费窗口、十五项最终判定和原 partial resolution 均嵌入保留；拟议 graph 单独存放，没有覆盖原 provider Fact，也没有生成新的来源判定。它不是普通 APS packet，不能写入现有 queue 替换原 packet。
+
+该路由只允许 `inspect`，实际调用 `payment` 会进入已验证的 peer 拒付检查；`ordinary_audit` 和 `native_intake` 因尚未完成的证据义务而拒绝，未知动作也拒绝。新报告明确 `limited_router_payment_denial_enforced=true`，同时 `production_dispatch_integrated=false`、`future_runtime_compatibility_verified=false`。这只证明这个新检查入口的行为，不代表所有现有支付入口或未来运行包已经接入。
+
+真实回放逐一验证 e59 manifest 的 269 文件及实际加载的 repair / review / partial / extraction 模块路径和字节哈希，再核原 WN paid source、peer 实际付费请求与 final，并以原 e59 重建完整 partial resolution。La/Ta 原 capsule 由原历史验证链保留，未修改编译器 pin，也未续旧回执时间。独立重建跨窗 capsule、字段投影和拒付证明后，实际行使四条路由，三条禁止路径均在任何 API/SQL 之前拒绝。
+
+不可变报告为 runtime `reports/aps-wn-packet-history-4fc47f0b287d4f61b9d2eb7c4404dacdc76f18f91286d9269f8f264f32bdd472.json`，独立包 SHA `a8d99fb8afdaecedd6e11e2747f0055273b6ebd17e1415594251fe4521fe4fa7`。35 项新增私有检查通过，pytest 8.35 秒；guard 12.219957 秒、平均 CPU 0.568823 核、峰值 RSS 163,430,400 B。真实 prepare 33.057067 秒、0.590764 核、210,075,648 B，节流 12 秒，无 emergency。初次 Ruff 报私有 fixture 必须先 skip 所致的两处 E402，随后仅添加 noqa 注释，Ruff 通过，已成功的行为测试未无改动重跑。无 fixture 收集按预期 skip，不能充当来源验证。
+
+helper `aps-wn-packet-history-run-20261207.py` SHA `e8fe2d8c774407a5416b72a65b5c67ec725d3fd208251972d2945d22a5a0e785`；日志在 runtime `reports/aps-wn-packet-history-{tests,prepare,no-fixture}-20261207.log*`，均 0600。tests / prepare 日志 SHA 分别为 `eb11724e89f2f77dee5033acb7a501ec75db8961846e3d121276ba7ccc880f92` / `d56cf773e55047c3dc4f0d38910b7144dda2a2f4fa76427bb78dfa641666fb77`；对应资源记录 SHA `509ff0cc8667689149dd4b8d167c93b7e8904e83a10b71447d14b90d13b2cf14` / `437fcbfc249d27af0b2b2f7bef6eb40ef7c46bed7a0bdfb61ef16784ff9f1700`。生产保护 496de7、审核历史 1a94、缓存、全部账本和队列前后不变，新增 API 费用为零。
+
+下一具体证据处理：现已读核 contract 的 `target_kind` 允许 `unresolved`，validator 也明确不把未知类别当成正面物理分类要求引用。可据此准备单独版本，撤回缺少来源支持的 bulk 断言并保留原图及限制；不能补造 bulk 引文或因此转授 peer correct。这一步尚未执行。`incomplete_extraction` 来自仍未处理的块或 incomplete outcome，必须另外核实覆盖范围，不能直接清空 unread 或改 outcome。当前 graph 仍保留原 bulk 和两项未解决问题。
 
 **历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
