@@ -63,6 +63,8 @@ jobs:
           if-no-files-found: error
       - name: Verify all offline script contracts in the locked API runtime (no services)
         working-directory: .
+        env:
+          PYTHONPATH: ingestion:api:scripts
         run: api/.venv/bin/python -m pytest -q scripts/tests
       - name: Capture test runtime dependency inventory
         run: |

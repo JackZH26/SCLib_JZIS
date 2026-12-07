@@ -1,5 +1,17 @@
 # APS NER 40–60 篇/小时优化记录
 
+**当前状态（2026-12-08 05:34 核实）**：179 个剩余许可请求已全部完成，exec 83455 exit 0；累计 363/369 请求完成独立回执重放。完整 300 案例保留：296 个完整诊断为 266 correct / 18 incorrect / 12 indeterminate，另 2 个未审案例和 2 个 WN 保护案例；不等于科学接受或全文召回验收。新增 $0.409490325，账本 3883 行全部 settled / $5.998128675，无在途或 hold。500 篇抽取、20 篇预取不变，未入库或发布。
+
+终结报告 `aps-coverage-remaining-execution-846194b81a9de12f65c02df97bcd5744c68fcc85aaf301f0fda13170fa64f9a1.json` 和新 journal 的 verified/complete 已保存；原事务不得重入。guard 总计 2350.180453 秒、平均 0.273510 核、峰值 487784448 B，无 emergency。组件时长不能替代完整链路论文吞吐。
+
+诊断中 108 个 no_target_window 均为 correct；188 个完整 held_candidate 为 158 correct、18 incorrect、12 indeterminate。这里 held 的 correct 表示继续隔离得到模型支持，incorrect 是恢复核查线索，并非自动接受候选。尤其 MgTi2O4 的 11 条均提示恢复核查；原候选的实际统一阻断为 `core_tc:numeric_raw_requires_review`，必须查原文及有限记法绑定，不能根据模型结论直接清除 hold。
+
+### 2026-12-08：修复 CI 的离线导入和私有运行时测试边界
+
+14f9f95b 的 Security 成功，但 Test 失败；API job 146970845567 在 scripts/tests 收集阶段有 41 个 ingestion.materials_ner 导入错误，其余已观察的迁移、前端、ingestion 和 API selected regression 作业通过。原完整日志保存在私有 reports，不能把该 head 标为 CI 通过。
+
+离线脚本步骤显式设置 `PYTHONPATH=ingestion:api:scripts`。三个依赖私有 APS 冻结运行时的 overlay 测试移到既有 scripts/runtime_tests，内容未改；公共 CI 不伪造缺失的 aps_ner/aps_capacity 模块，私有检查仍在真实冻结运行时下执行。修复后 API 解释器离线收集 4616 个公共测试成功；三个迁移测试文件在原 guard/父锁下也通过，生产保护快照保持。首次本地 helper 漏了父进程的冻结 import 路径，在 worker 前失败；后续首次收集受 helper 的根目录路径、稀疏检出的 nginx 和三个私有测试影响，8 个错误的日志完整保留。补齐检出并按真实测试边界修正后成功，没有放宽模型或预算保护。
+
 **当前状态（2026-12-08 04:56）**：新的 179 请求执行入口已通过 fresh 来源、全账本/历史请求、预算、资源和单控制器准入，写入唯一 intent 后开始实际分派。启动基线为 3704 条 settled / $5.588638350；04:56:19 已有 1 笔受预算约束的在途预留。原 184 个请求仅只读复用，两个旧付费事务与已完成的财务结算事务均未重入。两个 request-only 中止项和四个 WN 保护项继续保留。500 篇抽取、20 篇预取、27,787 篇 pending 不变，未完成整体验收、生产入库或发布。
 
 ### 2026-12-08：179 个未尝试请求的新入口通过检查并开始执行
