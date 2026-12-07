@@ -1,5 +1,15 @@
 # APS NER 40–60 篇/小时优化记录
 
+### 2026-12-08：MgTi2O4 温度前缀的有限解析组件
+
+新增离线 `aps_tc_transition_label.py`，仅为完整的近似 `Tconset` / `Tcoffset` 标量及明确的 `increases to` 写法生成解析表达式，保留原 raw、值、单位、近似标记及原文字面位置。拒绝数值/单位不符、范围、不确定度、否定及截断证据；不推定样品或把 offset 映射为 zero。26 项检查通过（guard 2.035117 秒、峰值 40599552 B），未改 active parser 或调用 API。
+
+首次真实离线预览 `aps-tc-transition-label-preview-77d6f7d44069b15433c4b43369877c680d973a9a0e103e683d275d63d90ea154.json` 核对目标 BagIt、metadata、原全文 bundle、paid scope、11 个原 Fact 及覆盖跟进清单。使用独立函数的局部绑定，原模块和旧编译结果保持。解除这一步记法阻断后，仅 r6/r8/r10 可进入后续来源审核；r1–r4 仍缺常压字面绑定，r5/r7/r9/r11 仍被 measurement_context_unresolved 保留。预览不是 native source-worker 或科学验收通过，未建立 capsule、激活或付费。
+
+原文 main:b00011 的方法句包含 `c axis ([00l] direction).`，原 measurement_context_raw 则以 `c axis.` 结束，不能把二者说成完全相同的字面证据；原句和字段均须保留。main:b00014 和 b00017 有常压表述，但不能把原证据中未绑定的字段直接清除，更不能由约 5.6 K 推定 sample No. 2。原 b00024 的 90% 定义用于 Hc2 提取，也不能替换 onset/offset 判据。
+
+首次预览 guard 12.870451 秒、平均 0.576449 核、峰值 219889664 B，0 API、保护快照不变。后续增加了对仍 held 的行也逐项保存并核实温度原文绑定；该修订的有界 helper `aps-tc-transition-preview-held-proofs-20261208.py` 已启动，但 05:56 仍在原资源准入等待（CPU idle 约 7%），尚无 worker 输出，不能当成验证通过。首次源码与报告、后续 helper 均保留，不启动第二控制器，也不干预其他计算。
+
 **当前状态（2026-12-08 05:34 核实）**：179 个剩余许可请求已全部完成，exec 83455 exit 0；累计 363/369 请求完成独立回执重放。完整 300 案例保留：296 个完整诊断为 266 correct / 18 incorrect / 12 indeterminate，另 2 个未审案例和 2 个 WN 保护案例；不等于科学接受或全文召回验收。新增 $0.409490325，账本 3883 行全部 settled / $5.998128675，无在途或 hold。500 篇抽取、20 篇预取不变，未入库或发布。
 
 终结报告 `aps-coverage-remaining-execution-846194b81a9de12f65c02df97bcd5744c68fcc85aaf301f0fda13170fa64f9a1.json` 和新 journal 的 verified/complete 已保存；原事务不得重入。guard 总计 2350.180453 秒、平均 0.273510 核、峰值 487784448 B，无 emergency。组件时长不能替代完整链路论文吞吐。
