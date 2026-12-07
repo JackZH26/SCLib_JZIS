@@ -526,3 +526,19 @@ e59 额外实际验证 dd5540 的两份新 packet/capsule、九行完整来源�
 来源阶段首次成功 198.92051 秒、平均 0.598462 核、峰值 330,940,416 B、throttle 68 秒；fresh capsule 阶段首次成功 103.56288 秒、0.597098 核、331,169,792 B、throttle 36 秒，均无 emergency hold，父锁释放。私有 helper `reports/aps-partial-native-run-20261207.py` 使用 APIPY 父进程、NERPY 子进程、父锁及既有 cooldown guard。日志 SHA：tests `cda904d0a1c9bb9ceb5c61df97e2fd90f632b39549e14f157e00ad2277a6e9ce`；source `26be3260ab4a625b7bb8c58185ee8238f046502166dab6e4252d49e87d69d99a`；capsule-tests-label `80f5f8f9c6b89bf1dff4ba8a56637058c3c03ab3d339ac0d8d0ad0acb7645700`；capsule `06dddccc5b0ce2232176280e54c03b4107df0504a253818c359b3b3fee311371`。日志及资源回执均 0600；这些成功测试/回放不再无改动重跑。
 
 两阶段保护状态仍 b581f02e...，缓存日志、500 篇、3518 settled、$5.136959800、current387017 均保持。e59 原生来源兼容已通过，但仍未激活、未新审、未入库/上线；dd5540 原 native=false 保留生成时事实，后续通过由 f4ef/b295 独立证明。零 API、费用、队列审核更新、SQL、原包传输/删除。下一组件是绑定这些最终版本/来源/请求证明的一次性受限审核事务：仅九个新案例、两次请求，六个历史案例不重付；执行前重新核资源、两端容量、key03、完整历史去重及原子预算。不能直接发送 dd5540 请求文件，也不能调用普通 audit CLI 的拒绝入口。
+
+### 2026-12-07：部分审核事务的实际准备与中断边界验证完成
+
+新增 `aps_ner_partial_transaction_prepare.py`，明确绑定最终 e59 / dd5540 / f4ef / b295，不改冻结运行包或原审核器。它在 e59 环境中再次从真实来源重建完整 98 行 / 15 案例以及 partial reuse plan，重新比较九案例的两个请求、全部 3,518 条历史账本、3,516 份原请求与 202 份来源审核。来源、请求及历史去重结果与 dd5540 完全相同；两条旧合成连通测试没有请求原字节的局限继续保留。
+
+实际准备报告 `aps-partial-audit-transaction-preparation-a4589802e0e70941d60ef001288d2cc62d60016f293a17591ab716afe8f5ff73.json`。报告绑定入口 SHA `76d9151f1c2496d5b856ffe8d8d20659f2bff6b6164393f220dd6f9d97cbff7c`、原账本 `8efc150b...`、历史 `6fcb419a...` 和新的完整保护快照 `6cbde2c1e868be876d3ea1b685f992df098c553d6cbfac9f326d431708e24154`。`reports/partial-transaction-preparation/a4589802.../` 保存保护快照、原完整账本和 prepared review；真实 `reviews/53b041.../e705a3a6.../` 仅新增独立的 sheet、source input、decision template 和 partial reuse plan，原 review-current、audit、incomplete 指针及全部旧审核文件保持。
+
+计划只允许 ordinal 468 La 和 469 Ta 的 `packet_path` 比较后替换；论文状态、其他 28,305 条队列、所有原 negative / retired / foreign ID 证据、原 incomplete 指针、缓存和计时必须保持。两个 job 仍为 cd504321... / 7d18af34...，合计理论上限 $0.034786750。账本增量检查支持每完成一个请求就核对完整历史及精确新增费用，不允许只检查总额。
+
+单次事务状态机已具备独立测试：验证后记录 intent，再激活、安装；两个请求按顺序执行，每个返回先核实真实已付结果再允许下一个；完整 compose 和独立 verify 通过后才登记 resolution，之后评价和完成。首个请求失败不会发第二个，任何普通异常或 KeyboardInterrupt 都进入 held；已有 intent 不可自动重跑。六个旧判定逐字段保持，包括 indeterminate，九个新判定允许 correct / incorrect / indeterminate，不预设通过。即便该 partial 完成，也仍保留其他科学与覆盖门槛、500 篇边界和空的端到端吞吐指标。
+
+**当前仅完成准备器及事务边界状态机，具体生产执行适配器尚未安装；executor_installed=false、dispatch_authorized=false。** 测试使用注入后端验证失败次序，不能算真实 provider 返回。离线 helper 只有 tests / prepare 两种模式，禁止网络和子进程，不读取 API key、不执行 SSH、激活或调度。后续执行器仍须重新核实完整版本/来源/历史及保护状态，实测 Mac/VPS 容量、资源、已授权 key03，并以已结算 + 全部在途预留 + 剩余最坏费用做原子准入；本次预算预检不替代这些实际准入。
+
+77 项新测试首次通过（pytest 6.56 秒；guard 12.25939 秒、0.575459 核、峰值 165,675,008 B、throttle 4 秒）。实际 prepare 首次成功（78.70436 秒、0.596112 核、峰值 265,551,872 B、throttle 24 秒），无 emergency hold，父锁释放。私有 helper `reports/aps-partial-transaction-prepare-run-20261207.py`，测试日志 SHA `1ec7690b017f913030c0f1ec956c1eef0acf9c5311d025f3d2dd5f30c887befb`，prepare 日志 SHA `7982a859292236d7d286ea3e28efae27fc7d7a8c1d02fc4127e90b3b97a17d7b`，日志 / stderr / resources 均 0600。已成功测试和 prepare 不无改动重跑。
+
+生产指纹 b581、缓存不变；500 篇抽取、20 预取、27,787 pending、3,518 settled、$5.136959800、current387017 保持，hold 为零。零新 API / 费用 / 在途预留 / 队列或审核指针改动 / SQL / 传输 / 删除 / 发布。下一具体组件为上述固定计划的生产执行适配器，完成独立边界测试和实时准入后才能单次执行，无需重新询问已经授权的 key03 或全文范围。
