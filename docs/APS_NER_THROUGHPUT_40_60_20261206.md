@@ -1,6 +1,18 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 字段见证投影完成）**：500 篇已抽取、20 篇预取，运行包仍为 e59，3,520 条全部 settled / $5.143600275。部分来源审核缺页已解决，状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例为 13 correct / 2 indeterminate（86.67%）。WN 的跨窗口五字段修订现已有独立 graph/capsule 和真实来源、旧 final/partial resolution 回放证明，41 项新增检查通过，但尚未安装、激活或新审。后续八条字段见证投影使通用 native 问题由十二项减到两项，仍保留未完整覆盖和粉末样品 bulk 分类缺少精确见证，valid=false。新 core 与原已付 peer 除 measurement_context_raw 外完全相同；下一步先处理这一近重复科学输入的非付费验证边界及受限来源路由，不能借改 context 或 row ID 再付费，也不能直接转授 peer correct 或删案例抬分。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07 21:00，UTC+8）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 跨窗口修订及八条字段见证投影已准备，但 native 仍有未完整覆盖、粉末样品 bulk 分类缺少精确见证两项，valid=false。新的有限重复付费拒绝组件已核实真实付费 peer 的完整请求、响应和账本，41 项检查通过；该组件尚未接入实际调度，不能转授 peer correct 或删案例抬分。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+
+### WN 已付 peer 的有限重复付费拒绝
+
+`aps_wn_paid_peer_guard.py`（SHA `9c20f7926bbe2068548cf846f6df9d0a3bdbc0054658c8daa10a09aa1ecabfb6`，policy `aps-wn-paid-peer-repayment-denial/1`）固定 DOI、来源 XML 身份、已保留的字段投影和当前完整审核。新目标 core 与 window 0 / r6 peer 仅 `measurement_context_raw` 不同，其他科学字段相同。组件只在保守拒绝重复付款时排除这一描述字段；它不是身份合并、判定复用或新的付款准入。Tc、压力、方法、样品、判据等任何变化均不能由此得到支付许可。
+
+peer 并非旧 17ac partial 中已完成的案例；当时该项属于未调用部分。现已独立重放真实 19:22 的 job `7d18af34f43befdf48f123abb8f2ec4cd4d3cae67569b4a1f7297f5c52b3b1ed`，绑定原 request / intent / provider response / HTTP receipt / job / settled ledger，并验证其返回与当前 final 的 peer correct 一致。该请求费用 2,248,050 nano 是整个请求块费用，不能当成 WN 单案例费用。目标的旧 indeterminate、其他十四项、十五项分母、负面历史和两项 native 障碍全部保留。旧预检 `semantic_core` 仍包含 context 与 anchors，不能声称原有全局去重已自动覆盖这个情况。
+
+真实不可变报告为 runtime `reports/aps-wn-paid-peer-c9a9995476361c2f2c9456a92c65cdec6469cacd4bf5d0a0930c2636ba225603.json`，拒绝证明 SHA `838d7178b3424c214861679e0b2fcc3e1b9935dfcacaef13c8cd4267bbcf8b66`。实际原始提取来源和当前 final 也已回放。报告明确 `dispatch_guard_integrated=false`、`global_dedup_scan_completed=false`、`target_new_verdict=null`；无新 API、激活、SQL、下载、传输、删除或发布。
+
+新增 41 项私有来源检查通过，pytest 6.49 秒；guard 总耗时 10.201216 秒，平均 CPU 0.509449 核，峰值 RSS 153,468,928 B。真实 prepare 为 26.523039 秒、0.551116 核、207,536,128 B，节流 10 秒，无 emergency。无私有 fixture 的默认收集按预期 1 skip / pytest exit 5，不充当来源验证。helper `aps-wn-paid-peer-run-20261207.py` SHA `701b160bd654fd175f42b4f2554c88392d59eda4facfe3be27429d2b95a125f6`；三组日志、stderr 和 resources 均在 runtime reports 下的 `aps-wn-paid-peer-{tests,prepare,no-fixture}-20261207.log*`，权限 0600。完整生产保护 `496de7ca0af23460e0331a0400893b74b3df5504d437fdfb358aeb699b2b5630`、审核历史 `1a94df98f5a0b52c59af3f099b0bbe4a581f78cb770091c52ed0aef1a519641c` 和缓存前后不变。
+
+下一步是将这一只拒绝付款的证明接入受限 packet / 历史验证路径，保留全部候选及原判定；同时处理上述真实 native 证据缺口。新 runtime 的 La/Ta 编译与历史兼容必须另外验证，不能通过替换 pin、续时间戳或直接转授 peer 判定绕过。当前组件的成功测试与 prepare 不无改动重跑。
 
 **历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
