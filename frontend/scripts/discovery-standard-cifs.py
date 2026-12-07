@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the supplied six-CIF package and stage viewer geometry, never run DFT.
+"""Validate the seven-CIF standardized source package and stage viewer geometry, never run DFT.
 
 Use the documented geometry environment (ASE, numpy, scipy, spglib).
 The output is a review directory, not the public assets directory. Scientific
@@ -26,8 +26,9 @@ FILES = [
     ("DC-001_LiMgAlO2B2_S2_PBEsol_ONCV_prim7.cif", "DC-001", 156, 7),
     ("DC-002_NaMgAlO2B2_O3_PBE_PAW_conv21.cif", "DC-002", 160, 21),
     ("DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_conv21.cif", "DC-002", 160, 21),
-    ("DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_prim.cif", "DC-003", 166, None),
-    ("DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_conv_hex.cif", "DC-003", 166, None),
+    ("DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_prim.cif", "DC-003", 166, 13),
+    ("DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_conv_hex.cif", "DC-003", 166, 39),
+    ("DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_prim7.cif", "DC-002", 160, 7),
 ]
 COMPOSITIONS = {
     "DC-001": {"Li": 1, "Mg": 1, "Al": 1, "O": 2, "B": 2},
@@ -45,7 +46,7 @@ def require(ok, message):
 def verify_hashes(package, manifest_content=None):
     manifest = package / "SHA256SUMS.txt"
     require(manifest.is_file(), "Missing SHA256SUMS.txt; no source hashes have been verified")
-    hashes = {}
+    hashes, paths = {}, {}
     for line in (manifest.read_bytes() if manifest_content is None else manifest_content).decode("utf-8").splitlines():
         if not line.strip():
             continue
@@ -54,14 +55,16 @@ def verify_hashes(package, manifest_content=None):
         digest, name = match.groups()
         if name.startswith("./"):
             name = name[2:]
-        require(name not in hashes, f"Duplicate checksum entry: {name}")
-        require(Path(name).name == name and name not in (".", ".."), "Manifest entries must be basenames")
-        hashes[name] = digest.lower()
+        relative = Path(name)
+        require(not relative.is_absolute() and relative.parts in ((relative.name,), ("cifs", relative.name)) and relative.name not in (".", ".."), "Manifest entries must be basenames or cifs/basenames")
+        require(relative.name not in hashes, f"Duplicate checksum entry: {name}")
+        hashes[relative.name] = digest.lower()
+        paths[relative.name] = relative
     verified = {}
     for name, *_ in FILES:
-        path = package / name
         require(name in hashes, f"Missing checksum for {name}")
-        require(path.is_file() and path.resolve().parent == package.resolve(), f"Missing or external CIF: {name}")
+        path = package / paths[name]
+        require(path.is_file() and path.resolve().is_relative_to(package.resolve()), f"Missing or external CIF: {name}")
         content = path.read_bytes()
         digest = hashlib.sha256(content).hexdigest()
         require(digest == hashes[name], f"SHA256 mismatch: {name}")
@@ -201,7 +204,10 @@ def stage_package(package, output):
     for name, (content, _) in verified.items():
         (output / "structures" / name).write_bytes(content)
         (output / "models" / (Path(name).stem + ".json")).write_text(json.dumps(models[name], separators=(",", ":")) + "\n")
-    (output / "structures/SHA256SUMS.txt").write_bytes(manifest_content)
+    # Keep the upstream manifest byte-for-byte, and create a separate manifest
+    # for the staged flat download directory. Their paths intentionally differ.
+    (output / "source-SHA256SUMS.txt").write_bytes(manifest_content)
+    (output / "structures/SHA256SUMS.txt").write_text(''.join(f'{digest}  {name}\n' for name, (_, digest) in verified.items()))
     report = {"source_files": records, "dc003_cell_equivalence": equivalence, "DFT_executed": False,
               "scientific_claims_reviewed": False, "production_ready": False,
               "next": "Review geometry and numerical reports, bind candidate registry and asset manifest, run browser and release checks."}

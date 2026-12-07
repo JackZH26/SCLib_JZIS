@@ -65,33 +65,44 @@ validation field remains null until independently evidenced.
 Removing the feature byline does not remove the author's paper credit,
 scientific citations, preprint link or source license.
 
-## Three-candidate update in development
+## Three-candidate source update, 7 December 2026
 
-The DC-001 / DC-002 / DC-003 registry is in `candidates.json`. Candidate identity,
-scientific headline, structure variants and rendering annotations are separate.
-The two existing candidates retain their archived source geometries and their
-calculation caveats. DC-003 has no geometry or numerical claims until its source
-package and research report are received and reviewed. This draft is not ready
-for production publication; a passing UI test does not close that data gap.
+The candidate registry binds seven verified structures from
+`JackZH26/al-o-superconductivity` commit
+`38768c588e947fb5059ca3d7c9d6364588cda433`. The ZIP preserves all upstream CIF
+bytes and the upstream manifest directory layout. Individual downloads have a
+separate flat SHA256 manifest. Older asset URLs remain available.
 
-`python scripts/discovery-standard-cifs.py PACKAGE NEW_REVIEW_DIRECTORY` verifies
-all six designated CIFs against the supplied `SHA256SUMS.txt`, checks composition
-and symmetry, compares the DC-003 primitive/conventional structures, and stages
-byte-identical CIFs plus derived geometry. Parsing uses the verified bytes.
-The symmetry designation is a checked expectation, not inferred from the filename.
-All graph links are distance-based illustration, with explicit cutoffs; the
-importer does not assert bond order, superconductivity or a polar direction.
+`python scripts/discovery-standard-cifs.py PACKAGE NEW_REVIEW_DIRECTORY`
+requires ASE, numpy, scipy and spglib. It verifies checksums, compositions and
+symmetry and compares the DC-003 primitive/conventional cells. The seven files
+include the six requested structures and the additional Na PBEsol primitive
+cell. DC-003 contains 13/39 atoms with equivalent periodic coordinates. The
+renderer uses distance-based links and explicitly leaves its centrosymmetric
+structure without a polar-axis label.
 
-After reviewing the staged structures and latest numerical reports, bind the
-actual model/CIF variants in `candidates.json`, replace the DC-003 pending text,
-update the original/derived hashes in the frozen asset manifest, and add the
-standard package download. Do not replace missing results with estimated values.
-Retain archived filenames for existing incoming links. Review the source scope
-of the Li preprint separately from later DC-002 and DC-003 reports.
+`python scripts/discovery-dc003-figure.py` requires matplotlib and regenerates
+the figure from `sources/dc003-evidence.json`. Teal (#2C9CA0) marks sampled
+positive frequencies, navy (#1F4E79) the in-plane interpolation, and red
+(#D9291C) the unresolved negative 3D minimum. The temperature comparison uses
+navy circles and coral (#D77A7E) dashed squares, so color is not the only cue.
 
-Local checks for this extension:
-- `node --test tests/discovery-editorial.test.mjs tests/discovery-crystal-scene.test.mjs`
-- `python scripts/test_discovery_standard_cifs.py` in the geometry environment
-- `pnpm exec vitest run tests/component/design-navigation.test.tsx`
-- Existing Discovery Playwright tests, extended for the third tab, variant binding,
-  failed geometry, keyboard navigation and client-navigation cleanup.
+Scientific reconciliation:
+- DC-003 is project V2, not a third legacy Tier-3 milestone.
+- PBE Allen-Dynes: 39.86-47.13 K at mu*=0.13/0.10, broadening 0.015 Ry.
+- The separate MgB2-calibrated two-band Matsubara model reports 62.29-65.84 K
+  at mu*=0.12/0.10, r=2.09. This is not measured or parameter-free.
+- The 0.010 Ry 75.85-81.68 K range uses an earlier r=2.72 model; it is not
+  convergence evidence for the r=2.09 result.
+- Raw 3D interpolation retains 47 modes below -5 cm^-1, minimum -69.7715.
+  The positive +15.8714 minimum belongs only to in-plane interpolation.
+- CIF/JSON a=2.767955 and conventional c=49.085477 A are used; conflicting
+  README table values are disclosed. No calculation has been rerun here.
+- Li manuscript interpretations and the prior Na phonon limitations remain
+  visible. Neither a finite-pool hull nor lattice matching proves synthesis.
+
+Validation includes the asset/geometry source tests, CIF integrity/equivalence
+tests, navigation component tests and production-mode Discovery browser tests
+for desktop/mobile, all variants, keyboard navigation, failure isolation and
+legacy redirects. Publication also requires the normal CI, signed image,
+backup/rollback and live SLO checks; passing frontend tests alone is insufficient.

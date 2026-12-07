@@ -1,0 +1,69 @@
+{
+  "source_files": [
+    {
+      "file": "DC-001_LiMgAlO2B2_S2_PBE_prim7.cif",
+      "sha256": "846a867f7e412b81b555c355944176c264ff916f15687b45a5c364a5aeb36bc3",
+      "candidate": "DC-001",
+      "atoms": 7,
+      "space_group": 156,
+      "symmetry_tolerance_ang": 0.0001
+    },
+    {
+      "file": "DC-001_LiMgAlO2B2_S2_PBEsol_ONCV_prim7.cif",
+      "sha256": "aebe93f1430787e8e6b08e631b8fc0f70c39997cf1867c372fc5f34f621a7182",
+      "candidate": "DC-001",
+      "atoms": 7,
+      "space_group": 156,
+      "symmetry_tolerance_ang": 0.0001
+    },
+    {
+      "file": "DC-002_NaMgAlO2B2_O3_PBE_PAW_conv21.cif",
+      "sha256": "43162bea23c8be71ec0d6c355df4f9d44906e6ebb2d91cbef20dd296af062418",
+      "candidate": "DC-002",
+      "atoms": 21,
+      "space_group": 160,
+      "symmetry_tolerance_ang": 0.0001
+    },
+    {
+      "file": "DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_conv21.cif",
+      "sha256": "cff0cc7d06c04901bba3891d153b14ed0d6c3e7984f515262124f56a364264ca",
+      "candidate": "DC-002",
+      "atoms": 21,
+      "space_group": 160,
+      "symmetry_tolerance_ang": 0.0001
+    },
+    {
+      "file": "DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_prim.cif",
+      "sha256": "e4bca2c0ec37e708448ee30b195fe80f93900e2c1471bba0a19ae8a31c39a896",
+      "candidate": "DC-003",
+      "atoms": 13,
+      "space_group": 166,
+      "symmetry_tolerance_ang": 0.0001
+    },
+    {
+      "file": "DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_conv_hex.cif",
+      "sha256": "6941f3d162730106a243ed59057536faf0387f3faed1abaf40db3e5d3782356a",
+      "candidate": "DC-003",
+      "atoms": 39,
+      "space_group": 166,
+      "symmetry_tolerance_ang": 0.0001
+    },
+    {
+      "file": "DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_prim7.cif",
+      "sha256": "bacf71f66f574772a58128b98b9117a0fcf69b1d9e0b7ddc6dc198ac92807e3a",
+      "candidate": "DC-002",
+      "atoms": 7,
+      "space_group": 160,
+      "symmetry_tolerance_ang": 0.0001
+    }
+  ],
+  "dc003_cell_equivalence": {
+    "primitive_atoms": 13,
+    "conventional_to_primitive_volume_ratio": 2.999999999694765,
+    "max_site_error_ang": 1.0899165290956246e-14
+  },
+  "DFT_executed": false,
+  "scientific_claims_reviewed": true,
+  "review_scope": "File integrity and equivalent periodic structures verified. Scientific interpretation is limited by the separate numerical evidence records; no experimental validation or release status is implied.",
+  "source_commit": "38768c588e947fb5059ca3d7c9d6364588cda433"
+}

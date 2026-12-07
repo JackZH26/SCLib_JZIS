@@ -28,7 +28,7 @@ class StandardPackageTests(unittest.TestCase):
                 lines.append(hashlib.sha256(data).hexdigest() + "  " + name)
             manifest = root / "SHA256SUMS.txt"
             manifest.write_text("\n".join(lines) + "\n")
-            self.assertEqual(len(importer.verify_hashes(root)), 6)
+            self.assertEqual(len(importer.verify_hashes(root)), 7)
             manifest.write_text("\n".join(lines + [lines[0]]) + "\n")
             with self.assertRaisesRegex(ValueError, "Duplicate"):
                 importer.verify_hashes(root)
