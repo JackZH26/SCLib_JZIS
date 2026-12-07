@@ -1,5 +1,17 @@
 # APS NER 40–60 篇/小时优化记录
 
+### 2026-12-08：八条测量上下文提案完成，四条样品归属疑问保留
+
+温度记法预览的正式后继 `372b371ccc17f9b32401db093ee9c03f7d48ce84d3b17e6bb268e13ce8b46f48` 已完成，原 05:56 等待记录仅是历史。本次增加有限的 `aps_tc_transition_context.py` 和离线提案入口，处理此前八条残余 hold；未改 active runtime、全局 parser、原 Fact 或原候选。私有报告 `aps-tc-transition-context-proposal-78a4c701724dcf29e10d56da010390684d3e3134c0f3089f5a3f898a52fefa5a.json` 保存完整原 Fact、单独修订视图、旧候选、旧预览、真实来源范围和明确差异。
+
+实际 source / request / response / scope 仍绑定原 DOI 10.1103/blwl-l16s 的单次已付抽取。主文 b11 `[0,254)` 的完整方法句恢复原文的方向括号；b14 `[0,112)` 为已声明常压的四条记录增加原文证据，保留出版者的 NBSP。原截短模型引文仍在原 evidence 前缀中，不被静默替换。只修订独立视图的 measurement_context_raw 并追加这两种完整引文；Tc、近似标记、单位、onset/offset 原判据、样品标签、压力及其他字段保持。常压没有变成 0 GPa，磁体能力没有变成测量磁场，offset 未被改成 zero。
+
+r5/r7/r9/r11 在此提案中解除字面绑定阻断，但仍须 native source-worker 验证及新来源审核；r6/r8/r10 的旧预览逐字保留。r1–r4 虽可编译原文常压和方法句，仍显式持有 `mgti2o4_fig1_sample_specific_tc_unresolved`，内外层状态都保持 held：原文并未在已检查的文字中明确区分这些 Tc 对两个样品各自的归属，不能通过重复两份数值制造独立测量。原 11 条、分母和所有历史结论保留；本组件没有生成可激活 packet/capsule，也没有科学或发布准入。
+
+24 项不同检查通过：17 项有限修订/原 Fact 保留/拒绝科学字段变更，7 项真实字符范围、source SHA 和已付 scope 边界。初版把固定句子写为代码常量，随后在提交前改成固定摘要与私有来源读取，测试使用合成文本；原句及原始代码备份留在私有 reports。该实现修改后的 17 项再次通过，未无改动重跑另 7 项。两次真实 prepare 均成功，初版 `6d8597ed2a0de07485b312227c5262e7c22ba45aafd0c3ab0ba375b1d16aa5d8` 保留；后继仅 context/proposal 两个代码 SHA 变化，完整提案科学内容逐字段相同。
+
+正式 prepare 的 guard 为 12.917337 秒、平均 0.576309 核、峰值 215875584 B，无 emergency。单父锁、无网络 worker、全部原文件/队列/审核/账本保护快照一致，零 API、费用、预留、SQL、下载、传输、删除及发布。账本仍为 3883 settled / $5.998128675。下一组件是把有限温度记法与这份上下文提案组合为有界 capsule，并核实实际 native 来源路径；四条样品归属 hold 必须一并携带，旧覆盖诊断不能转授新候选为 correct。
+
 ### 2026-12-08：MgTi2O4 温度前缀的有限解析组件
 
 新增离线 `aps_tc_transition_label.py`，仅为完整的近似 `Tconset` / `Tcoffset` 标量及明确的 `increases to` 写法生成解析表达式，保留原 raw、值、单位、近似标记及原文字面位置。拒绝数值/单位不符、范围、不确定度、否定及截断证据；不推定样品或把 offset 映射为 zero。26 项检查通过（guard 2.035117 秒、峰值 40599552 B），未改 active parser 或调用 API。
