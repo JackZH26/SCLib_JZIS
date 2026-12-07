@@ -280,3 +280,17 @@ Mac 磁盘恢复至约 260 GiB 后，原 resource guard 完成连续 300 秒健�
 结束后 controller lock 已释放。旧 400 证明、原 500 计时起点、其他 28,306 个队列行、全部未选审核和缓存日志保持不变；原包仍 200、预取 20，没有原包传输或删除。其他批次维持 75%、87.5%、3/3 已通过及一篇 no-eligible；不完整批仍有 6 个未完成案例，原 foreign-anchor 失败不重试。整体科学验收、覆盖诊断、native 数据库入库与发布仍未完成，因此完整吞吐仍为空值。
 
 下一项源限定词核实选定 DOI `10.1103/clbr-64nf` / ordinal 481 / batch 532b06b6... 的 r3，现有负面 row `db67c5b5e3e3be8e0bb1a7fa1323e545d77921689b233588be24fbce1448ec75`、candidate `fc0840f4aa6a677fad90fa33b6cec69085724d04183d5c81fbc9e7ec516e9782`。来源审核指出 `around 28.0 GPa` 被编码为 exact/non-approximate；应先重放原文、付费范围与整条候选，再考虑单独有证据的近似限定修复。该批 KV3Sb5 归属 indeterminate 仍保留，不能通过改枚举或删除负面抬高通过率。
+
+### 2026-12-07：近似压力原文核实与离线编译提案完成
+
+`aps_ner_around_pressure_preview.py` 在已激活的 d4 / 500 篇 / 3,517 settled 基线上，完整重放该批原审核和原包，并重新解析 `10.1103/clbr-64nf` 的 XML。原 `main:b00016` 的 `[892, 907)` 确为 `around 28.0 GPa`，quote SHA 为 `31a8a754bb71fa40278f1e33ae2c01813e9d727fc79288111994590def88bba8`。同块 `[822, 981)` 的原句明确区分 Tc 约 5.1 K / 约 28.0 GPa 的极大值与 Tc 约 3.5 K / 约 34.4 GPa 的极小值。原包、member、bundle、原付费 scope、provider 返回、原 Fact 和完整候选编译均重新核对；这不是仅引用审核模型的理由。
+
+原 Fact 的压力值是 28.0、raw 为 `28.0 GPa`、approximate=false，而 pressure_statement 已保留 `around 28.0 GPa`。新增未安装的 `aps_pressure_approximation.py` 提案只将 pressure.raw 改为原文完整短语、approximate 改为 true。relation=exact 在现有 schema 中仍表示单值结构，近似性质由 approximate=true 明确表达；不增加上下界或误差棒，不改 Tc、方法、判据、样品、归属和原 evidence。
+
+真实离线编译证明现行解析器已支持此表达，无须全局放宽 parser。保留原短语却遗漏 approximate 标志时，解析器能正确给出 `approximation_marker_lost`。新 r3 提案候选 SHA 为 `062ec44790b033f36030edf57c8871245dba442ba584b317453115596d363fc3`；除压力 raw/approximate 和派生 source_result 身份外，与原候选逐字段一致，同窗 r1/r2/r4/r5 全部保持原哈希。完整旧 sheet 的 16 个案例再次回放为 14 correct / 1 incorrect / 1 indeterminate，0 fresh；另外 15 个完整案例哈希保留。这个旧 sheet 重放不是新修复 sheet 的 15+1 暂存证明，KV3Sb5 的 indeterminate 和本行旧 incorrect 均未改写。
+
+34 项纯测试通过，覆盖数值/单位错配、所有权、区间/不等式/误差、限定语缺失、重复位置、否定和 Unicode 空白。首轮检查遇到辅助器返回 dict 却被当作 JSON 文本的类型错误；修正为明确 canonical 序列化后，实际来源回放成功，初次日志保留。无模型请求或生产副作用。成功 worker 用时 15.49 秒，平均 CPU 0.580 核、峰值 RSS 188.80 MiB、throttle 4 秒，无 emergency hold；父 controller lock 已释放。
+
+私有报告 `aps-around-pressure-source-proposal-78ce60c2fe216374d0c5adfde6790f8ac90d7a4f084c08a553896ed1ca2e49cf.json`，成功日志 `aps-around-pressure-preview-check-fixed-20261207.log` SHA `26dd2eb1b35b26b893f0ec21a33fc90e87fc41627325860bce00e87ec08348ec`，附 `.log.resources.json`。前后 protected-state SHA 均为 `8f4b14ea8db37a12aaf908e10ce4c7817fae0623b511c5493e3ab4b26ac6a29e`，缓存日志不变；来源回放阶段额外拒绝网络连接与子进程。零新增 API/费用、零原包传输/删除、零 SQL 入库或发布。
+
+本轮没有注册修复、替换 packet、激活新包或产生新科学判定。下一组件是保留原 provider Fact 和负面身份的独立近似限定修复及真实暂存，证明新 sheet 的 15 个未变案例（含 1 个 indeterminate）与 1 个新审案例的完整分区；不能复用 VP 的一次性事务或其“8 个全正确”断言。之后再验证新运行包的来源兼容性及新请求准入。生产仍是 d4、500 篇、累计 $5.135566625、整体来源审核未完，完整链路吞吐仍为空值。
