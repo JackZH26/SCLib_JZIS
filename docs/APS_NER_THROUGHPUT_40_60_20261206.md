@@ -338,3 +338,23 @@ Mac 磁盘恢复至约 260 GiB 后，原 resource guard 完成连续 300 秒健�
 执行报告 `aps-around-audit-execution-6b29308d8c5e83be1a738389d27f6e2f75f353160bb1f0a4f4cc59dc920b5474.json`，语义 SHA `8d48426f8d9f5abc55246cb6894922e0a18780c72773be7892a54852ae244056`。执行 worker 109.82 秒、平均 CPU 0.597 核、峰值 RSS 219.11 MiB、throttle 28 秒，无 emergency hold。准备日志 SHA `048b3b92cd0ac95a5055edbbe023d43c2b1d0a492f7fa7798f8557848cde7352`；执行日志 SHA `34c247df3e1ac393a23d16bb16e4d4b157dece7f092f92af0626ae2e56d6b8db`，分别为 `aps-around-audit-prepare-20261207.log` / `aps-around-audit-execute-20261207.log`，各附资源回执。worker 已退出，父 controller lock 已释放。
 
 本轮无原包传输、删除或网站 SQL 写入。缓存日志、全部未选审核、控制预算和原 100 篇计时起点保持不变。500 篇抽取、20 篇预取及 27,787 pending 不变；整体仍为 awaiting_incomplete_source_resolution，来源审核未全部完成、完整吞吐为空、未上线。其余 75% 批次、53b 的 6 个未完成案例和覆盖门槛仍待处理。下一具体组件先回原始来源核实 bgbf-b39l r2 的 criterion_raw：不能把 Tc 数值陈述当作实验判据，也不能仅采信审核理由后改字段。
+
+### 2026-12-07：判据原文核实完成，发现同篇两条数值陈述需修正
+
+在当前 387017 / 3,518 settled / 500 篇基线下，先通过独立受监督检查重新解析 `10.1103/bgbf-b39l` 的原始归档 XML，核对原 paid scope、provider Fact、完整候选编译和旧审核。检查报告 `aps-criterion-source-inspection-6a3f0e583241d8a5f5b04c3688c273ded475f95c188e8138777872d1aa804539.json`。该主文共有 30 个原始块、21,073 字符，全部位于同一已付费阅读范围。此次没有读取补充材料，也不声称主文之外完全没有判据。
+
+r2 原文 `main:b00013 [1351,1410)` 只报告 S1NbN 的 Tc 为 11.2 K，没有定义测量判据，quote SHA `fc003cb6e1ba8ebd75c439eebb2344dce34ef6819558ba70cd075b30d129681c`。同一论文的 r1 也有相同字段问题：`main:b00010 [586,682)` 只报告零场 Tc 为 7.6 K，却被放入 criterion_raw，quote SHA `938d1269b794e647c8b688f0782e58fa7c9c41deccbbdf6cff55c28eee3d2382`。原审核把 r1 判为 correct、r2 判为 incorrect；两份原判定完整保留。本次没有改写旧 correct，但后续修改 r1 的来源输入后也必须新审，不能继续将其视为未变案例复用。
+
+主文确有 midpoint 定义，位于 `main:b00010 [940,1041)`，但它明确修饰 **Hc2**，不能移作两条 Tc 的判据，quote SHA `96cee8532be4786423e0369a7c464820bf650116b27a3810bd58f24cbc0143ba`。r1 的零场原句仍保留在原证据和 measurement_context_raw 中；r2 的样品、厚度、基底、电阻方法及 Tc 证据也均保留。
+
+新增 opt-in 提案模块 `aps_tc_value_not_criterion.py`，只识别两种完整数值陈述，核对原数值/单位、measured 来源、unspecified 分类、同一原文位置和命名样品。只把错误的 criterion_raw 改为 null，保持 criterion=unspecified，不填 onset、midpoint、zero resistance，不改 Tc、条件、方法、样品、limitations 或 evidence。它没有注册到生产修复路由，也不修改全局解析器。
+
+`aps_ner_criterion_source_preview.py` 对两个修订 Fact 分别用现行编译器真实编译，证明完整候选除 criterion_raw 和派生 Fact 身份外逐字段不变。提案候选 r1 为 `3a302d5c29447e0cd104108f12a90f7d88db4fe97c95f75192190e89732ecff1`，r2 为 `5fa8e5bfd830f4f3d23717592a3509e426da23ffc12b13e096ec55c43086b81f`。这只是临时编译身份，不是新 repair capsule 或替换后的生产 packet。原 8 个案例仍回放为 6 correct / 1 incorrect / 1 indeterminate；未来修复范围是 **2 个变化案例 + 6 个未变案例（5 correct + 1 indeterminate）**，尚未构造实际新 sheet 或新请求。
+
+因此，即使两条修复均新审 correct，该批最多也只有 **7/8=87.5%**，仍低于现行 90% 门槛。`b5h4-ppdf` 的 NbN 13 K 归属不确定必须保留，不能删掉该案例提高通过率。下一步先核实这条归属的真实来源，再安排合并后的修复暂存与审核，避免把判据修复误称为该批已经通过。
+
+36 项纯边界检查通过（2.32 秒），覆盖真实判据、Hc2、误差/区间/近似、其他数值、来源/样品错误、原文缺失/歧义/否定和重复位置。首轮仅因未使用 import 被 lint 阻止；第二轮纯测试通过，但实际回放发现 r1 的命名样品在 measurement_context_raw，未包含于三个直接 provider quotes。已改为调用原编译器已有的 optional-literal binding，在原 paid scope 内精确恢复同一 `[432,682)` 原文；没有放宽匹配。两轮失败日志保留，不涉及 API 或生产变化。修正后真实回放成功，无改动的 36 项纯测试未重复运行。
+
+最终报告 `aps-tc-value-criterion-source-proposal-734ff289577ef272ae96f3c65bf9027d483b336c3cb54b831c6d9f8fcee7d6e6.json`，模块 SHA `06602a32b203b9b5fbe9572de455f0f0ae0f5cf47f07428a6a6cb421601ea444`，paid scope SHA `a3eed9e2fde41799510074c4e627d148449df34cfa933398e28a87a145ac81e7`。成功 worker 13.13 秒、平均 CPU 0.577 核、峰值 RSS 191.14 MiB，无 emergency hold。日志 `aps-criterion-source-preview-context-20261207.log` SHA `1632e900575fac3a1cd6ffdc57654fcd845ddbcef4b4458f8f39a19909a37042`，附资源回执。
+
+前后 protected-state SHA 均为 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，缓存日志不变，父 controller lock 已释放。零新 API/费用、零原包传输/删除、零队列或审核更新、零 SQL/上线。生产仍为 387017、500 篇、累计 $5.136959800；此次源核实和提案不代表新增科学审核通过或完整吞吐提升。
