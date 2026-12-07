@@ -1,6 +1,22 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08 04:39）**：后继执行在 04:22 因一条显式 indeterminate 返回没有证据编号而停止，原 worker 已退出，不能再视作运行中。本轮新增 62 个真实返回，其中 61 个常规核验完成、1 个在保持未确定结论和完整原响应的条件下完成零 API 的已知费用结算。累计 184 个请求具有可重放回执；剩余 179 个从未尝试请求、2 个旧中止请求和 4 个 WN 保护请求分别保留。3704 条账本全部 settled / $5.588638350，无 unknown/reserve/provider/campaign hold；两个原付费事务仍为 held，严禁重入。500 篇抽取、20 篇预取、27,787 篇 pending 不变，未完成整体验收、生产入库或发布。
+**当前状态（2026-12-08 04:56）**：新的 179 请求执行入口已通过 fresh 来源、全账本/历史请求、预算、资源和单控制器准入，写入唯一 intent 后开始实际分派。启动基线为 3704 条 settled / $5.588638350；04:56:19 已有 1 笔受预算约束的在途预留。原 184 个请求仅只读复用，两个旧付费事务与已完成的财务结算事务均未重入。两个 request-only 中止项和四个 WN 保护项继续保留。500 篇抽取、20 篇预取、27,787 篇 pending 不变，未完成整体验收、生产入库或发布。
+
+### 2026-12-08：179 个未尝试请求的新入口通过检查并开始执行
+
+新增 `aps_ner_coverage_remaining.py` 固定绑定 e6ef 已完成的零 API 结算报告、649870 原停机核验、2de205 账本和同一份 source 300 案例 / 369 分片。它有独立 journal，不继承或调用两个旧 Runtime 的 run，也不改旧脚本、原 paid/预算/parser/ResponseGate 或空证据诊断模块。新准入逐项重放 184 个保留回执：183 个经原冻结校验，index 183 经显式 `aps-empty-anchor-indeterminate/1` 证明重建。未知 response_validation_policy 拒绝，不把旧 parser 的拒绝抹成成功。三套原 journal 的完整文件名和字节摘要全部保持，两个旧进度文件也不允许改为 running。
+
+新分派仍只在原 provider.extract 期间释放 ResponseGate。实际 paid 入口只调用一次；已知锚点/身份诊断仍走原结算器。只有原校验的特定 source-bound 失败才进入已验证的空证据 indeterminate 分类器，重新核全实时账本并在原子事务内结算，费用和原返回保留。correct/incorrect 空证据、未知来源类型、HTTP/usage 未知等继续阻断。没有换科学输入、job 或原付费 policy，也没有自动重试。
+
+7 项新增检查通过。三个真实 paid 入口与临时 SQLite 集成情形验证：空证据 indeterminate 走新证明；未知锚点保持原诊断路径；空证据 correct 仍留 provider_hold 并停止，每笔模拟 provider 均仅调用一次。另核未知证明类型拒绝、两个旧 progress 保持 held，以及真实本地 3704 行 / 184 回执 / 93,389,832 字节旧请求的完整重放和 179 精确剩余集合。生产 API 调用为零、保护快照前后一致、没有生成执行 journal。检查 guard 61.383179 秒、平均 0.595029 核、峰值 311721984 B，无 emergency。
+
+04:56:03 的实际准入重新验证来源、当前 key-03 绑定、原子累计/阶段/当日预算、所有旧请求与原件、资源、缓存与两端磁盘。179 项最坏新增费用为 **$2.985151500**，不是实际消费或账户余额；当日已结算基线 $0.445038075。Mac / VPS 空闲分别 271556968448 / 237369028608 B，本地原包 200。预算的每日 $40 / 阶段 $25 / 累计 $400、低资源与最多三路在途限制均保持。
+
+实际 helper `reports/aps-coverage-remaining-execute-20261208.py`，日志同名 .log/.stderr，结束后才有最终 .resources.json。独立 journal 在 `state/campaign/coverage-remaining-successors/e6ef49590bd3a7c5e1a52e9da3249088f5132e2f7af93b78bec41cb4248d941c/`，保存 admission/baseline-ledger/protected-snapshot/retained-files/intent；已有 journal 拒绝重入。进度为 `state/campaign/coverage-remaining-progress.json`。本次启动父 94060 / worker 94072，后续必须实查存活和进度，不能凭旧 PID 报告运行。代码、检查、helpers 和资源索引为 `aps-coverage-remaining-artifacts-6b3552a9fbad847c05cc54e386b8a519253f4a44abb157199db6118179fa2ae6.json`；其中 admission_not_yet_observed 是生成时历史状态，实际启动以新 admission/intent/请求回执为准。
+
+完成后仍需独立重放全部 363 个已付请求，并核旧账本、所有旧请求字节、三套原 journal、source 分母与最终目录清单。剩余六个未审分片保持，不调用普通全量 coverage.verify 冒充覆盖完成，不升级来源候选、科学接受或 Production-90 发布状态。任何新失败都停止新分派并等待在途返回，保留原件、费用和 held，不自动重启。
+
+**前次状态（2026-12-08 04:39）**：后继执行在 04:22 因一条显式 indeterminate 返回没有证据编号而停止，原 worker 已退出，不能再视作运行中。本轮新增 62 个真实返回，其中 61 个常规核验完成、1 个在保持未确定结论和完整原响应的条件下完成零 API 的已知费用结算。累计 184 个请求具有可重放回执；剩余 179 个从未尝试请求、2 个旧中止请求和 4 个 WN 保护请求分别保留。3704 条账本全部 settled / $5.588638350，无 unknown/reserve/provider/campaign hold；两个原付费事务仍为 held，严禁重入。500 篇抽取、20 篇预取、27,787 篇 pending 不变，未完成整体验收、生产入库或发布。
 
 ### 2026-12-08：空证据的未确定返回单独结算，保留科学隔离
 
