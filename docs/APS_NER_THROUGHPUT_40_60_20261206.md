@@ -1,6 +1,6 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 受限检查路由完成）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 跨窗口修订及八条字段见证投影已准备，但 native 仍有未完整覆盖、粉末样品 bulk 分类缺少精确见证两项，valid=false。有限重复付费拒绝已接入独立的只读检查路由并完成原冻结历史回放；新包保留全部原候选与判定，拒绝付款、普通审核和 native 入库，尚未接入生产调度。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，WN 未支持分类撤回完成）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 新的独立投影将缺少精确见证的 bulk 分类撤回为 unresolved，旧图与判定保留；通用 graph validator 仍有 incomplete_extraction，valid=false。该结果与 APS 私有来源验收、pending 入库和公开发布门槛需要分别判断，不能据通用问题数宣称 APS 已获准或必须改成全文完整图。修订尚未安装、激活或获得新科学判定。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
 
 ### WN 已付 peer 的有限重复付费拒绝
 
@@ -26,7 +26,21 @@ peer 并非旧 17ac partial 中已完成的案例；当时该项属于未调用�
 
 helper `aps-wn-packet-history-run-20261207.py` SHA `e8fe2d8c774407a5416b72a65b5c67ec725d3fd208251972d2945d22a5a0e785`；日志在 runtime `reports/aps-wn-packet-history-{tests,prepare,no-fixture}-20261207.log*`，均 0600。tests / prepare 日志 SHA 分别为 `eb11724e89f2f77dee5033acb7a501ec75db8961846e3d121276ba7ccc880f92` / `d56cf773e55047c3dc4f0d38910b7144dda2a2f4fa76427bb78dfa641666fb77`；对应资源记录 SHA `509ff0cc8667689149dd4b8d167c93b7e8904e83a10b71447d14b90d13b2cf14` / `437fcbfc249d27af0b2b2f7bef6eb40ef7c46bed7a0bdfb61ef16784ff9f1700`。生产保护 496de7、审核历史 1a94、缓存、全部账本和队列前后不变，新增 API 费用为零。
 
-下一具体证据处理：现已读核 contract 的 `target_kind` 允许 `unresolved`，validator 也明确不把未知类别当成正面物理分类要求引用。可据此准备单独版本，撤回缺少来源支持的 bulk 断言并保留原图及限制；不能补造 bulk 引文或因此转授 peer correct。这一步尚未执行。`incomplete_extraction` 来自仍未处理的块或 incomplete outcome，必须另外核实覆盖范围，不能直接清空 unread 或改 outcome。当前 graph 仍保留原 bulk 和两项未解决问题。
+本路由完成时的下一组件是撤回无来源支持的 bulk 分类；现已以另一个版本完成，见下一节。4fc 原包仍保留 bulk 和两项通用验证问题，未被覆盖。`incomplete_extraction` 来自仍未处理的块或 incomplete outcome，不能直接清空 unread 或改 outcome。
+
+### WN 未支持分类的独立撤回及门槛区分
+
+`aps_wn_unresolved_sample.py`（SHA `96b94cae61d7beab39414f36b4886b99b7209a8ae1a328349e60a3d6c13b0f8e`，policy `aps-wn-unsupported-sample-category-withdrawal/1`）只将 4fc 独立图的 `/samples/0/target_kind` 从 bulk 改为 unresolved，并附加明确的限制说明。实际 graph 为 materials-ner/13，其共享 `evidence_policy` 同样规定 unresolved 不是需要正面见证的物理分类。没有新增或移除引文，没有把其他样品的 bulk 描述移用到粉末，也没有断言整个未读全文都不存在该信息。
+
+Tc、压力、onset 判据、粉末样品文字、方法、其他科学字段及所有原始候选保持不变；原图/Fact/旧 correct 与 indeterminate/十五项分母继续保留。processed 仍为 11、unread 仍为 56、outcome 仍为 incomplete。通用 validator 的问题由两项减为一项，仍为 valid=false；撤回一个不受支持的断言不等于证明样品真实类别，更不等于科学验收。
+
+该单字段弱化仍拒绝新付款。新 core 的哈希确实改变，报告明确 `core_fingerprint_unchanged=false`，以精确的 bulk→unresolved 撤回证明连接原 peer 拒付证据，不冒充与旧 core 字节相同，也不把改字段、改 policy 当作新测量或新支付身份。已在真实保留来源下重建原 envelope、完整 final/partial、原 paid 请求及账本，并实际验证新的拒付入口。未安装到生产调度。
+
+不可变报告为 runtime `reports/aps-wn-unresolved-sample-d3ded00da164d5e33b1603b04100ca88efe2ebec5db8852d45e89a80218941ef.json`，projection SHA `3be869a20ddd26821fc405b7a69842a094f2d47bda915130aa9f93ad886d6d2f`，graph SHA `efc9be1ee706bacb3259e24c108dac66958181b22a5f64cf8dc69ec4d563a4c0`。27 项新增检查通过，pytest 3.26 秒；guard 7.102622 秒、0.557699 核、150,257,664 B；prepare 32.620948 秒、0.569917 核、211,894,272 B，节流 12 秒，无 emergency。无 fixture 收集按预期 skip；未将此当作来源验证。helper SHA `cee1c8df87be574f34e62b2a80f0eda2e8064a3c27e1bdb888c5295430c1929d`，日志和资源位于 runtime `reports/aps-wn-unresolved-sample-{tests,prepare,no-fixture}-20261207.log*`，均 0600。tests/prepare 日志 SHA 为 `686dbfc25cb3a2b5be812d6e5dbe226674dd37006867627042b3a93c70c510ff` / `7bf375db3af640d126765c1ea7a1fda0fa3388b8d9b34c50f80f7334afa05570`，资源记录为 `1abf42418496dae0c3bb333dcef83468aa0242ffacdaf0d5c942f37ada19865e` / `479ba3ca5e15f4bfb6afc7a25fdb68b296600e790cc2482b52a11604d8700651`。保护 496de7、历史 1a94、缓存、费用与生产状态前后不变。
+
+新的代码检查发现需要明确区分门槛：原 e59 `core_tc.py` 在生成每个单结果 graph 时明确固定 `outcome='incomplete'`，同时记录“Core Tc text extraction; no full-paper recall or independent specimen identity is asserted”。WN window 0 的七个 eligible 图都是 processed 58 / unread 9，window 1 的两个 eligible 图都是 9 / 58，另有两个 held 候选无图。这不是本轮新出现的提取失败，也不能把窗口块数相加就宣称科学召回完成。e59 `aps_ner_staging.stage_handoff` 先验证真实 accepted handoff、全部 packet/candidate 来源、eligible 且无 holds、typed 单 Tc graph；它不直接以通用 `validate_extraction.valid` 为 pending staging 的唯一门槛。公开发布仍有独立覆盖和科学验收门槛。
+
+下一步应核对并记录 WN 原有来源窗口覆盖、私有 handoff/pending native 与公开验收的准确约束，按真实入口衔接窄修订；不要为消除通用 incomplete 报告而伪造全文完成或新增不存在的入库要求。目前 WN 未有新 accepted handoff，53b041 的 13/15 来源审核及整阶段验收均未改变，不能入库或发布此修订。
 
 **历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
