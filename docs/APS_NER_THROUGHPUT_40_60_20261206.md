@@ -404,3 +404,19 @@ r2 原文 `main:b00013 [1351,1410)` 只报告 S1NbN 的 Tc 为 11.2 K，没有�
 33 项边界测试通过（pytest 0.20 秒，guard worker 3.55 秒、平均 0.514 核、峰值 38.11 MiB），覆盖既有来源/身份、实验与计算/引用边界、gt 不等式、缺失/重复限定、越界 paid scope、错误 passage、伪造绝对误差及所有原字段不变。首次真实适配错误地按 block_id 读取 provider Quote，而真实 schema 使用 passage_id，在报告写入前失败；修正为原编译器的 one-based paid passage 映射，新增错误 passage 检查并重新验证受影响测试。失败日志 `aps-relative-pressure-review-preview-20261207.log` 保留，未发起 API。
 
 最终成功日志 `aps-relative-pressure-review-preview-passages-20261207.log`，SHA `6c7dcee6669bcce9b1c1d1aa67f7af4197410e7feff609b89e01a85e8fcbc8f0`，10.35 秒、平均 0.570 核、峰值 144.69 MiB、throttle 4 秒、无 emergency hold；父锁已释放。protected-state 仍 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，缓存日志不变；500 篇、3,518 settled、累计 $5.136959800 不变。下一组件是将这四个来源绑定投影纳入可回放的独立 capsule/明确路由，并针对 partial inventory 分开保留有效旧审核、退役返回和未完成案例。不能硬套 finalized-negative 接口或把这份预览直接作为调度授权。
+
+### 2026-12-07：压力限定 capsule 和不完整审核分区已实际暂存
+
+新增 `aps_relative_pressure_overlay.py`，schema `aps-relative-pressure-review-overlay-capsule/1`。它从原 BagIt、XML、paid scope、provider 输出及完整编译重放四个已保存的压力限定，并重新核对完整旧 partial inventory 的实际请求、响应、结算与退役证明。历史依据是不可变的 incomplete report，没有伪造 final decision，也没有调用 finalized-negative 修复接口。r1 的 correct、r2/r3 的 incorrect 和 r4 的整份退役返回分别保留；r4 返回中的 foreign anchor ID 以及同响应其他行均未删改。
+
+四条候选仅增加独立 `relative_pressure_review_overlay` 证明，去除该证明后的完整编译与原编译逐字段相同。provider Fact 身份、graph、Tc、pressure quantity、误差 null、不等式及其他候选均保持原样。新增明确的 candidate_repair schema 路由以及只对该证明触发的 review core/contract 路由；全局数量解析器、其他来源视图不变。候选冻结包 `8de81769c37c3bbcd5a6cecd3753575757066dcc679ee75a6c719716622025ad` 共 266 个文件，准备报告 `aps-relative-pressure-overlay-candidate-35209e50958a74d81d4cd18b99591d6ca8edb1eed6f7828eead849fb46284d5d.json`。该包未激活，native 兼容尚未验证，生产仍 387017。
+
+实际暂存报告 `aps-relative-pressure-overlay-staging-f1603ac333aa0859df7562cfa019f192c74ba01b5b42f1f1f92b379c7099dc16.json`。新 packet `5b42efd7c2951e5598f01a103041a0613d39707c9f3a40d54c09fd5a1e9a59a3`，capsule `2e4ba7c33a763eacdc55b53dda90ef9e8704f52698223bdd074af8a7c2a594ef`；原 packet97020be保留。完整 context-4 / sample_limit=None 新 sheet `4b67261a7a7abc7c01e7692ecb052233236849517b6191c8216b887099e06664` 仍有 98 行、15 个来源案例，输入 `74a06d567c875bf1e4c65a206b0d382f77341e54b73fce27891c16eb5439b8ef`。四条 candidate/row identity 均因独立证明改变，实际 case 除新 row ID 外与已验证的投影提案逐字段一致；其他 11 个 case 哈希不变。
+
+`aps_ner_partial_case_partition.py` 将这 15 个案例明确分成 **6 个有效已审案例（5 correct + 1 indeterminate）、4 个视图改变案例、4 个从未调用案例，以及 1 个未改变但处于退役响应中的案例**。分区 SHA `7f4823f3919bd16dd53454dc22623a007f3deed59856ddb21df10c38ca95289d`，新 sheet、source input 和分区均保存在 `reports/relative-pressure-staging/f1603ac333aa0859df7562cfa019f192c74ba01b5b42f1f1f92b379c7099dc16/`。6 个有效历史只属于暂存分区，没有写成新生产审核决定；原负面和 indeterminate 未被排除分母。
+
+需要特别保留的第 15 行是 DOI `10.1103/cbbg-r8ns`、LaNiGa2 约 1.98 K、r1，row `4e8dbf37ed2cd6b64d2228a5ed5f702913058e4564463d75b72429b908944e6b`。它与 Ta2PdS6 r4 同属原退役 job `a7ba74b4449aec346b588eb6a3ca392936a9a223c92ef79a76399c5cb4d538fe` 的两行响应。该行原 JSON 虽写 correct，但整个响应尚未通过原验证，不能把它当作已审 correct，也不能当作从未调用而重新付费。当前分区保持 `blocked_paid_cases`，没有调度。下一步应先零 API 核对它的原包、paid source 与完整原响应，评估能否建立独立、严格且保留所有失败历史的逐行验证证明；未验证前不提升结论、不重试原 job，不通过修改无关字段制造新请求。
+
+32 项新增边界检查通过（pytest 0.79 秒；guard worker 6.11 秒、0.414 核、峰值 148.17 MiB），覆盖未完成历史身份、correct/incorrect/retired 区别、原 foreign ID 保留、未改变退役案例禁止复用/再付费、只换 row ID 禁止视为新问题、完整分母、相对误差显式路由及其他代码不变。原 33 项提案测试没有无改动重跑。实际 prepare 和 stage 均首次成功，无 API。准备 worker 6.12 秒、0.440 核、峰值 129.52 MiB；暂存 worker 40.77 秒、0.578 核、峰值 201.92 MiB、throttle 14 秒，无 emergency hold。成功 stage 日志 `aps-relative-pressure-overlay-stage-20261207.log` SHA `67e56e5ca5137373cc5f0fa23d4deb881778eebf80a77f2d81455ce4a6fa9bfb`，测试/准备/暂存各附资源回执，父锁已释放。
+
+前后 protected-state 仍为 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，缓存日志不变，500 篇、3,518 settled、$5.136959800、200 个本地原包保持。没有新模型请求、定价、费用、审核结论、队列推进、原包传输/删除、SQL 或上线；dispatch_authorized=false。新候选包和科学审核通过是不同状态，不能将这一离线组件计作完整链路吞吐提升。
