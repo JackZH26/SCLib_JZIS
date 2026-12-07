@@ -53,7 +53,7 @@ export async function MaterialsTimelinePreview({ data }: { data: NerTimelineData
   const key=createHash('sha256').update(JSON.stringify(data)).digest('hex');
   let images=previews.get(key);
   if (!images) {
-    const values=await Promise.all([sharp(Buffer.from(plot(1100,false))).png().toBuffer(),sharp(Buffer.from(plot(340,true))).png().toBuffer()]);
+    const values=await Promise.all([sharp(Buffer.from(plot(1100,false))).flatten({background:'#fff'}).png({palette:true,colours:64,dither:0}).toBuffer(),sharp(Buffer.from(plot(340,true))).flatten({background:'#fff'}).png({palette:true,colours:64,dither:0}).toBuffer()]);
     images=values.map(value=>'data:image/png;base64,'+value.toString('base64'));
     if (images.reduce((size,value)=>size+value.length,0)<=2*1024*1024) {
       previews.set(key,images);
