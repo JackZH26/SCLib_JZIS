@@ -294,3 +294,19 @@ Mac 磁盘恢复至约 260 GiB 后，原 resource guard 完成连续 300 秒健�
 私有报告 `aps-around-pressure-source-proposal-78ce60c2fe216374d0c5adfde6790f8ac90d7a4f084c08a553896ed1ca2e49cf.json`，成功日志 `aps-around-pressure-preview-check-fixed-20261207.log` SHA `26dd2eb1b35b26b893f0ec21a33fc90e87fc41627325860bce00e87ec08348ec`，附 `.log.resources.json`。前后 protected-state SHA 均为 `8f4b14ea8db37a12aaf908e10ce4c7817fae0623b511c5493e3ab4b26ac6a29e`，缓存日志不变；来源回放阶段额外拒绝网络连接与子进程。零新增 API/费用、零原包传输/删除、零 SQL 入库或发布。
 
 本轮没有注册修复、替换 packet、激活新包或产生新科学判定。下一组件是保留原 provider Fact 和负面身份的独立近似限定修复及真实暂存，证明新 sheet 的 15 个未变案例（含 1 个 indeterminate）与 1 个新审案例的完整分区；不能复用 VP 的一次性事务或其“8 个全正确”断言。之后再验证新运行包的来源兼容性及新请求准入。生产仍是 d4、500 篇、累计 $5.135566625、整体来源审核未完，完整链路吞吐仍为空值。
+
+### 2026-12-07：近似压力的独立修复与真实 15+1 暂存通过
+
+新增 `aps_pressure_approximation_overlay.py` 使用独立 schema `aps-pressure-approximation-overlay-capsule/1`，仅接受没有旧 repair/addition 的原始 paid packet。每次验证都重新核对原包 XML、bundle、付费 scope、provider 返回及原候选完整编译，并绑定真实 finalized incorrect；原始 provider Fact 身份保留，修订 Fact、近似限定词 witness 和新候选拥有独立证明。原图只有 pressure.raw/approximate 改动，新增独立修复来源记录；其他字段及同窗候选逐字段不变。不使用 VP 下界规则或旧通用 presentation/BOUND_POLICY。
+
+候选包 `387017535042ce7d49afbccdb1688350caabb90ae22cdb51e9e4e788049fc939` 有 264 个文件，以当前 d4 为父包，仅新增 approximation/proposal 与 approximation/overlay 两个模块、为 `aps_candidate_repair.verify_packet` 增加精确 schema 路由；VP 路由及其实现保留。候选构造报告为 `aps-around-overlay-candidate-fe3c0c4cb5fbcd32d53b9445ae792e61fac3842e393cd0ca2f907d234983f8ad.json`。候选尚未激活，native 来源兼容性尚未验证。
+
+真实暂存报告 `aps-around-pressure-staging-59bf4236b4f4b2b66c4a254595d2fde4f304d3ea224f8263f5ae879ad3b541b6.json` 绑定 batch 532b06b6... 的实际 19 篇队列（ordinal 480–498），没有假设为 20 篇。新 packet `82e5ed097de0d48ac78c31c9b137fd9969f2e8d47e60facd2ccab628ce24e1a6`，capsule `a8355491aeba80002874e19e3c11e4a383e6f6cc8d573bdde984159bb262cd7a`，新 r3 候选 `49f4364633b13fed1ec6021d9b30a804a28d290dd9c086722948fc4a318402c4`。原 packet 5b0cee2d... 仍是生产队列选择。
+
+完整 context-4、sample_limit=None 的新 sheet 为 `adc9158a3413d71c0b63e636847031ce83b6e2919ed1036c05a823490614402f`：16 个 eligible 审核案例，15 个未变案例精确复用（14 correct + 1 indeterminate），仅修正的 r3 待新审。KV3Sb5 的 indeterminate 判定、全部原锚点和独立 retained-quarantine 记录保持；复用不等于改判正确。15 个未变 source case 与上一轮提案记录的完整哈希完全一致。新 case row 为 `040305d3d5a213f2b31c437773cea957999cf5a3e686a0fa19d21846e7f0a828`。
+
+新审核计划仅一请求：job `27a61cdc51804d1d40c6d9fb22e7f18d3e83ff5066f634f88429785cdc29a623`，request SHA `2f7fe52f615195fcc54cf0105fa2a24716a40adbc2c8f8dd08caa83543eacf45`，chunk SHA `99179af3dad9aa60c6b03fdd9dec341828023f5546a029c6735818c1e5baf7a7`；原文 9,009 字符，输入保守上界 22,133，输出上界 12,000，最大预算占用 **$0.011533250**。该请求尚未调用、尚未预留/结算，不是新增费用或来源审核结论；暂存报告仍明确 dispatch_authorized=false。
+
+42 项检查通过，覆盖压力以外字段、旧 provider 身份、错误单位/端点/误差/不等式、条件归属、原包路径越界、未知路由、VP 路由保留、重新哈希后的 capsule 篡改、原候选文件更改和 14 correct + 1 indeterminate 的复用分区。受监督的构造、测试及真实暂存用时 68.14 秒，平均 CPU 0.596 核、峰值 RSS 276.31 MiB、throttle 18 秒，无 emergency hold。日志 `aps-around-pressure-stage-check-20261207.log` SHA `1633bd1788ce59fc75f8bd966b9848dbe60722cf0decc14471258536684a352d`，附资源回执；父 controller lock 已释放。
+
+前后 protected-state SHA 均为 `8f4b14ea8db37a12aaf908e10ce4c7817fae0623b511c5493e3ab4b26ac6a29e`，缓存日志不变；current 仍 d4、500 篇、3,517 settled、累计 $5.135566625。零 API、新增费用、原包传输/删除或数据库发布。下一步先对 d4 与新 387017 候选进行真实 native 来源兼容验证，包含已接受 Ta/VP 来源语义和新近似修复 replay，再建立绑定本次暂存的新受限应用/审核入口；不能重跑 VP 事务，也不能仅改版本 pin 就认可新包。
