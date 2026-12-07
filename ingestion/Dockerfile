@@ -16,9 +16,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TIKTOKEN_CACHE_DIR=/opt/tiktoken-cache \
     PATH="/opt/venv/bin:$PATH"
 
-# Refresh APT and PCRE2; disable download retries while upgrading vulnerable APT.
+# Refresh APT, PCRE2 and Zstandard; disable retries while upgrading vulnerable APT.
 RUN apt-get -o Acquire::Retries=0 update && apt-get -o Acquire::Retries=0 install -y --no-install-recommends \
-        apt libapt-pkg7.0 zlib1g \
+        apt libapt-pkg7.0 zlib1g libzstd1 \
         build-essential \
         libpcre2-8-0 \
         libpq-dev \
@@ -26,6 +26,7 @@ RUN apt-get -o Acquire::Retries=0 update && apt-get -o Acquire::Retries=0 instal
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge '3.0.4' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libapt-pkg7.0)" ge '3.0.4' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge '1:1.3.dfsg+really1.3.1-1+deb13u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libpcre2-8-0)" ge '10.46-1~deb13u3' \
     && rm -rf /var/lib/apt/lists/*
 
