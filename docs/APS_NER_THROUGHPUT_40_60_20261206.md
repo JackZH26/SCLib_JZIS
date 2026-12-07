@@ -563,3 +563,17 @@ e59 额外实际验证 dd5540 的两份新 packet/capsule、九行完整来源�
 独立 resolution `87e3d0b4f10015a9498ca347ccad2049d05951340cad2f180b81a5496e1a9b3c` 已通过真实 compose、verify、register 及完成后回放。原 `incomplete-audit-current/53b041...` 的 17ac 指针及原记录永久保留，另写 resolved 指针；这是来源审核缺页的解决，不是科学验收通过。当前状态 **awaiting_scientific_and_coverage_acceptance**，incomplete_batch_count=0、partial_source_resolution_complete=true；整体 source_review_complete / scientific_acceptance 仍 false，端到端吞吐仍 null。500 篇、20 预取、27,787 pending 不变；未扩抽取、未入库、未发布、未传输或删除论文。
 
 私有 helper `reports/aps-partial-executor-run-20261207.py`，tests / inspect 禁网络，execute 在同一个父 controller 锁和低资源 guard 内完成；父进程也会在已建 intent 的 worker 中断时写 held，不允许自动恢复。tests guard 6.71432 秒、0.55443 核、峰值 172,408,832 B；inspect 36.53195 秒、0.59162 核、285,097,984 B；execute **191.71739 秒、0.53448 核、349,945,856 B、throttle 42 秒**，均无 emergency hold，父锁已释放。日志 SHA：tests `017cfb6c78d6cbd761f82818441b3f56d39eeef66cbe4ee25c2f4ab27c0a5757`，inspect `874e4e032fde6edb39d00d940845dd20e07d5a3051bef6104efb83820f6f4da0`，execute `b81485d6ec23832ba62a1a543bec0c6a8e9f2db5063269f65ad180c476ec5578`。所有成功测试、inspect、prepare 和这个 complete 事务均不得重跑或重付。
+
+### 2026-12-07：cP6-WN 原付费来源核实完成，发现跨窗口的方法、样品与判据归属问题
+
+零新 API 的真实来源报告为 `aps-wn-method-source-inspection-76bd491f1a6daa71c6042a96bd0d01b9f4eea238aae2ce8c295f534f8c83432e.json`。它绑定当前 e59 / 3,520 settled / 完整新队列，重新验证最终 53b041 来源审核的原 provider 历史、真实 final decision 和完整十五案例，再从保留 BagIt 的原 XML 构造 bundle、核对两次原 paid request / response / scope / 费用及完整编译。全包 **67 个文本块、29,157 字符；两个原窗口分别 24,722 / 4,515 字符**，保存全部 11 个原候选（含 held）、原 Fact、见证锚点和既有判定。这里的自动编译回放与有针对性的原文阅读不代表人工全文、图像、SI 或召回率审核。
+
+原问题不宜只替换方法名称。`10.1103/cjqb-59d6` window 1 / r2 的 3.83 K、81 GPa 来自总结段 b66，方法沿用总结的电学、磁性和比热概述，样品沿用高质量单晶；当前审查上下文为 b57–59、b65–66。原文更具体的高压实验段 **b56** 明确把该温度归于粉末样品的高压电输运 onset；b19 给出粉末高压实验的 Van der Pauw / DAC 方法。精确来源范围已保存：b56 方法 `[241,291)`、粉末样品 `[365,444)`、onset / 3.83 K / 81 GPa `[774,849)`；b19 样品与方法 `[1437,1549)`。b56 的 block SHA 为 `2c731ace0d7eb408c3528e9704a3c58bfdb8da56eb70bbb9ac96b39a1faa852a`。
+
+**b19、b56 完整位于原 paid window 0，而非目标 window 1，也不在目标当前审核上下文。** window 1 从 b58 图注开始，保留 b66 总结。不能把跨窗口来源伪称原 window-1 paid scope，也不能只扩大 context 后对不变科学输入再次付费。未来修订必须明确绑定两个实际已付窗口，并把方法、样品和 onset 的测量归属一起处理；原 3.83 K、81 GPa 数值和其他原字段保持，不能凭概述把单晶、磁性或比热移植给高压粉末测量。
+
+window 0 / r6（row `6afc51377da0e47473cc8bb7bb8eb86ad4c3b33d207e8af89f7b33c210562d39`）已经保留相同 Tc / pressure，带粉末、电输运、onset 和原 correct 判定。window 1 / r2（row `097c6bcd219a177a82e2704e6693cb76d9b85fff8ec9a66dc31a954a08212269`）保持原 indeterminate。两者原候选、原 paid 返回和全部判定均保留；不以“重复”删除后一案例抬高准确率，也不把前者旧 correct 套用到未来修订。La 的 indeterminate 和完整十五分母保持，本批科学结果仍为 **13 correct / 2 indeterminate，86.67%，98 行隔离**。
+
+私有 helper `reports/aps-wn-method-source-inspect-20261207.py` SHA `3fd75973093f38bf2335c7d95f35a6e8a93f0146bd506002304e8fc90ffe42fa`，父 controller 锁、冻结运行包校验及低资源 guard 内执行，子进程禁止网络/子进程且不携带 key / DB 配置。实际检查首次成功：**24.82373 秒、0.58774 核、峰值 217,612,288 B、throttle 8 秒**，无 emergency hold。日志 SHA `2866806cdbcbbe6289734f310a4c44f6a85c9b6f76faa9eeec01d47e7498fea5`，资源回执 SHA `89e224047ffdb97da9bd8a95a116993afb1ba725d2f32c2be506e57fac8e174b`；helper / 报告 / 日志 / stderr / resources 均 0600。先前交互读取脚本的 `passage_id`、`final-decision.records`、held-row `core` 假设导致只读 KeyError；已按真实 scope、final 指针及 held 结构检查，未作为生产验证结果，也没有因这些错误重跑付费请求。
+
+检查前后保护指纹 `496de7ca0af23460e0331a0400893b74b3df5504d437fdfb358aeb699b2b5630` 与完整本批审核 / 全部 partial-resolution 历史 SHA `1a94df98f5a0b52c59af3f099b0bbe4a581f78cb770091c52ed0aef1a519641c` 均不变，缓存日志不变，父锁释放。**零新费用、预留、生产包或判定修改、SQL、下载、传输、删除及上线。** 成功来源检查不重跑；下一组件是受限的跨原 paid 窗口来源证明与科学归属修订，先实现并验证保留原件、精确字段范围和完整分母，再考虑新审核，不能直接重发原案例。
