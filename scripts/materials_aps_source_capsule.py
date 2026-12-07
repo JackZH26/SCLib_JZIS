@@ -33,6 +33,8 @@ RELEASE_WORKERS = {
     "e59b2c7cb86fcdbc4f7242ea1e89ff5e82e8522010172e6d5bf2e8df5982f2b9": WORKER,
     # Actual native figures, VP/clbr and pending WN rejection: f7eb42fa...85add4c.
     "f8479821c5d2a6d02bed10ee6b28c2a538e6b05a12faf2896f348a3fa9274b23": WORKER,
+    # Actual new worker/source and disclosed review provenance: a8bfbdb2...49f34e.
+    "7298719f14335e95a8061a91547486f4280fed39f7b6e867b116599b5b019519": WORKER,
 }
 LIMIT = 32 * 1024**2
 MAX_AGE_SECONDS = 900

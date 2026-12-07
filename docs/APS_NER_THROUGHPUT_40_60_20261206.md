@@ -1,6 +1,22 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08，WN 新候选与显式审核复用路径已接通）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活的 729871 候选现已把 8fdd 来源语境和 d775 有限复用证明绑定至新 e1d6 packet、575b row 及 c1b7 审核表。真实来源回放和真实 `_reviewer` 路由验证通过；私有未登记审核为十四项正确、一项不确定，含一项明确披露的派生复用记录，没有新的模型调用或独立投票。生产旧判定仍为 13 correct / 2 indeterminate（86.67%），没有注册新 final、激活、入库或发布。729871 尚需自己的 native 兼容验证，不能套用 f84798 的旧证明。完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-08，WN 新审核版本原生兼容完成）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活的 729871 已通过自己的真实 native/source 和明确派生审核来源验证，精确 release/worker 配对及 fresh 内存封装核验完成。私有未登记审核仍为 14 correct / 1 indeterminate，含一项披露的既有审核派生复用，不是新模型返回或独立投票。生产仍 13 correct / 2 indeterminate（86.67%），尚未正式登记、激活、SQL 入库或发布。完整链路 40–60 篇/小时尚未达到。
+
+### 2026-12-08：729871 实际 native/source、审核来源及 fresh 封装验证完成
+
+新增独立入口 `aps_ner_wn_reviewed_native_compatibility.py`（SHA `999da2a8bb5e66e4dd32f3d2098230a3641dd9e4969d4078561e3ba546c9bcf6`）保持旧 f847 helper/报告字节不动。它核 e59 与新 729871 冻结 manifest，实际运行原 native worker `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e`，在新版本读回真实 Ta 两图像及两 native 行，完整语义 SHA 仍为 `abca9554faa9dfcb7476d191fb64c82c979205559b59e01cdc29340bedf42dbe`，加载 78 个冻结模块。未重新运行无改动 e59 worker，而是核其原真实 f4ef 证据与冻结 manifest，比较新执行的完整语义。
+
+新版本实际 repair/review 入口验证 VP 9、clbr 15 个 accepted handoff；原 clbr 未定项仍未接受。WN 11 个原候选、原 La/Ta 历史路由、原付费请求/响应/费用、完整 final/partial 均通过真实来源验证。随后以新运行包再次进入真实 `_reviewer`，独立重建有限复用证明，核新 e1d6/575b、全部十五项、十四项旧判定逐字不变及完整派生来源。来源 SHA `d57b83a0084517a5c078c720c319191a201f363bacfac7ebbe202084203ca712` 与 staged decision `e44d41659c91199129c9934d3e80fdbcb556952b860dbbcba1fc5fd3cbd3cc86` 保持。101 个当前 ingestion 模块全部属于新 manifest；不是借旧 f847 的 f7eb/858 证明。35 个保留 handoff 无新目标，实际 staging/native 入口仍因缺少相应正式验收引用拒绝，不把该有限检查说成所有伪造情形证明。
+
+真实 source 报告：`aps-wn-reviewed-native-source-compatibility-a8bfbdb2691019d862c6c71372d3076ebc31d32ff2183338e151d3204249f34e.json`。只有该证明完成后才将精确 729871/原 worker 配对加入 `materials_aps_source_capsule.py`（SHA `72936aa801f69fb4ca974afcc5406ff22f8e8f003b65c9f823e3130e183151d3`）；七个旧配对及未知身份拒绝保持。新 manifest fixture SHA `079ccb36b22c50de3543161a42f2faf1438c2c9d33d289ad0b03d3eb80e399b2`。再运行真实新 worker，并实际构建/验证 fresh **内存** source capsule，独立报告 `aps-wn-reviewed-native-source-compatibility-17506bedb9542deb0102e049f8c9e8262f664189e6d6d0c4027b1b3218c35171.json`；没有储存可转交 capsule、续期旧时间戳或授予 SQL，真实 SQL 时仍须 900 秒内 fresh 来源验证。
+
+24 项新的兼容边界检查通过（pytest 0.13 秒），16 项针对新 manifest/精确配对的检查通过（pytest 1.91 秒，111 deselected，未跑 owned SQL）。保护边界涵盖复用来源丢失、伪称独立投票、提升草案为 final、改变分母/旧未定项/accepted scope、未知 worker/manifest、过期与改写 source capsule。所有本轮成功检查与 source/capsule 无改动不重复执行。
+
+受 guard 和父 controller.lock 监督，tests/source/capsule-tests/capsule 的 worker 时间分别为 6.118865/200.310885/8.585440/65.507197 秒；source 平均 0.598474 核、峰值 387170304 B；capsule 平均 0.595328 核、峰值 359432192 B，均无 emergency。它们是受监督组件时间，不是端到端吞吐。完整 helper、四组日志、资源、所有代码/fixture/report SHA 与权限见私有 `aps-wn-reviewed-native-artifacts-e5c611090bbc5ed25b37b3988a9f18adf79d5aaed53c4954e5cbcbe7085b2f74.json`。原 helper SHA c17bef... 与旧报告保留，本轮无行为失败或有偿重试。
+
+完整生产/历史保护保持：496de7 / 300943，active e59、3520 settled/$5.143600275、500/20/27787、200 个原包（451603119 B）；本轮零 API、费用预留、SQL、传输、删除、激活或生产新判定。用户 00:21–00:22 最新进度查询已按真实队列/账本答复；最近一次 100 篇抽取为 58.5123 篇/小时，不是当前完整链路速度。
+
+下一组件为**受限的零模型费用正式 review 登记与单行 ordinal 477 packet/current 切换**：重新核完整来源、全部历史/负面、预算、队列、锁和资源后执行独立 compose/verifier/evaluate/register，保留草案与原 final；不得直接搬 stageddecision 当 final，不授予普通 audit、扩抽取或 SQL。其后继续整 500 的其余科学/覆盖/身份门槛，不循环重跑本轮已完成 native 包装。
 
 ### 2026-12-08：新 WN context 候选与派生审核记录实际接通，尚未登记 final
 

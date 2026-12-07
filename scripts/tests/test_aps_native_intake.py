@@ -77,6 +77,12 @@ WN_MANIFEST = base64.b64decode(
     .strip(),
     validate=True,
 )
+WN_REVIEWED_MANIFEST = base64.b64decode(
+    (SITE / "scripts/tests/fixtures/aps-wn-reviewed-source-manifest.b64")
+    .read_bytes()
+    .strip(),
+    validate=True,
+)
 
 
 def complete_verified(value, batch, tmp_path, manifest=MANIFEST):
@@ -129,6 +135,7 @@ def build(verified, plan, raw, completed=None, manifest=MANIFEST):
         LANIGA_MANIFEST,
         PARTIAL_MANIFEST,
         WN_MANIFEST,
+        WN_REVIEWED_MANIFEST,
     ],
     ids=[
         "original-runtime",
@@ -138,6 +145,7 @@ def build(verified, plan, raw, completed=None, manifest=MANIFEST):
         "laniga-context-runtime",
         "partial-verifier-runtime",
         "wn-overlay-runtime",
+        "wn-reviewed-runtime",
     ],
 )
 def capsule_inputs(native, tmp_path, request):
@@ -256,7 +264,7 @@ def test_public_prepare_always_calls_frozen_source_worker_before_loading_artifac
     assert len(calls) == 2
 
 
-def test_native_capsule_trusts_only_the_seven_explicit_runtime_worker_pairs():
+def test_native_capsule_trusts_only_the_eight_explicit_runtime_worker_pairs():
     assert source_capsule.RELEASE_WORKERS == {
         hashlib.sha256(MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(ROW_AUDIT_MANIFEST).hexdigest(): source_capsule.WORKER,
@@ -265,6 +273,7 @@ def test_native_capsule_trusts_only_the_seven_explicit_runtime_worker_pairs():
         hashlib.sha256(LANIGA_MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(PARTIAL_MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(WN_MANIFEST).hexdigest(): source_capsule.WORKER,
+        hashlib.sha256(WN_REVIEWED_MANIFEST).hexdigest(): source_capsule.WORKER,
     }
     assert hashlib.sha256(MANIFEST).hexdigest() == source_capsule.RELEASE
 
