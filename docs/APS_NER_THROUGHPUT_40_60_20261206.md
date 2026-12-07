@@ -1,5 +1,17 @@
 # APS NER 40–60 篇/小时优化记录
 
+### 2026-12-08：独立来源 capsule 重放完成，原 native 入口保持拒绝待审数据
+
+为 MgTi2O4 的有限温度记法与上下文提案建立了只供检查的 capsule `88440a0a39b41d69e1ed616d8a4fc2075ddf458de4761ea2f07be2b55e2ea3e0`（432752 B，私有 `reports/transition-capsules/`）。它保留原 packet、11 个原候选、完整已付 scope、七类实际请求/响应文件摘要、每条原 Fact、独立修订视图和两种绑定证明。所有 11 条均从真实 BagIt/XML 和实际已付返回重新编译后，逐字段匹配固定的 372b 温度预览与 78a 上下文提案；未调用或重跑两个旧准备入口。四条样品归属疑问继续 held，另外七条仍是待来源审核，均没有新判定。
+
+检查环境 `92ac6f5388783f6b2fddeb8a850084f96811c465a4adfbefec62a2b5ad92aa50` 只增加三个有限模块及两个 worker 脚本，原 de976 的 282 个文件逐字保留，未修改普通 repair/review/paid 路由，也未激活。candidate 报告为 `6a5db111434df0261bf8ce5c0975bf9595d7b6c9db9d92367e706ae3ae503e81`。新 source-only worker 在冻结环境中核验完整 manifest、77 个实际导入的来源文件、原请求身份和前后保护快照。prepare 后由新的独立进程 verify 再次从真实来源重建同一 capsule；除 mode 外，两份完整回执相同。
+
+实际未修改的 canonical source worker（SHA `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e`）也被调用：它准确拒绝这个没有 accepted handoff / canonical staging 的检查 capsule。该结果证明待审数据没有进入原生入库通道，**不是 native 来源接受、完整 native 兼容或 SQL 准入通过**。capsule 明确不是普通 packet，installable、dispatch_authorized、native_intake_authorized、scientific_acceptance 和 published 全为 false；没有添加 SQL source capsule 的 release/worker allowlist。
+
+同时真实运行通用 `validate_extraction`，原问题完整保存：11 个图仍各有 16–19 项问题，valid 全 false。包括字段专属证据、近似温度前缀的通用解析、原压力/判据文字绑定以及 incomplete_extraction；通用解析器没有继承局部有限语法证明，不能据此抹掉其原拒绝。诊断条目只为稳定序列化排序，内容和图没有改变。下一步须为七条待审记录逐字段补充原 paid scope 内的来源见证，并明确处理有限数值证明在原生验证中的边界；四条样品归属 hold 和完整覆盖义务继续保留，不能将字面重放通过等同科学正确。
+
+冻结、prepare 和独立 verify 均首次成功。prepare guard 12.227388 秒、0.540528 核、峰值 203653120 B；verify 8.150992 秒、0.503284 核、峰值 213073920 B。两个 worker 都禁止网络和子进程、无 key/DB 配置，且在单父锁与原资源 guard 下运行，无 emergency。日志/回执/代码及旧冻结环境保留，不无改动重跑。任务仍为 500 抽取、20 预取，账本 3883 settled / $5.998128675；零 API、费用、生产迁移、传输、删除或发布。
+
 ### 2026-12-08：八条测量上下文提案完成，四条样品归属疑问保留
 
 温度记法预览的正式后继 `372b371ccc17f9b32401db093ee9c03f7d48ce84d3b17e6bb268e13ce8b46f48` 已完成，原 05:56 等待记录仅是历史。本次增加有限的 `aps_tc_transition_context.py` 和离线提案入口，处理此前八条残余 hold；未改 active runtime、全局 parser、原 Fact 或原候选。私有报告 `aps-tc-transition-context-proposal-78a4c701724dcf29e10d56da010390684d3e3134c0f3089f5a3f898a52fefa5a.json` 保存完整原 Fact、单独修订视图、旧候选、旧预览、真实来源范围和明确差异。
