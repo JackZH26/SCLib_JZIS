@@ -1,6 +1,24 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08 04:07）**：原付费入口的并发协调集成检查和未尝试请求后继检查通过。新的单次执行 helper 已通过真实来源、完整账本、资源与预算准入并写入唯一 intent，开始处理原计划中完全未尝试的 241 个请求。04:07:38 已新增核验 2 个真实返回，新增 settled $0.003608475，连同原 122 个已付结果共 124 个；累计 settled 3644 条 / $5.438891475，另有 1 个受预算约束的在途预留。500 篇抽取、20 篇预取、27,787 篇 pending 不变。两个中止请求和四个 WN 请求保持原样，整批科学/覆盖验收、生产入库和发布仍未完成。
+**当前状态（2026-12-08 04:39）**：后继执行在 04:22 因一条显式 indeterminate 返回没有证据编号而停止，原 worker 已退出，不能再视作运行中。本轮新增 62 个真实返回，其中 61 个常规核验完成、1 个在保持未确定结论和完整原响应的条件下完成零 API 的已知费用结算。累计 184 个请求具有可重放回执；剩余 179 个从未尝试请求、2 个旧中止请求和 4 个 WN 保护请求分别保留。3704 条账本全部 settled / $5.588638350，无 unknown/reserve/provider/campaign hold；两个原付费事务仍为 held，严禁重入。500 篇抽取、20 篇预取、27,787 篇 pending 不变，未完成整体验收、生产入库或发布。
+
+### 2026-12-08：空证据的未确定返回单独结算，保留科学隔离
+
+后继 exec 58684 已收集 exit 1；父 88082 / worker 88098 已退出，controller.lock 已释放。原运行 1062.774251 秒，平均 0.255484 核、峰值 463994880 B，无资源 emergency。错误为原冻结 parser 的 `aps_audit_verdict_not_source_bound`，并非上一次短暂结算窗口的并发冲突。index 183 / job `f1e63f8ed55314e954771a8623712b39ad8962347fe83c7a76119fed0b3062ff` 返回 HTTP 200、完整 usage 和可计算费用 $0.004566675。第一行原 verdict 就是 indeterminate / quarantined，但 source_checked=true 且 checked_evidence_ids 为空，原校验按预期拒绝。原返回声称没有提供上下文；实际固定请求含该行全部 17 个 context ID 及 4221 字符原文，因此不能把这个模型解释当作传输漏文的证据。第二行只作原 schema/锚点独立检查，未授予科学或生产准入。
+
+离线核验 `aps-coverage-empty-anchor-forensic-649870d6ace716cee311580d8becdadeaf4a5bb552cfa33680ed4ab485f6258f.json` 验证全 3704 行、原 3642 行所有字段、183 个已核验返回、目标失败的 request/intent/job/HTTP/usage、完整 source/369 分片、旧原件和两层 held journal。原 61 笔新增 settled 合计 $0.148788675，另有上述已知费用 provider_hold；没有未知费用或在途请求。完整独立诊断当时为 157 案例 = 143c / 7i / 7u，141 缺片、2 WN 延后，分母仍为 300。执行 57.227400 秒、平均 0.594745 核、峰值 294109184 B，0 API、未改账本。
+
+新 `aps_ner_empty_anchor_diagnostic.py` 只处理原模型已明确给出 indeterminate/quarantined、空证据列表、有效 rationale 和布尔 source_checked 的有限情形。必须有原请求中真实存在的完整上下文；不补证据编号，不推断 source_checked，不改原科学 verdict。派生诊断将缺乏见证的 source_checked 明确记为 false，并保存原字段、原返回、上下文摘要及原因。correct/incorrect 的空证据、foreign peer、缺失身份/上下文、refusal、错误模型和费用不明仍拒绝。原冻结 parser、paid/API/预算、ResponseGate、两个旧执行器均未改动。
+
+已知费用结算通过原 `budget.settle` 执行。事务中 `BEGIN IMMEDIATE` 比较全账本及目标完整旧行，重新绑定原请求/原响应/配置/预留/usage/费用，先保存不可变来源证明，再结算为 audit_diagnostic_quarantined。旧 provider_failed 回执作为 prior_validation_receipt 保留，精确费用和全部其他字段保持。独立新连接重放新证明，确认其余 3703 行、请求/返回字节、原 held journal、queue/cache/current 均未变。整个事务没有新 API、费用变化或新科学票。不是直接 SQL 清 hold，不是改变原输入或 policy 后重复付费。
+
+真实零费用事务 journal 在 `state/campaign/empty-anchor-reconciliations/f1e63f8ed55314e954771a8623712b39ad8962347fe83c7a76119fed0b3062ff/`，含 admission/before-ledger/protected-snapshot/intent/verified/complete；已有 intent 拒绝重入。执行报告 `aps-empty-anchor-reconciliation-execution-e6ef49590bd3a7c5e1a52e9da3249088f5132e2f7af93b78bec41cb4248d941c.json`；新账本 SHA `2de205f203064499c5276c07dbfdcfe1ad0d589b44df7e03382ef447d169777d`。新目标被独立重放，原 183 个复核结果保持并明确复用，累计 184 个请求；完整诊断为 159 案例 = 144c / 7i / 8u，139 缺片、2 WN 延后。该计数仍不是候选接受率、全文 recall 或专家 Gold。
+
+18 项不同检查通过：首轮 17 项含真实临时 SQLite 结算与原请求/返回不变；增加全账本 CAS 后仅重跑 8 项相关检查，10 项未改动 parser 检查不重复。实际事务 guard 28.552839 秒、平均 0.565614 核、峰值 359809024 B，无 emergency。代码、两个成功检查、格式修正前源码、全部 helper/log/resources、原后继退出记录、取证/结算报告和新 journal 完整 SHA 见 `aps-empty-anchor-artifacts-c11f036a7ddd8c62c49578a0f3e324558e2b09ad9c7119c5d27eea6fa83668e4.json`。
+
+下一步必须为真正未尝试的 179 项建立新的有界执行入口，先 fresh 核全 3704 账本/历史请求、完整来源、预算/锁/资源，再只读复用已有 184 项。新入口须明确识别这份新的诊断证明，不能让仍拒绝空证据的旧 parser 冒充其验证器，不能重入两个旧 Runtime 或重发任何原 paid input。两旧 request-only 请求及四 WN 请求继续保留；全体 500 的科学/覆盖/版本/身份和 Production-90 门槛不变。
+
+**前次状态（2026-12-08 04:07）**：原付费入口的并发协调集成检查和未尝试请求后继检查通过。新的单次执行 helper 已通过真实来源、完整账本、资源与预算准入并写入唯一 intent，开始处理原计划中完全未尝试的 241 个请求。04:07:38 已新增核验 2 个真实返回，新增 settled $0.003608475，连同原 122 个已付结果共 124 个；累计 settled 3644 条 / $5.438891475，另有 1 个受预算约束的在途预留。500 篇抽取、20 篇预取、27,787 篇 pending 不变。两个中止请求和四个 WN 请求保持原样，整批科学/覆盖验收、生产入库和发布仍未完成。
 
 04:06:56 的新准入保存完整历史去重和原响应重放结果，241 项最坏新增费用 $4.084752000；这不是实际消费或账户余额。准入时 Mac / VPS 空闲 273871822848 / 237370589184 B，本地原包 200。新固定 journal 已保存 admission、baseline-ledger、protected-snapshot、retained-files、intent；原事务的 held 及所有原件未改。父进程 88082 / worker 88098 的身份仅是本次运行记录，后续需实查，不能据旧 PID 宣称仍在运行。此后不重入后继 Runtime；如有失败，保留原请求和在途结果，按实际 held 复核。
 
