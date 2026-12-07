@@ -1,3 +1,1 @@
-export function mountResearchFeature(root: HTMLElement, datasets: {
-  li: unknown; na: unknown; naConventional: unknown;
-}): () => void;
+export function mountResearchFeature(root: HTMLElement, datasets: Record<string, unknown>, candidates: unknown[]): () => void;

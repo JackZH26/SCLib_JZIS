@@ -64,3 +64,34 @@ validation field remains null until independently evidenced.
 
 Removing the feature byline does not remove the author's paper credit,
 scientific citations, preprint link or source license.
+
+## Three-candidate update in development
+
+The DC-001 / DC-002 / DC-003 registry is in `candidates.json`. Candidate identity,
+scientific headline, structure variants and rendering annotations are separate.
+The two existing candidates retain their archived source geometries and their
+calculation caveats. DC-003 has no geometry or numerical claims until its source
+package and research report are received and reviewed. This draft is not ready
+for production publication; a passing UI test does not close that data gap.
+
+`python scripts/discovery-standard-cifs.py PACKAGE NEW_REVIEW_DIRECTORY` verifies
+all six designated CIFs against the supplied `SHA256SUMS.txt`, checks composition
+and symmetry, compares the DC-003 primitive/conventional structures, and stages
+byte-identical CIFs plus derived geometry. Parsing uses the verified bytes.
+The symmetry designation is a checked expectation, not inferred from the filename.
+All graph links are distance-based illustration, with explicit cutoffs; the
+importer does not assert bond order, superconductivity or a polar direction.
+
+After reviewing the staged structures and latest numerical reports, bind the
+actual model/CIF variants in `candidates.json`, replace the DC-003 pending text,
+update the original/derived hashes in the frozen asset manifest, and add the
+standard package download. Do not replace missing results with estimated values.
+Retain archived filenames for existing incoming links. Review the source scope
+of the Li preprint separately from later DC-002 and DC-003 reports.
+
+Local checks for this extension:
+- `node --test tests/discovery-editorial.test.mjs tests/discovery-crystal-scene.test.mjs`
+- `python scripts/test_discovery_standard_cifs.py` in the geometry environment
+- `pnpm exec vitest run tests/component/design-navigation.test.tsx`
+- Existing Discovery Playwright tests, extended for the third tab, variant binding,
+  failed geometry, keyboard navigation and client-navigation cleanup.

@@ -1,20 +1,18 @@
 import { createCrystalScene } from './crystal-scene';
 
-export function mountResearchFeature(root, datasets) {
+export function mountResearchFeature(root, datasets, candidates) {
   const lifecycle = new AbortController();
   const observers = [];
   const objectURLs = new Set();
   const previousOverflow = document.body.style.overflow;
   const on = (target, event, callback) => target.addEventListener(event, callback, { signal: lifecycle.signal });
-  let CRYSTAL_DATA = datasets.li;
-  let CrystalScene = createCrystalScene(CRYSTAL_DATA);
-  let conventional = false;
+  let CRYSTAL_DATA = null, CrystalScene = null, variantIndex = 0;
   const $ = id => root.querySelector(`#${id}`);
   const all = selector => [...root.querySelectorAll(selector)];
   const stage = $('crystal-stage');
   const defaults = {n:2,az:-35,el:16,zoom:1,poly:true,cell:true,labels:false,boronOnly:false,dark:false};
   const state = {...defaults};
-  let currentMaterial = 'li', frame = 0, touchRotation = false, drag = null;
+  let currentMaterial = candidates[0].tab, frame = 0, touchRotation = false, drag = null;
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const pressed = (id, value) => $(id).setAttribute('aria-pressed', String(value));
 
@@ -29,6 +27,7 @@ export function mountResearchFeature(root, datasets) {
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (!stage.clientWidth || lifecycle.signal.aborted) return;
+      if (!CrystalScene) return;
       stage.innerHTML = svg(stage.clientWidth, stage.clientHeight);
       // One keyboard target per independent site avoids tabbing through periodic copies.
       const seen = new Set();
@@ -55,7 +54,7 @@ export function mountResearchFeature(root, datasets) {
     requestRender();
   }
   function inspectAtom(base) {
-    const atom = CRYSTAL_DATA.atoms[Number(base)];
+    const atom = CRYSTAL_DATA?.atoms[Number(base)];
     if (!atom) return;
     $('atom-title').textContent = `${atom.element} / cell site ${atom.id + 1}`;
     const info = $('atom-content');
@@ -78,65 +77,83 @@ export function mountResearchFeature(root, datasets) {
     on(tab, 'keydown', event => {
       if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
       event.preventDefault();
-      const next = event.key === 'Home' ? 'li' : event.key === 'End' ? 'na' : currentMaterial === 'li' ? 'na' : 'li';
+      const tabs = candidates.map(c => c.tab), index = tabs.indexOf(currentMaterial);
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
       selectMaterial(next);
       $(`tab-${next}`).focus();
     });
   });
+  function selectedCandidate() { return candidates.find(c => c.tab === currentMaterial); }
+  function writeFormula(target, formula) {
+    target.replaceChildren();
+    for (const part of formula.match(/\d+(?:\.\d+)?|[^\d]+/g) ?? []) {
+      if (/^\d/.test(part)) { const sub = document.createElement('sub'); sub.textContent = part; target.append(sub); }
+      else target.append(document.createTextNode(part));
+    }
+  }
   function selectMaterial(material) {
-    currentMaterial = material;
-    const li = material === 'li';
+    if (!candidates.some(c => c.tab === material)) return;
+    currentMaterial = material; variantIndex = 0;
+    const candidate = selectedCandidate();
     all('[data-material]').forEach(tab => {
       const selected = tab.dataset.material === material;
-      tab.setAttribute('aria-selected', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
+      tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
     });
-    $('crystal-panel').setAttribute('aria-labelledby',`tab-${material}`);
-    $('toggle-conventional').hidden = li;
-    conventional = false;
-    updateGeometry();
-    closeAtom();
-    $('milestone-label').textContent = li ? 'Li-S2 / project Tier-3 milestone' : 'Na-O3 / project Tier-3 milestone';
-    $('material-formula').innerHTML = `<span class="formula">${li ? 'Li' : 'Na'}MgAlO<sub>2</sub>B<sub>2</sub></span>`;
-    $('material-subtitle').textContent = li ? 'P3m1 (No. 156) / 7 atoms per primitive cell' : 'R3m (No. 160) / 7 atoms per primitive cell';
-    $('pairing-value').textContent = li ? '34.0-42.3' : '25.4-32.7';
-    $('pairing-label').innerHTML = li ? 'Conditional isotropic Allen-Dynes estimate<br>PBE at μ* = 0.13 and 0.10, respectively' : 'Conditional isotropic Allen-Dynes estimate<br>PBEsol at μ* = 0.13 and 0.10; broadening 0.015 Ry';
-    $('evidence-link').href = li ? '#electrons' : '#sodium';
-    $('evidence-link').innerHTML = li ? 'Read the evidence <span aria-hidden="true">↓</span>' : 'Read the project update <span aria-hidden="true">↓</span>';
-
-    requestRender();
+    $('crystal-panel').setAttribute('aria-labelledby', `tab-${material}`);
+    $('milestone-label').textContent = `${candidate.id} / ${candidate.status}`;
+    writeFormula($('material-formula'), candidate.formula);
+    $('material-subtitle').textContent = candidate.structure;
+    $('pairing-value').textContent = candidate.metric;
+    $('pairing-unit').textContent = candidate.unit;
+    $('pairing-value').classList.toggle('text-metric', !candidate.unit);
+    $('pairing-label').textContent = candidate.metric_note;
+    $('evidence-link').href = candidate.evidence;
+    $('structure-variant').replaceChildren();
+    candidate.variants.forEach((variant, index) => {
+      const option = document.createElement('option'); option.value = String(index); option.textContent = variant.label;
+      $('structure-variant').append(option);
+    });
+    $('structure-variant-control').hidden = candidate.variants.length < 2;
+    closeAtom(); Object.assign(state, defaults);
+    pressed('toggle-cell', true); pressed('toggle-poly', true); pressed('toggle-labels', false); pressed('toggle-repeat', true);
+    $('toggle-repeat').textContent = '2 × 2 × 1';
+    updateGeometry(); setView('oblique');
   }
 
   function updateGeometry() {
-    CRYSTAL_DATA = currentMaterial === 'li' ? datasets.li : conventional ? datasets.naConventional : datasets.na;
-    CrystalScene = createCrystalScene(CRYSTAL_DATA);
-    const li = currentMaterial === 'li';
-    stage.setAttribute('aria-label', `Interactive ${li ? 'Li-S2' : 'Na-O3'} crystal. Drag or use arrow keys to rotate; plus and minus to zoom.`);
-    $('cif-link').href = root.dataset.assetBase + '/' + (li ? 'structures/LiMgAlO2B2_S2_PBE.cif' : CRYSTAL_DATA.source);
-    $('cell-description').textContent = li
-      ? 'PBE-SSSP: a = b = 2.98306 Å; c = 8.54075 Å. The primitive cell contains 7 atoms. Periodic neighbors complete coordination. Solid outline: primitive cell; dashed outline: repeated cell.'
-      : conventional
-        ? 'PBE-PAW conventional hexagonal cell: a = b = 3.00298 Å; c = 27.21044 Å. 21 atoms (3 formula units) show the full ABC stacking. Solid outline: conventional cell; dashed outline: repeated cell.'
-        : 'PBE-PAW Niggli cell: a = b = 3.00298 Å; c = 9.23436 Å; α = 99.35772°, β = 90°, γ = 120°. Seven atoms per primitive cell. The tilted c vector differs from the polar direction normal to the basal plane.';
-    $('rendering-description').textContent = `Six O neighbors complete each Al polyhedron. Only B-B and Al-O nearest-neighbor links are drawn; radii are illustrative. Display-only fractional z shift: +${CRYSTAL_DATA.origin_shift_fractional[2].toFixed(2)}. Downloaded coordinates are unchanged. The B-layer view isolates one sheet. The polar axis does not imply measured polarization.`;
-    pressed('toggle-conventional', conventional);
-    $('toggle-conventional').textContent = conventional ? 'Show primitive cell / 7 atoms' : 'Show ABC stacking / 21 atoms';
+    const candidate = selectedCandidate(), variant = candidate.variants[variantIndex];
+    const data = variant && datasets[variant.model];
+    CRYSTAL_DATA = data ? {...data, polar_axis: candidate.polar_axis === true} : null;
+    CrystalScene = CRYSTAL_DATA ? createCrystalScene(CRYSTAL_DATA) : null;
+    all('.viewer-controls button, #touch-toggle, .detail-controls button').forEach(b => { b.disabled = !CrystalScene; });
+    const filter = root.querySelector('[data-view="boron"]'); filter.textContent = candidate.filter_label;
+    $('toggle-poly').textContent = candidate.poly_label;
+    stage.setAttribute('aria-label', `Interactive ${candidate.id} ${candidate.name} crystal. Drag or use arrow keys to rotate; plus and minus to zoom.`);
+    $('cif-link').hidden = !variant;
+    if (variant) $('cif-link').href = `${root.dataset.assetBase}/${variant.cif}`;
+    else $('cif-link').removeAttribute('href');
+    $('cell-description').textContent = variant?.description ?? candidate.pending_message;
+    $('rendering-description').textContent = candidate.rendering_note;
     $('element-legend').replaceChildren();
+    stage.classList.toggle('model-unavailable', !CrystalScene);
+    if (!CrystalScene) {
+      stage.textContent = candidate.pending_message ?? 'This geometry could not load. Download its CIF or reload the page.';
+      $('model-hint').textContent = variant ? 'The selected model could not load; other structures remain available.' : 'Source coordinates required before rendering.';
+      return;
+    }
+    $('model-hint').textContent = touchRotation ? 'Touch rotation enabled. Drag to rotate; use + and − to zoom.' : 'Drag to rotate. Select an atom to inspect its archived coordinates.';
     Object.entries(CrystalScene.elements).forEach(([name, element]) => {
       if (!CRYSTAL_DATA.atoms.some(a => a.element === name)) return;
-      const item = document.createElement('span');
-      const dot = document.createElement('i');
-      dot.className = 'element-dot';
-      dot.style.setProperty('--element', element.color);
-      dot.setAttribute('aria-hidden','true');
-      item.append(dot, document.createTextNode(name));
-      $('element-legend').append(item);
+      const item = document.createElement('span'), dot = document.createElement('i');
+      dot.className = 'element-dot'; dot.style.setProperty('--element', element.color); dot.setAttribute('aria-hidden','true');
+      item.append(dot, document.createTextNode(name)); $('element-legend').append(item);
     });
   }
 
   try {
-    updateGeometry();
-    on($('toggle-conventional'), 'click', () => { conventional = !conventional; updateGeometry(); closeAtom(); requestRender(); });
+    const requested = new URL(window.location.href).searchParams.get('candidate');
+    selectMaterial(candidates.find(c => c.id === requested)?.tab ?? candidates[0].tab);
+    on($('structure-variant'), 'change', event => { variantIndex = Number(event.target.value); updateGeometry(); closeAtom(); requestRender(); });
     all('[data-view]').forEach(b => on(b, 'click', () => setView(b.dataset.view)));
     on($('zoom-in'), 'click', () => zoom(1.15));
     on($('zoom-out'), 'click', () => zoom(1 / 1.15));
@@ -171,7 +188,7 @@ export function mountResearchFeature(root, datasets) {
       $('model-hint').textContent = touchRotation ? 'Touch rotation enabled. Drag to rotate; use + and − to zoom.' : 'Drag to rotate. Select an atom to inspect its archived coordinates.';
     });
     on(stage, 'pointerdown', e => {
-      if (e.button !== 0 || (e.pointerType === 'touch' && !touchRotation)) return;
+      if (!CrystalScene || e.button !== 0 || (e.pointerType === 'touch' && !touchRotation)) return;
       drag = {id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,base:e.target.closest('[data-base]')?.dataset.base,moved:false};
       stage.setPointerCapture(e.pointerId);
     });
@@ -194,6 +211,7 @@ export function mountResearchFeature(root, datasets) {
     on(stage, 'pointercancel', () => { drag = null; });
     on(stage, 'lostpointercapture', () => { drag = null; });
     on(stage, 'keydown', e => {
+      if (!CrystalScene) return;
       const atom = e.target.closest('[data-base]');
       if (atom && (e.key === 'Enter' || e.key === ' ')) {e.preventDefault(); inspectAtom(atom.dataset.base); return;}
       if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {

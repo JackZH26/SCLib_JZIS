@@ -6,7 +6,7 @@ import "./research-feature.css";
 
 export const metadata: Metadata = {
   title: "Discovery | Strong-bond metallization",
-  description: "Explore Li-S2 and Na-O3 aluminum oxyboride candidates: interactive relaxed crystal structures, first-principles evidence, conditional pairing estimates and experimental limitations.",
+  description: "Explore DC-001 Li-S2, DC-002 Na-O3 and the DC-003 C1_3 candidate register, with interactive structures, traceable computational evidence and open research questions.",
   alternates: { canonical: absoluteUrl("/discovery") },
   openGraph: { url: absoluteUrl("/discovery"), type: "article" },
 };

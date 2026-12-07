@@ -1,0 +1,34 @@
+{
+  "candidates": [
+    {
+      "id": "DC-001", "tab": "li", "name": "Li-S2", "formula": "LiMgAlO2B2", "structure": "S2 / P3m1 (No. 156)",
+      "status": "Project Tier-3 milestone", "evidence": "#electrons",
+      "metric": "34.0-42.3", "unit": "K", "metric_note": "Conditional isotropic Allen-Dynes estimate. PBE at μ* = 0.13 and 0.10, respectively. This estimate is independent of the selected display cell.",
+      "rendering_note": "Six O neighbors complete each Al polyhedron. B-B and Al-O nearest-neighbor links are shown; radii are illustrative. The B-layer view isolates one sheet. Display shifts leave archived coordinates unchanged. The polar axis does not imply measured polarization.",
+      "filter_label": "B layer", "poly_label": "AlO₆ polyhedra", "polar_axis": true,
+      "variants": [
+        {"key": "pbe-primitive", "label": "PBE / primitive, 7 atoms", "model": "li-geometry", "cif": "structures/LiMgAlO2B2_S2_PBE.cif", "description": "PBE-SSSP: a = b = 2.98306 Å; c = 8.54075 Å. Seven atoms per primitive cell. Periodic neighbors complete coordination. Solid outline: cell; dashed outline: repeated cell."}
+      ]
+    },
+    {
+      "id": "DC-002", "tab": "na", "name": "Na-O3", "formula": "NaMgAlO2B2", "structure": "O3 / R3m (No. 160)",
+      "status": "Project Tier-3 milestone, reported", "evidence": "#sodium",
+      "metric": "25.4-32.7", "unit": "K", "metric_note": "Conditional isotropic Allen-Dynes estimate. PBEsol-ONCV at μ* = 0.13 and 0.10; broadening 0.015 Ry. The current display cells use PBE-PAW coordinates.",
+      "rendering_note": "Six O neighbors complete each Al polyhedron. B-B and Al-O nearest-neighbor links are shown; radii are illustrative. The B-layer view isolates one sheet. Display shifts leave archived coordinates unchanged. The polar direction is normal to the basal plane, not the tilted Niggli c vector or a measured polarization.",
+      "filter_label": "B layer", "poly_label": "AlO₆ polyhedra", "polar_axis": true,
+      "variants": [
+        {"key": "pbe-conventional", "label": "PBE-PAW / conventional, 21 atoms", "model": "na-conventional-geometry", "cif": "structures/NaMgAlO2B2_O3_R3m_conv21_PBE_PAW_T389.cif", "description": "PBE-PAW conventional hexagonal cell: a = b = 3.00298 Å; c = 27.21044 Å. 21 atoms (3 formula units) show the full ABC stacking. Solid outline: cell; dashed outline: repeated cell."},
+        {"key": "pbe-primitive", "label": "PBE-PAW / Niggli primitive, 7 atoms", "model": "na-geometry", "cif": "structures/NaMgAlO2B2_O3_Niggli_PBEPAW_T389.cif", "description": "PBE-PAW Niggli cell: a = b = 3.00298 Å; c = 9.23436 Å; α = 99.35772°, β = 90°, γ = 120°. Seven atoms per primitive cell. The tilted c vector differs from the polar direction normal to the basal plane."}
+      ]
+    },
+    {
+      "id": "DC-003", "tab": "dc003", "name": "C1_3", "formula": "Li3Al2O4B2C2", "structure": "C1_3 / structural verification pending",
+      "status": "Registered candidate; evidence review pending", "evidence": "#carbon",
+      "metric": "Under review", "unit": "", "metric_note": "The latest calculation records and standard CIF package have not yet been received for this website update. No transition temperature or evidence tier is assigned here.",
+      "rendering_note": "A model will be generated from the verified primitive and conventional CIFs. No coordinates are inferred from the chemical formula or another candidate.",
+      "filter_label": "B/C network", "poly_label": "Coordination polyhedra", "polar_axis": false,
+      "pending_message": "The DC-003 structure is awaiting its verified CIF package. The interactive model will appear after the source coordinates and checksums are checked.",
+      "variants": []
+    }
+  ]
+}
