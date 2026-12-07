@@ -32,8 +32,8 @@ Timeline `ad181d187a42701eba579ca05c0bc9a08836c0261f2d1cd819ea7ed8cc1c5e1f`).
 Subsequent candidate service reads took approximately 1–2 ms; these are not page
 load times and exclude network transfer.
 
-Timeline progressively renders the entire current point set as an HTML/SVG
-overview before downloading interactive details. It does not reduce the point
+Timeline progressively renders the entire current point set as a compact PNG
+overview rasterized from SVG before downloading interactive details. It does not reduce the point
 budget, fabricate dates, or replace observations. First useful chart and fully
 interactive times must be reported separately after release. Font preload
 priority and HTTP/2 transport can be corrected without changing scientific data.

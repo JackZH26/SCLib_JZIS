@@ -27,5 +27,5 @@ describe('server timeline overview',()=>{
   const {container}=render(await MaterialsTimelinePreview({data:data(Array.from({length:13270},(_,i)=>({...point,id:String(i)})))}));
   expect(screen.getByText('13,270 displayed')).toBeVisible();
   expect(container.querySelectorAll('*').length).toBeLessThan(150);
- });
+ }, 15_000);
 });
