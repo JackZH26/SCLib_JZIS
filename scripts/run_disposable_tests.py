@@ -145,7 +145,12 @@ class DisposableServices:
             pg_port = unused_port()
             self._native_start("postgres", [postgres, "-D", str(pgdata), "-h", "127.0.0.1",
                                "-p", str(pg_port), "-k", str(self.socket_dir),
-                               "-c", "max_connections=30"], pg_port)
+                               "-c", "max_connections=30",
+                               # Schema-reset fixtures hold locks for both the
+                               # dropped and rebuilt schema in one transaction.
+                               # Retain the small connection budget without
+                               # shrinking the lock pool below Docker's defaults.
+                               "-c", "max_locks_per_transaction=256"], pg_port)
             redis_port = unused_port()
             if redis_port == pg_port:
                 raise RuntimeError("Ephemeral port allocation collided; retry the runner.")
