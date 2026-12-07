@@ -1,6 +1,22 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 候选的真实 source/native 兼容已验证）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活候选 f84798 已在实际 native worker 中保留 Ta 两项原图像及来源限定，真实重放 VP 9 项、clbr 15 项已接受来源；原 WN 修订 packet、11 候选和新 review 视图通过来源入口，35 个保留 handoff 均未接受该修订，实际 staging/native 入口拒绝其缺失的验收引用。原 14 项精确复用、1 项改变案例待判，没有新的科学 verdict。明确 f84798/worker 配对仅在新来源证明通过后加入本 checkout，并完成新鲜内存 capsule 往返；没有激活、SQL 或可转交 capsule。生产来源审核仍为 13 correct / 2 indeterminate（86.67%），整阶段尚未验收、入库或发布，完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，WN 有限审核断言子集已验证）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。新 8fdd 测量语境提案的十三个保留 core 字段与真实已付 peer 逐字段精确相等；仅撤回 bulk 分类为 unresolved，十项原文见证位于原审核明确检查的三个锚点内。有限复用关系已独立重建，尚无包含该提案的新 packet/review，也没有目标新 verdict。此前 f84798 的真实 source/native 兼容只覆盖旧 680 修订包，不能套用至未来版本。生产重点批次仍为 13 correct / 2 indeterminate（86.67%），整阶段尚未验收、入库或发布，完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+
+### WN 分类撤回的有限审核断言子集证明
+
+新增 `aps_wn_scoped_review_reuse.py`（SHA `7a9afe89d27303cac0840ae2d1bc892160981c27bad554286df0a426b63a38af`），只接受固定原 XML、真实已付 7d 请求/响应/费用、2203 审核输入及 8fdd 来源提案。它没有修改 exact-case reuse 或 provider 解析器。十三个剩余 core 字段按完整规范 JSON 逐字段比较，包含条件、Tc、压力、方法、样品、onset、方法语境及空值/空数组；不忽略 context，不容许数值近似、字段删除或其他论文借用。唯一弱化为 sample_form 的 bulk→unresolved；实际共享字段证据契约确认它撤回一个正面分类断言，没有新增物理分类，也不填补缺失条件。
+
+十项图字段见证逐一绑定真实 b19/b56 字符范围，并落在原 7d 返回明确检查的三个 peer 锚点内；包括粉末样品、输运方法、Van der Pauw/DAC 语境、81 GPa、3.83 K、onset 和样品归属。每个锚点核对原块 SHA、原词、区间及原 paid window 0 的身份。这里证明的是已有模型审核所覆盖断言的有限子集，不是独立专家判断、全文召回、图像/SI 审核或新的独立测量身份。
+
+实际入口 `aps_ner_wn_scoped_reuse.py`（SHA `8c3174eac8e91cbaaea2a9380d3afe1bf6981078b7ce49a884d8f73eb31a3ff0`）在真 f84798 环境核全部冻结文件，并经真实 overlay.verify_packet 回放原 XML、两次提取、7d 返回/费用和完整 final/partial，再从来源重建原 8fdd 提案及本次证明。新增证明模块作为显式 SHA 绑定的外部检查器执行，不假称它已经属于 f84798 的冻结 manifest。
+
+不可变报告 `aps-wn-scoped-review-reuse-11427bf947b9bcefb6d8bbdbc03725315d3bf1fbb094abd2bb089252c2d61078.json`，proof SHA `d77502b68bb8330dc8164e90f6ea14205b55a0afcb049e8b6d2a46254a12022e`。证明明确 `provider_generated=false`、`claim_subset_verified=true`、`exact_case_reuse=false`、`target_verdict=null`、`automatic_verdict_reuse_authorized=false`、`target_packet_prepared=false`。原 peer verdict 仅作为带真实付费身份的历史依据保存，未复制为目标判定；两个 row、十五分母和所有原 negative/indeterminate 不变。旧 680/9d5 不含新 context，不能把本报告当成该包已完成修订或验收。
+
+38 项新增检查通过（pytest 1.06 秒），覆盖十三字段逐个改变/删除、同值不同数值编码、未知分类、假 checked anchors、窗口和原词篡改、双方同时修改为另一观测、请求/响应/费用身份替换、伪造接受及缩分母。tests guard 8.151263 秒、平均 0.507308 核、峰值 186,023,936 B；实际 prepare 42.803782 秒、0.578948 核、239,337,472 B、节流 16 秒，无 emergency，父锁释放。成功检查和 prepare 不无改动重跑。
+
+私有 helper `aps-wn-scoped-reuse-run-20261207.py` SHA `d0577d65528871cb97b979e548007dff8028beb888f6f23cee715a499f86510a`；测试文件 SHA `9f0bd6e1dfc282feacd2552734061db2068dbe28c12c902e55490cc36f265ac8`。tests/prepare 日志 SHA 分别为 `26a782b28fb451dddf6854170a299a45b4e4d24bc80ecaa1520dfa0e7ddf84d0` / `984c1cb4b0eedbce711e4f289ac142861fff511e98f7256c982b5e6b042b69cb`，资源回执为 `0f47854f851f414234bf66e166aef9d0dea43adf6a0aa001d6ccd18d5a4c3cd5` / `a634f0fe072f3128db2d073b5eec8710c13bf8802275b342b3ed19ee34e68acb`，私有文件均 0600。保护回执 `aps-wn-scoped-reuse-protection-d941b94bd959cabfd8e537ee1d84f3efc7d795e267ca5487ce6981707983eebb.json` 确认 496de7 / 300943 前后相同：生产、全部历史、3520 费用、500 篇、缓存及 current 均不变。零 API/预留/SQL/传输/删除。
+
+下一组件是将已验证的 context 提案和这一明确披露的复用契约共同绑定至新的候选 packet、row 和审核输入，再实现独立验证该有限关系的审核记录路径。应从原 aaeb 来源派生，保留旧 e59/f847 和全部历史；不能把旧 680/9d5 当新提案、修改旧 verdict、直接使用 proof 的布尔值放行，或以改 policy/row 重付原观察。未来新运行包仍须自己的实际兼容验证；本轮未重复既有 native 包装验证，也未激活任何候选。
 
 ### WN 新目标的审核范围与测量语境保留
 
