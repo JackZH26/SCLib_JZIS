@@ -1,6 +1,24 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 窄修订与真实派发拒付已在未激活候选接通）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。新候选 f84798（277 文件）已生成独立 WN 修订 packet 和完整新 review 视图，原 Fact、两 paid scope、其他十个候选、98 行及十五项分母全部保留；14 项精确历史复用、1 项改变案例待判，没有新的科学 verdict。新版本实际重放原 final/partial，真实 paid_chunk 入口在写请求/预留/调用模型前拒绝该受保护来源。该候选未激活、queue 未改，native 兼容仍待验证。生产来源审核仍为 13 correct / 2 indeterminate（86.67%），尚未验收、入库或发布，完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，WN 候选的真实 source/native 兼容已验证）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活候选 f84798 已在实际 native worker 中保留 Ta 两项原图像及来源限定，真实重放 VP 9 项、clbr 15 项已接受来源；原 WN 修订 packet、11 候选和新 review 视图通过来源入口，35 个保留 handoff 均未接受该修订，实际 staging/native 入口拒绝其缺失的验收引用。原 14 项精确复用、1 项改变案例待判，没有新的科学 verdict。明确 f84798/worker 配对仅在新来源证明通过后加入本 checkout，并完成新鲜内存 capsule 往返；没有激活、SQL 或可转交 capsule。生产来源审核仍为 13 correct / 2 indeterminate（86.67%），整阶段尚未验收、入库或发布，完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+
+### WN 候选的实际 native 兼容与待审拒绝
+
+独立入口 `aps_ner_wn_native_compatibility.py` SHA `64f48bf999169d81731298fcec9b2d464d27695245681f22c51b590b8bc94dc4` 没有修改旧 partial native helper 的 pin 或回执。它核原 e59 269 文件和新 f84798 277 文件，并分别调用原始 `aps_ner_verified_source_worker.py`（SHA `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e`）。两真实 Ta native 行、原图像及来源限制的完整语义 SHA 均保持 `abca9554faa9dfcb7476d191fb64c82c979205559b59e01cdc29340bedf42dbe`；实际加载分别为 77 / 78 个冻结模块，没有替换编译器身份或把旧证明续期。
+
+新 f84798 的实际 review/repair 入口还重放 VP 9 项及 clbr 15 项 accepted handoff，与原 e59 证明中的 packet/编译身份完全相同；clbr 的不确定项没有进入 accepted 行。随后经新 repair 和 `_read_candidates` 验证 WN 680bdef packet 的全部 11 个候选及跨窗口来源，严格等于既有新 sheet 对该论文的 11 行。最终实际当前来源模块共 98 个，均在 f84798 manifest 内。14 项复用仍为 13 correct + 1 indeterminate，新的目标没有 verdict，十五项分母保留。
+
+独立检查全部 35 个保留 handoff，没有任何一个引用新 WN packet 或新 row。实际 `stage_handoff` 拒绝将新 sheet 的哈希当作 accepted handoff；真实 native worker 也拒绝将 source packet 哈希当作 canonical staging。这两项是明确的缺失引用拒绝，不能表述为 WN 已完成科学验收，或声称穷尽所有伪造方式。配套实际 staging 测试另验证自洽哈希也不能放行 scientific_acceptance=false 或 synthetic 的 evaluation；没有在生产目录伪造 handoff、判定或 staging。
+
+来源证明为 `aps-wn-native-source-compatibility-f7eb42fa1d235d82400c0c1002767c1af2b90176794f5324effd5e80085add4c.json`。其通过后，`materials_aps_source_capsule.py` 才显式增加 f84798 与原 worker 的配对，旧六对不变、未知组合仍拒绝。再次实时调用 f84798 的真实 native worker，生成仅在内存中的当前 capsule 并往返验证，报告为 `aps-wn-native-source-compatibility-858f6d6fd2824ec384452bfbeb9bedfd57e9875718e1a2df425a319f02219113.json`。没有保存可转交 capsule；日后真实 SQL 仍需 900 秒内重新取得来源证明，不能将此次工程报告作为 SQL 许可。
+
+初次运行在预期拒绝路径上失败：helper 错把 `read_object` 包装的 WorkflowHold 当作 FileNotFoundError。完整失败日志与子进程 stderr `aps-source-compatibility-error-qbiyzdfg.stderr` 保留；失败时脚本原件另存 `aps-wn-native-before-hold-adapter-429feb148f4984c48c19a23c3067e3dd43dadba2ce58e957919bc8adb19427a3.py`。修复只识别精确的 invalid-config→missing-regular-file 因果链，并新增真实入口及无关 hold 拒绝测试，没有放宽来源门槛。初次 23 项检查已通过，修复后最终 25 项通过，不把这两次重复累计；另有 17 项新运行包 capsule/显式配对/prepare 检查通过，95 项无关或已完成检查未重跑，包括 owned SQL。
+
+最终 25 项检查 guard 6.110942 秒、0.428056 核、153,681,920 B；17 项 capsule 检查 8.155877 秒、0.539447 核、198,721,536 B。成功 source 为 183.576524 秒、0.598344 核、359,546,880 B、节流 66 秒；成功 capsule 为 63.712278 秒、0.595207 核、359,399,424 B、节流 22 秒。失败 source 为 181.943820 秒、0.615289 核、359,661,568 B；全部无 emergency。所有真实日志、资源、helper、失败原件和新报告的字节 SHA/权限由私有清单 `aps-wn-native-verification-artifacts-9298d187ea95233b9bbe9d6065a61c56a6641b187b1aaa30fd2808c3bc6836d8.json` 完整记录。helper 原版 SHA `c17bef388ffde630f9091b2047ee653856f2bad2bdc2f78d46f5e3c368487afe`、独立 capsule 测试 helper SHA `6b7bc0b3e79dc56a2283e935f4f573522f7c9d7bb5a0e2bb224b751f4113f507`；私有文件均 0600。
+
+完整生产保护仍为 496de7；本组件额外对全部 reviews/imports/local-cache 及 partial 历史执行前后保护，扩展范围摘要为 `300943898bce25d4d8aa143acc486e0c71f3b2ae9683cc0503614ca92084c2f9`，不是覆盖旧单批历史摘要 1a94。费用、全部队列、200 原包、原判定和 current=e59 不变，零 API/预留/SQL/传输/删除/激活/发布。成功 source/capsule 和最终检查不无改动重跑。
+
+下一组件转向新目标的科学判定依据：实际新 core 与已付 peer 仍有两处差异，measurement_context_raw 描述及 sample_form（新 unresolved、peer bulk）。先独立明确原文支持的断言、撤回不支持的分类后的限定范围及是否存在严格可证的复用关系，保留独立 row/来源窗口/十五项分母和原 negative/indeterminate；不得直接转授 peer correct，不得新增付款或以入库兼容证明代替科学判定。候选尚未激活，普通 audit、扩抽取及 SQL 继续保持原门槛。
 
 ### WN 已付 peer 的有限重复付费拒绝
 
