@@ -75,6 +75,18 @@ def child(root, release, argv):
             timeout=900,
             check=False,
         )
+        if result.returncode:
+            # The child environment contains neither provider nor SQL secrets.
+            # Retain bounded private diagnostics instead of losing its cause.
+            errors.seek(0)
+            with tempfile.NamedTemporaryFile(
+                prefix="aps-source-compatibility-error-",
+                suffix=".stderr",
+                dir=root / "reports",
+                delete=False,
+            ) as diagnostic:
+                diagnostic.write(errors.read(256 * 1024))
+            raise ValueError("compatibility_worker_failed:" + diagnostic.name)
         require(result.returncode == 0, "compatibility_worker_failed")
         require(output.tell() <= LIMIT, "worker_output_size")
         output.seek(0)
