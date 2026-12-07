@@ -1,6 +1,24 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08，WN 零费用登记预检完成）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。729871 的真实 native/source 兼容已完成；本轮新登记准备器实际重建完整新审核及派生来源，并确认旧 87e3 partial resolution 仅适用原 packet，真实入口拒绝将其转授 e1d6。单行 477 切换计划已固定，但尚须将新完整审核与保留的旧 partial 历史通过独立后继验收记录接通，因此没有正式登记、切换队列或激活。草案仍 14 correct / 1 indeterminate；生产仍 13 correct / 2 indeterminate（86.67%）。未 SQL 入库或发布，完整链路 40–60 篇/小时尚未达到。
+**当前状态（2026-12-08 01:29，WN 完整审核后继登记已完成）**：一次性零模型费用事务 22a772... 已 complete，生产运行包已从 e59 切换为 de976389...。只有 ordinal 477 的 packet_path 从 aaeb 改为 e1d6，其余 28,306 行与所有队列状态不变。WN 所在批次已正式登记 **14 correct / 0 incorrect / 1 indeterminate，14/15 = 93.33%**，产生 14 条 accepted 私有交接记录、84 条 quarantined；全部原 negative、十五项分母、旧 final 与 87e3 partial resolution 保留。该新增判定是明确披露的有限来源断言复用，零新增模型调用、零独立投票，不能视为专家 Gold 或全文召回结论。仍为 500 篇已抽取、20 篇预取、27,787 篇 pending；3,520 条全部 settled / $5.143600275。整 500 的来源/科学/覆盖验收仍未完成，未 SQL 入库或发布，完整链路 40–60 篇/小时尚未达到。
+
+### 2026-12-08：完整新审核、保留历史与单行队列切换已通过真实控制器验证
+
+新增 `aps_wn_review_successor.py`（SHA `0908d4358b74f0876aa2120c774d98bfd5e79b975786e03ba30b80eec2aaac80`）提供有限后继入口：原范围仍进入原 incomplete/partial resolver；确切的新 WN packet map 必须同时具备真实新 final/evaluation/handoff、完整独立来源重放和不可变后继记录。缺失记录、未知 packet、改变其他 DOI、提升来源指标或改分母均不能由此绕过。旧 `partial.resolved` 的严格原范围未改变，旧 87e3 与原 incomplete-current、原 negative 判定均未覆盖。
+
+`aps_ner_prepare_wn_successor_release.py`（SHA `a764c195f6c52bf70593e9716024aa6ab518f7a59685df7e5e89741ac034a024`）从 729871 冻结 **de97638916678753c49a307060d123014d51e14fb5b73357ad6171d415950f58**，282 文件，仅增加上述模块并改 campaign 两个 incomplete replay 调用，统一经新有界入口。全部 WN compiler_identity 对应字节实核不变，因此沿用原 e1d6 packet、c1b7 sheet、55dac input、767f manifest、e44d decision 与 d57b 派生来源；没有为调度工程重新生成科学输入或重复付费。冻结报告 `aps-wn-successor-candidate-fc6ce3d480337f15895507b4a6f5279138a7af6f48b981042206f37ecc7ce0fb.json` 的未激活标志是其生成时状态，后续实际激活由事务证明。
+
+一次性执行器 `aps_ner_wn_registration_execute.py`（SHA `a28f5110519d49b2b01eed1ccc3340701cb3a7efe26d5e83f2cec06d6677979f`）在单父锁、资源 guard、真实授权范围、完整 3520 账本/零 hold/零费用准入、200 原包及磁盘底线检查后，实际重建 sheet/source/compose/decision，并进入真实 reviewer。新冻结版本还实际运行原 native source worker，Ta 两图像和两行完整语义保持 abca9554...，全部实际导入模块与新 manifest 相符；不是转授 729871 的旧证明。
+
+随后记录唯一 intent，真实 `prepare_review`、`evaluate_review`、后继 `register` 依次执行，未直接搬 staged-decision 作为 final。新 evaluation SHA **1da7ac764cd3a84400f174bb2872166dd3a8f6d525bc99af85e222426cd57e17**，14 条私有 handoff SHA **9af17217c39a532eb8cdc7778684947e9d38532d0d6849adb1190d410d9e329f**。追加后继记录 **27ebf4ee8cbb6da5e4e14719fdaad2911d4dd139271009940470eec4a831d084**，同时绑定原 87e3 与新完整审核；原独立 resolved-current 保持不动。再原子切换 current、用 SQLite `BEGIN IMMEDIATE` 比较全部旧队列后只更新 ordinal 477，并经新连接读回。新 queue SHA **68af2ec9e96389abcdef15a5dcd6e37b348680c9a57b47e499b8bc89c8ef7485**。最后实际调用新 `campaign.pending_source_audit` 与 `completed_audit`，独立重放通过，才记录 verified/complete。原五批报告逐项保持，整体状态仍为 `awaiting_scientific_and_coverage_acceptance`，未授予普通 audit、扩抽取或发布。
+
+事务 **22a77268065d208f8d1762d22dbb8ab4f9fca1c495852014396e56fc2c9e6eb5** 的 plan/完整保护快照/native 原始输出在 `reports/wn-registration-admission/<transaction>/`；固定 journal 在 `state/campaign/wn-registration-transactions/c1b7c7cf7fc314fab314ced106ab0f062462d88e542574437ac2da0ca58ca6f6/`，含 intent/registered/activated/applied/verified/complete。执行报告 `aps-wn-registration-execution-22a77268065d208f8d1762d22dbb8ab4f9fca1c495852014396e56fc2c9e6eb5.json`，内容摘要 f7ff7b26...；已存在 intent 拒绝自动重入，已完成事务、旧 paid job 与成功检查均不得无改动重跑。
+
+本组件 22 项检查通过（pytest 2.80 秒），覆盖精确来源范围、保留未定分母/派生披露、不得提升 Gold/recall/发布、完整 handoff、新旧控制流以及真实临时 SQLite 并发变化时整笔拒绝。tests / prepare / execute 的 guard worker 时间为 12.231407 / 8.153551 / **765.234381 秒**；执行平均 **0.599606 核**、峰值 **440123392 B（419.734 MiB）**、节流 278 秒，无 emergency。此时间包含实际验证和登记，不是端到端论文吞吐。完整代码/helper/测试/日志/资源/事务 SHA 与文件权限见 **aps-wn-successor-artifacts-db1165b3f4c3e9910b49cbf7f7ab3d2f74e5aa7d25836668463cd6d927f0bf6f.json**。私有 helper、报告与日志为 0600。
+
+01:29 独立状态读回确认 active=de976389、3520 settled / 5143600275 nano、unsettled=0、campaign hold=0、ledger SHA 09d286... 原样；队列 499 awaiting_source_review + 1 reused + 20 captured + 27787 pending、旧 resolution 87e3 原样，父锁已释放，Mac 空闲 252.86 GiB。本组件无 API、模型费用预留、远程传输、论文删除或生产 PostgreSQL 连接；本地 SQLite 仅进行上述一行 packet 更新。新运行包的实际 source-worker 兼容已核，但尚未加入 native SQL capsule 的 release/worker 配对，未创建可转交 SQL capsule；未来真实 SQL 仍须所需精确配对、900 秒内 fresh source、科学/覆盖/版本/身份/schema/backup 及 ProductionAdmission 门槛。
+
+下一步转向整 500 的实际验收矩阵与剩余覆盖/身份/入库工作：区分已完成的来源审核、通过项、隔离项和未完成覆盖，不因某个批次隔离就盲目重发已付输入，也不降低 90% 批门槛。保留全部科学不确定项，依据 ArXiv Production-90 的真实入口推进可验收结果；本次 WN 控制器衔接已完成，不再循环做同一来源包装。
 
 ### 2026-12-08：正式登记前核实完整新审核与旧 partial 的精确范围边界
 
