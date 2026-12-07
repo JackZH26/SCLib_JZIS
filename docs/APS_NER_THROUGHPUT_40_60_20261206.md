@@ -1,6 +1,6 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN graph/capsule 组件完成）**：500 篇已抽取、20 篇预取，运行包仍为 e59，3,520 条全部 settled / $5.143600275。部分来源审核缺页已解决，状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例为 13 correct / 2 indeterminate（86.67%）。WN 的跨窗口五字段修订现已有独立 graph/capsule 和真实来源、旧 final/partial resolution 回放证明，41 项新增检查通过，但尚未安装、激活或新审。通用 native validator 仍保留十二项既有覆盖/证据问题，不能将本组件当作 native 验收或上线。下一步解决受限来源路由和这些明确证据义务，再做新版兼容；不重发原 paid job。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，WN 字段见证投影完成）**：500 篇已抽取、20 篇预取，运行包仍为 e59，3,520 条全部 settled / $5.143600275。部分来源审核缺页已解决，状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例为 13 correct / 2 indeterminate（86.67%）。WN 的跨窗口五字段修订现已有独立 graph/capsule 和真实来源、旧 final/partial resolution 回放证明，41 项新增检查通过，但尚未安装、激活或新审。后续八条字段见证投影使通用 native 问题由十二项减到两项，仍保留未完整覆盖和粉末样品 bulk 分类缺少精确见证，valid=false。新 core 与原已付 peer 除 measurement_context_raw 外完全相同；下一步先处理这一近重复科学输入的非付费验证边界及受限来源路由，不能借改 context 或 row ID 再付费，也不能直接转授 peer correct 或删案例抬分。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
 
 **历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
@@ -612,3 +612,20 @@ window 0 / r6（row `6afc51377da0e47473cc8bb7bb8eb86ad4c3b33d207e8af89f7b33c2105
 私有 helper `reports/aps-wn-graph-run-20261207.py` SHA `7b65964d8f7fa7cf7524d981c460e5029ad2bbcac8437f61bd0f82720aaea461`，仅 tests / collection / prepare，禁网络和子进程、不携带 key 或 DB 配置。日志 SHA：tests `c0a9864c5f07e08a1330ee8e771efd8f65537fd547f9b27476f18477a6d2af13`，prepare `4ec76e969877c9306f8ae44099d97d177783c300670229a079fd88a20c54e496`，no-fixture `52af1dab3c92f65a8b0484ca3297d0342145dd1a8dd20051caa315513682647e`。对应 resources SHA 为 `858578ee824d8a2c73763fb0e4382d59442828e166564e649ae88ae3454fe49b` / `7869926f493450c51ad16803979edb8c607e6828a3cc42c634ac1fd243646e41` / `e1fd12c505f004a0b7046afeccf3ca782d20c6db757783ed75b3efc6ed4ecf58`；helper、报告、日志及资源回执均 0600。论文原文没有复制进 Git。
 
 前后 protected `496de7ca...`、完整历史 `1a94df98...`、缓存日志、current e59、3520 / $5.143600275、全部队列/审核状态保持；零 API、费用、预留、SQL、下载、传输、删除或发布。该模块没有接入全局 parser / candidate repair / ordinary audit，没有新 runtime 激活。下一组件是受限来源路由及真实必要字段见证投影，显式保留旧 e59 final / partial resolution 的历史验证路径；之后才准备新 runtime 的真来源兼容与新 case reuse，不直接调度这个 capsule。
+
+
+### 2026-12-07：WN 未变科学字段的八条来源见证补齐，两个明确问题继续保留
+
+新增 `aps_wn_field_evidence.py`（SHA `19a05eebbdffe91741a659d39ad01356599dc9fa5f671053affdfbbfcbeb87c8`），只接受固定 fde / 59d8 parent、未改变的 d07 graph 模块和原 76bd 来源。真实报告 `aps-wn-field-evidence-1b8f67a89982cc1d14eb46a705425e097868f98dc31680f6bd1d7de38426ad6a.json`，projection SHA `81cf47f8081f5050a5ae3ec8a0efde6d04c06a9856d0132695055eb643f09acc`，graph SHA `e148c0c6d506436a6e5b4c02560bd6325bf309a0a7cf37be1de52028b73d5060`。
+
+仅在 state / protocol / result 的 evidence 数组增加八条绑定：pressure condition、pressure basis、details_raw、quantity_kind、state_id、protocol_id、origin 和 source_role。全部来自原 paid window 0 的 b56；`[774,849)` 明确 Tconset / 3.83 K / 81 GPa，`[215,900)` 包含本文 we perform、粉末样品、实测电阻和具体高压结果。每条都核对原 scope / job / 字符区间，再由通用 validator 实际解析确认对应字段。图的科学字段、core、ID、sample form、误差、conditions、limitations、processed / unread 和原历史均不变；这次绑定不能作为再次付费审核相同科学输入的理由。
+
+通用验证问题 **12→2**，`valid=false` 保留：`incomplete_extraction` 以及 `/samples/0/target_kind` 缺少精确来源。粉末样品原 bulk 类别暂不改变，但不假造其正面见证；b19 的 bulk WC 属于另一个对比样品，b66 bulk type-II 概述也不能直接证明高压粉末样品的归属。当前有限图仍有 56 个未读块，不声称全文覆盖或召回率。不清 hold、不授予科学接受，不输出可调度 packet。
+
+真实 prepare 重新核对该新投影所依赖的实际 BagIt/XML、两个原 paid job、完整编译、账本和真实 final；独立重建 parent capsule 后才生成新见证投影。原 partial resolution 的内容/hash 保持，实际 resolution 执行重放证明仍明确引用 fde，本轮没有伪称重新运行注册或续写历史时间。新 proof 不证明未来运行包的历史路由或 native 兼容。
+
+新增 25 项检查首次通过（pytest 2.93 秒；guard 6.471762 秒、0.553023 核、峰值 152,551,424 B）。真实 prepare 首次成功：26.508933 秒、0.564713 核、峰值 207,503,360 B、throttle 10 秒。无私有 fixture 时 1 skipped / pytest exit 5 按预期处理，guard 6.109064 秒、0.449739 核、151,896,064 B。无 emergency hold，父锁释放。成功的 25 项检查、prepare、collection 不无改动重跑，前序 57/41 检查和旧成功 helper 均未重跑。
+
+私有 helper `reports/aps-wn-field-evidence-run-20261207.py` SHA `c4f1ff5f1f523ecb7d0b7a6be8e9929773d04c8dffc6c9cc89c3d42849327596`。tests / prepare / no-fixture 日志 SHA 分别为 `58aab6c434c31134abdf696c33bbb2c95a086fc1e7e8ba09572ab8f6deff974d` / `2e0657e8cf30c0e1b61b08a9f1e4d9de75f143a0556fed41c0411f8114f678c9` / `2c3bbca0a4fcf4e00bad55fced988ad803c2c0b2674020bc489f13e458078a43`；资源回执 SHA 分别为 `258287e71e267c593e3c014c81d8ec97a47f23a66369e1e50216c2b07985765f` / `8c4c07fc18216a93aeab094d96832c1c93d34c9308f55d36581769d8b5a22f90` / `859b73aec1ba6d6c58d703099136abd8fc252d9e8f01c083c328cb6108cf96da`。全部私有报告/日志/helper 0600，原文不进 Git。保护 496de7、历史 1a94、缓存、e59 / 3520 / $5.143600275 / 500 及队列均不变，零 API、预留、SQL、下载、传输、删除或上线。
+
+进一步逐字段比较 1b8 的新 core 与 76bd 的原 window 0 / r6 core，**唯一差异是 `measurement_context_raw`**：目标保留 `at 81 GPa`，peer 是原 Van der Pauw / DAC 方法说明。其余包括方法、粉末样品、onset、数值条件完全相同。原有限 preflight 的 `semantic_core` 只排除外层 row_id / original_context / context_ids / context_part，仍包含 core 的 measurement_context_raw 和 anchors，不能据此声称它已经识别并阻断这个近重复。下一组件优先建立针对这一已付 peer 的有限科学输入比较与非付费历史验证边界，再处理安装路由；不能仅依赖旧 hash 不相等就授权新支付。原 peer correct 不能直接套给目标，目标 indeterminate 和完整十五分母继续保留。没有以这一比较改变原判定，也没有生成新 paid 请求。
