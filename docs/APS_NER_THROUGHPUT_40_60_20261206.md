@@ -1,6 +1,6 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 未支持分类撤回完成）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 新的独立投影将缺少精确见证的 bulk 分类撤回为 unresolved，旧图与判定保留；通用 graph validator 仍有 incomplete_extraction，valid=false。该结果与 APS 私有来源验收、pending 入库和公开发布门槛需要分别判断，不能据通用问题数宣称 APS 已获准或必须改成全文完整图。修订尚未安装、激活或获得新科学判定。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，WN 来源窗口与实际验收门槛已核对）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 原始 XML 的 67 块、29,157 个独立字符已核实由两原付费窗口连续覆盖；这不等于全文科学召回率或图像/SI 审核完成。新投影已将缺少见证的 bulk 分类撤回为 unresolved，但尚未安装、激活或获新科学判定。真实当前瓶颈是未通过的来源审核及后续验收，不能将每个单 Tc 图故意保留的 incomplete 误当作新下载或抽取故障。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
 
 ### WN 已付 peer 的有限重复付费拒绝
 
@@ -40,7 +40,17 @@ Tc、压力、onset 判据、粉末样品文字、方法、其他科学字段及
 
 新的代码检查发现需要明确区分门槛：原 e59 `core_tc.py` 在生成每个单结果 graph 时明确固定 `outcome='incomplete'`，同时记录“Core Tc text extraction; no full-paper recall or independent specimen identity is asserted”。WN window 0 的七个 eligible 图都是 processed 58 / unread 9，window 1 的两个 eligible 图都是 9 / 58，另有两个 held 候选无图。这不是本轮新出现的提取失败，也不能把窗口块数相加就宣称科学召回完成。e59 `aps_ner_staging.stage_handoff` 先验证真实 accepted handoff、全部 packet/candidate 来源、eligible 且无 holds、typed 单 Tc graph；它不直接以通用 `validate_extraction.valid` 为 pending staging 的唯一门槛。公开发布仍有独立覆盖和科学验收门槛。
 
-下一步应核对并记录 WN 原有来源窗口覆盖、私有 handoff/pending native 与公开验收的准确约束，按真实入口衔接窄修订；不要为消除通用 incomplete 报告而伪造全文完成或新增不存在的入库要求。目前 WN 未有新 accepted handoff，53b041 的 13/15 来源审核及整阶段验收均未改变，不能入库或发布此修订。
+本组件完成时的后续门槛核对现已完成，见下节。目前 WN 未有新 accepted handoff，53b041 的 13/15 来源审核及整阶段验收均未改变，不能入库或发布此修订。
+
+### WN 原始窗口连续性与实际验收门槛
+
+只读诊断 `aps_ner_wn_gate_readiness.py`（SHA `6fed708c41c90fdfa61e201a4c0c72ba38c25e6af5363e5dd073466de53c73be`）在原 e59 冻结环境中核查当前 ordinal 477 的真实 queue/packet、原始归档/XML、两原 paid 请求和完整编译、当前 final，再实际调用已有 `_verify_window_coverage` 和 `_read_candidates`。所有 67 个原文块的字符区间连续、无缺口或重叠，共 29,157 个独立原文字符。两个窗口的独立区间分别为 24,682 和 4,475 字符；按原输入计数契约的 paid source chars 则为 24,722 和 4,515，分别保留，不能混同。两窗均满足 25,000 上限，11 个原始候选包括两个 held 全部保留。
+
+此检查没有修改任何 graph 的 processed/unread/outcome，没有进行图像/SI 阅读或宣称科学召回。对实际 15 个已审案例调用原纯 `_metric`，与当前不可变 evaluation 完全相同：13 correct、0 incorrect、2 indeterminate，86.67%，98 行仍隔离。诊断分别记录了通用 graph 校验、来源审核、accepted handoff、pending staging 和 Production-90 代码身份；没有调用会写回的 evaluate/stage，没有执行 SQL 或公开准入。
+
+不可变报告为 runtime `reports/aps-wn-gate-readiness-3a8d0bfa250da994285a2ae2e25d36ff2ee0fb2fe472ac786d54a3c851de6579.json`，包括每个验证入口的文件 SHA、函数 SHA 和行号。真实运行 26.497015 秒，平均 CPU 0.559585 核，峰值 RSS 207,912,960 B，节流 10 秒，无 emergency。helper SHA `ab37bac26f73ba88ce566ec289528062155ae35e2525066b77f17f38e17e36da`；0600 日志 `aps-wn-gate-readiness-prepare-20261207.log` SHA `749bed4b09237948940ec47aa8a1610774e7c605a54ebf70e20a44354a9e6a4c`，资源 SHA `69dfad3b0939c1082a7136934b9ff301ab82e3f65cfca890156b4f74f09b22f6`。本次只读诊断使用既有真实来源验证器，未修改验收或派发逻辑，没有新增或重跑无改动测试；Ruff 通过。保护 496de7、历史 1a94、费用、队列、缓存与生产状态均不变。
+
+下一步进入未激活的 WN 窄修订 packet 验证与防重复付费集成，保留原始 Fact、其他十个候选、全部十五项历史判定及分母；先验证新运行包的历史兼容，再生成新的 review 视图。不能用当前诊断授予来源通过，也不能因为通用 incomplete 而清空 unread、重付原请求或新增全文完整图要求。Production-90 的 selected-result 范围、科学/版本/覆盖门槛与公开读回仍独立执行。
 
 **历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
