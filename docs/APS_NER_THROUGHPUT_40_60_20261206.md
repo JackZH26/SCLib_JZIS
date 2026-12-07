@@ -1,6 +1,18 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08 03:20 停止，本轮独立复核完成）**：覆盖执行器因本地 aps_unsettled_attempt_must_be_reconciled 保护停止新分派，已在途请求均完成。122 个真实请求全部 settled，本轮 $0.291682725，累计 3642 条 / $5.435283000；无 unknown、reserve、provider/campaign hold，原 3520 条所有字段保持。固定 journal 为 held_no_automatic_reentry，禁止重启原 Runtime。尚有 241 个从未创建 attempt 的许可请求、2 个仅写入 request.json/lock 而未到 ledger/job/dispatch-intent/HTTP 的请求，以及原 4 个 WN 保护请求。全部原件保留，未重发任何请求。500 篇抽取、20 篇预取及队列不变，未完成整体验收、生产入库或发布。
+**当前状态（2026-12-08 04:05）**：原付费入口的并发协调集成检查和未尝试请求后继检查通过，新的单次执行 helper 已启动，正在重新验证来源、完整账本、资源与预算；此时尚未创建后继 intent，不能把启动 helper 当作实际模型分派。账本仍为 3642 条 settled / $5.435283000，500 篇抽取、20 篇预取、27,787 篇 pending 不变。后继只允许处理原计划中完全未尝试的 241 个请求，原 122 个已付结果只读复用，两个中止请求和四个 WN 请求保持原样。整批科学/覆盖验收、生产入库和发布仍未完成。
+
+### 2026-12-08：原付费入口实际集成检查通过，启动未尝试部分的后继准入
+
+`test_aps_coverage_gate_paid_entry.py` 使用原冻结 `_paid_chunk_from_source_pin`、真实临时 SQLite 账本和原本地诊断结算入口，仅将 HTTP 传输替换为本地模拟。前三个请求的 HTTP 实际重叠；第三个返回包含错误证据锚点，在原代码写入 provider_hold 后暂停，原预算检查独立确认此时仍拒绝准入。第四个请求由 ResponseGate 阻止进入预算准入，直到原诊断结算完成才继续。四笔最终均 settled，原始失败回执与隔离证明保留，每笔仅一次 provider 调用。该集成检查通过，guard 8.143957 秒、平均 0.516120 核、峰值 201621504 B，真实 API 调用为零。
+
+新增 `aps_ner_coverage_unattempted.py` 只接受原独立复核 26a556 中的 untouched_request_indices，保留完整 source 300 案例、369 个请求及原 job/policy 身份。原事务保持 held，不调用原 Runtime.run，不重发两个 request-only 中止项，不放开 WN 保护。新固定后继 journal 独立保存基线账本、全部旧请求文件摘要、保护快照及唯一 intent；已存在即拒绝重入。实际 paid 调用及必要本地 reconciliation 位于同一 ResponseGate 范围内，仅实际 HTTP 期间释放互斥，最多三路在途、原预算/限速/资源保护不变。最后独立重放全部已付结果并复核旧文件，缺片案例继续保留，不能将 241 项完成等同整项覆盖完成。
+
+15 项边界检查覆盖已付/中止/保护项混入、缺失分母、旧身份或旧进度篡改、生产/缓存/队列/hold 变化，以及结束时原请求字节、旧中止目录和全目录清单变化。另一个真实私有检查通过全部 3642 行账本、原 122 个响应的真实 request/intent/HTTP/费用证明和 93,389,832 字节旧请求；执行前后保护快照一致，无新 journal 或 API。首次真实检查的测试代码误从 audit 模块导入 load_policy，在付费之前退出；修正为实际 aps_throughput.load_policy 后，仅重跑该失败项，通过（其余 15 项未无改动重跑）。成功 guard 59.131100 秒、平均 0.589905 核、峰值 310018048 B，无 emergency；失败与成功原日志均保留。
+
+完整代码、两个测试文件、helper、失败/成功日志和资源记录见私有索引 `aps-coverage-untouched-artifacts-cf9bb04d732df10d4ad16b95c17643821f26c9f9efed0fd93267720fd0853e1b.json`。实际 helper 为 `reports/aps-coverage-untouched-execute-20261208.py`，日志同名 .log/.stderr/.resources.json，进度为 `state/campaign/coverage-untouched-progress.json`，后继 journal 为 `state/campaign/coverage-untouched-successors/26a556953de35ff702887431f9a6508a5f95005b2c7faf2e70e1dadf70c53f6c/`。运行前证明不能转授未来执行；实际新分派以 fresh admission、intent、真实请求与费用回执为准。原冻结 de976 和原执行器四个 code-pin 文件均未修改。
+
+**前次状态（2026-12-08 03:20 停止，本轮独立复核完成）**：覆盖执行器因本地 aps_unsettled_attempt_must_be_reconciled 保护停止新分派，已在途请求均完成。122 个真实请求全部 settled，本轮 $0.291682725，累计 3642 条 / $5.435283000；无 unknown、reserve、provider/campaign hold，原 3520 条所有字段保持。固定 journal 为 held_no_automatic_reentry，禁止重启原 Runtime。尚有 241 个从未创建 attempt 的许可请求、2 个仅写入 request.json/lock 而未到 ledger/job/dispatch-intent/HTTP 的请求，以及原 4 个 WN 保护请求。全部原件保留，未重发任何请求。500 篇抽取、20 篇预取及队列不变，未完成整体验收、生产入库或发布。
 
 ### 2026-12-08：并发结算保护触发停止，保留并独立核验全部已付结果
 
