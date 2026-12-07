@@ -52,3 +52,29 @@ test("the new English article retains negative/unknown evidence and all local li
   assert.equal(record.experimental_validation, null);
   assert.equal(record.phonon_interpolation.min_freq_cm1, -31.2379);
 });
+
+
+test("every active candidate variant is tied to its actual CIF and finite periodic coordinates", () => {
+  const registry = JSON.parse(readFileSync(path.join(frontend, "content/discovery/candidates.json"), "utf8"));
+  assert.equal(registry.candidates.length, 3);
+  for (const candidate of registry.candidates) for (const variant of candidate.variants) {
+    const g = geometry(variant.model);
+    assert.equal(g.source, variant.cif);
+    assert.equal(g.source_sha256, sha(readFileSync(path.join(assets, variant.cif))));
+    for (const scene of Object.values(g.scenes)) for (const a of scene.atoms) {
+      const site = g.atoms[a.base];
+      assert.equal(a.element, site.element);
+      for (let i = 0; i < 3; i++) {
+        assert.ok(Math.abs(a.fractional[i] - site.fractional[i] - a.shift[i]) < 1e-8);
+        assert.ok(Math.abs(a.xyz[i] - a.fractional.reduce((v, f, j) => v + f * g.cell_ang[j][i], 0)) < 1e-8);
+      }
+    }
+  }
+  const dc3 = registry.candidates[2];
+  assert.equal(dc3.polar_axis, false);
+  assert.deepEqual(dc3.variants.map(v => geometry(v.model).atoms.length), [13, 39]);
+  const evidence = JSON.parse(read("sources/dc003-evidence.json"));
+  assert.equal(evidence.stage3.matdyn_24x24x8.count_lt_minus5, 47);
+  assert.equal(evidence.stage3.matdyn_24x24x8.min_non_gamma_3d_raw_cm1, -69.7715);
+  assert.equal(evidence.stage3.matdyn_24x24x8.min_non_gamma_inplane_24x24x1_cm1, 15.8714);
+});

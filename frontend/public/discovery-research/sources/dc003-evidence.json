@@ -1,0 +1,565 @@
+{
+  "candidate": "DC-003",
+  "formula": "Li3Al2O4B2C2",
+  "source_commit": "38768c588e947fb5059ca3d7c9d6364588cda433",
+  "source_url": "https://github.com/JackZH26/al-o-superconductivity/blob/38768c588e947fb5059ca3d7c9d6364588cda433/evidence/t393-corridor2-3/t393_corridor2_3_results.json",
+  "source_sha256": "be4a2a991e0332df47e0d953406e2655fb3cd32de215b104b602bb8e0fa88869",
+  "project_grade": "V2-FullBZ-Matsubara (reported)",
+  "geometry": {
+    "spacegroup": "R-3m (166)",
+    "num_sym_ops": 12,
+    "cellpar": [
+      2.768,
+      2.768,
+      16.4397,
+      94.8292,
+      90.0,
+      120.0
+    ],
+    "a_inplane_A": 2.768,
+    "c_perp_A": 16.3618,
+    "inplane_BC_BB_bonds_A": [
+      1.5991,
+      1.5991
+    ],
+    "min_interlayer_BC_BB_A": 3.1782,
+    "min_B_or_C_to_O_A": 3.2074,
+    "min_B_or_C_to_F_A": 9.9,
+    "sp2_and_anion_isolated_ok": true
+  },
+  "finite_pool_hull_meV_per_atom": 139.06,
+  "reference_phases": 51,
+  "epitaxial_match": {
+    "best_substrate": "LiBC_0001",
+    "min_mismatch_pct": 0.779,
+    "all_mismatches_pct": {
+      "LiBC_0001": 0.779,
+      "alpha_LiAlO2_0001": 1.15,
+      "CuAlO2_0001": 3.149,
+      "ReB2_0001": 4.552,
+      "CrB2_0001": 6.77,
+      "TiB2_0001": 8.647,
+      "SiC_6H_0001": 10.159,
+      "MgB2_0001": 10.246
+    }
+  },
+  "Ga_control": {
+    "tag": "C1_3_Li3Ga2O4B2C2_R3barM",
+    "a_inplane_A": 2.8299,
+    "cellpar": [
+      2.8299,
+      2.8299,
+      16.653,
+      94.8741,
+      90.0,
+      120.0
+    ],
+    "N_EF_both_spins_per_cell": 0.8025,
+    "max_active_D_sigma_eV_per_A": 16.558
+  },
+  "deformation_potential_eV_per_angstrom": 17.614,
+  "direct_dfpt": {
+    "Gamma_status": "completed_accepted",
+    "Gamma_wall_s": 2158.6,
+    "Gamma_asr_min_opt_cm1": 38.82,
+    "Gamma_asr_max_opt_cm1": 1228.58,
+    "Gamma_asr_all_cm1": [
+      -0.0,
+      0.0,
+      0.0,
+      38.82,
+      43.48,
+      83.55,
+      90.75,
+      99.07,
+      102.08,
+      133.65,
+      182.71,
+      221.6,
+      245.44,
+      256.23,
+      270.82,
+      270.97,
+      275.36,
+      275.38,
+      371.77,
+      411.26,
+      412.84,
+      415.87,
+      417.23,
+      483.42,
+      484.3,
+      484.76,
+      485.9,
+      526.88,
+      544.93,
+      657.52,
+      689.66,
+      743.8,
+      789.25,
+      789.41,
+      841.75,
+      1166.08,
+      1166.35,
+      1228.43,
+      1228.58
+    ],
+    "M_point": {
+      "q_cryst": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "q_cart_2pi_over_a": [
+        0.5,
+        0.28867513,
+        0.02819526
+      ],
+      "status": "completed_accepted",
+      "wall_s": 514.5,
+      "min_freq_raw_60_480_cm1": 91.32,
+      "min_freq_cm1": 91.32,
+      "max_freq_cm1": 937.81,
+      "lowest_5_cm1": [
+        91.32,
+        225.43,
+        287.04,
+        301.98,
+        311.58
+      ],
+      "highest_4_cm1": [
+        899.42,
+        932.27,
+        933.38,
+        937.81
+      ],
+      "fft640_eggbox_diagnostic": null
+    },
+    "K_point": {
+      "q_cryst": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.0
+      ],
+      "q_cart_2pi_over_a": [
+        0.33333333,
+        0.57735027,
+        0.05639051
+      ],
+      "status": "completed_accepted",
+      "wall_s": 6360.0,
+      "min_freq_raw_60_480_cm1": 257.32,
+      "min_freq_cm1": 257.32,
+      "max_freq_cm1": 1003.16,
+      "lowest_5_cm1": [
+        257.32,
+        297.67,
+        301.0,
+        347.4,
+        347.41
+      ],
+      "highest_4_cm1": [
+        856.0,
+        856.09,
+        1003.14,
+        1003.16
+      ],
+      "fft640_eggbox_diagnostic": null
+    },
+    "ZA_point": {
+      "q_cryst": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "q_cart_2pi_over_a": [
+        0.0,
+        0.0,
+        0.08458577
+      ],
+      "status": "completed_accepted",
+      "wall_s": 3780.0,
+      "min_freq_raw_60_480_cm1": 7.14,
+      "min_freq_cm1": 7.14,
+      "max_freq_cm1": 1228.6,
+      "lowest_5_cm1": [
+        7.14,
+        44.6,
+        56.96,
+        68.85,
+        81.84
+      ],
+      "highest_4_cm1": [
+        1166.14,
+        1166.28,
+        1228.5,
+        1228.6
+      ],
+      "fft640_eggbox_diagnostic": null
+    },
+    "all_4_highsym_dynamically_stable": true,
+    "Gamma_raw_frequencies_cm1": [
+      -7.1,
+      15.26,
+      35.03,
+      38.88,
+      43.48,
+      84.23,
+      88.9,
+      99.07,
+      102.08,
+      133.65,
+      182.65,
+      221.6,
+      245.7,
+      258.24,
+      270.82,
+      270.97,
+      275.83,
+      275.93,
+      372.16,
+      411.26,
+      412.84,
+      415.87,
+      417.23,
+      483.32,
+      484.44,
+      484.76,
+      485.9,
+      526.82,
+      544.93,
+      657.52,
+      689.66,
+      743.9,
+      789.27,
+      789.41,
+      841.75,
+      1166.08,
+      1166.35,
+      1228.43,
+      1228.58
+    ]
+  },
+  "stage3": {
+    "ph_status": "completed_accepted",
+    "ph_wall_s": 0.0,
+    "matdyn_24x24x8": {
+      "q2r_rc": 0,
+      "matdyn_rc": 0,
+      "nq_interp": 905,
+      "total_modes": 35295,
+      "min_freq_cm1": -69.7715,
+      "min_non_gamma_3d_raw_cm1": -69.7715,
+      "min_non_gamma_inplane_24x24x1_cm1": 15.8714,
+      "min_non_gamma_cm1": 15.8714,
+      "count_lt_minus5": 47,
+      "count_lt_minus1": 47,
+      "neg_qpoints_sample": [
+        {
+          "q": [
+            0.0,
+            0.0,
+            0.021146
+          ],
+          "min_cm1": -28.525
+        },
+        {
+          "q": [
+            0.0,
+            0.0,
+            0.042293
+          ],
+          "min_cm1": -51.131
+        },
+        {
+          "q": [
+            0.0,
+            0.0,
+            0.063439
+          ],
+          "min_cm1": -65.095
+        },
+        {
+          "q": [
+            0.0,
+            0.0,
+            -0.084586
+          ],
+          "min_cm1": -69.772
+        },
+        {
+          "q": [
+            0.0,
+            0.048113,
+            0.025846
+          ],
+          "min_cm1": -33.488
+        },
+        {
+          "q": [
+            0.0,
+            0.048113,
+            0.046992
+          ],
+          "min_cm1": -55.109
+        }
+      ]
+    },
+    "bz_elph": {
+      "nq_grid": [
+        3,
+        3,
+        1
+      ],
+      "q_star_weights": [
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "q_min_freqs_cm1": {
+        "q1": 55.39,
+        "q2": 183.2,
+        "q3": 183.01,
+        "q4": 270.46,
+        "q5": 183.01
+      },
+      "gamma_asr_freqs_cm1": [
+        -0.0,
+        0.0,
+        0.0,
+        55.39,
+        91.68,
+        96.84,
+        106.86,
+        107.15,
+        124.72,
+        135.12,
+        180.97,
+        220.86,
+        251.28,
+        258.13,
+        276.59,
+        281.07,
+        301.81,
+        307.07,
+        375.99,
+        404.46,
+        404.7,
+        407.53,
+        408.57,
+        480.73,
+        482.57,
+        485.07,
+        486.81,
+        528.65,
+        548.28,
+        656.92,
+        690.97,
+        743.63,
+        775.05,
+        776.12,
+        842.03,
+        1041.9,
+        1042.2,
+        1115.8,
+        1115.93
+      ],
+      "full_modes_by_sigma": {
+        "0.005": {
+          "dos": 12.0471,
+          "lambda_BZ": 1.5489,
+          "omega_log_K": 603.74,
+          "Tc_AD_010_K": 82.15,
+          "Tc_AD_013_K": 73.72
+        },
+        "0.010": {
+          "dos": 13.2949,
+          "lambda_BZ": 1.0621,
+          "omega_log_K": 695.86,
+          "Tc_AD_010_K": 57.48,
+          "Tc_AD_013_K": 49.4
+        },
+        "0.015": {
+          "dos": 13.1323,
+          "lambda_BZ": 0.9762,
+          "omega_log_K": 654.25,
+          "Tc_AD_010_K": 47.13,
+          "Tc_AD_013_K": 39.86
+        },
+        "0.020": {
+          "dos": 13.602,
+          "lambda_BZ": 0.856,
+          "omega_log_K": 644.04,
+          "Tc_AD_010_K": 36.51,
+          "Tc_AD_013_K": 29.9
+        },
+        "0.025": {
+          "dos": 13.5982,
+          "lambda_BZ": 0.7557,
+          "omega_log_K": 649.03,
+          "Tc_AD_010_K": 28.27,
+          "Tc_AD_013_K": 22.23
+        },
+        "0.030": {
+          "dos": 13.1724,
+          "lambda_BZ": 0.6865,
+          "omega_log_K": 652.49,
+          "Tc_AD_010_K": 22.53,
+          "Tc_AD_013_K": 17.01
+        }
+      }
+    },
+    "calibrated_twogap_eliashberg": {
+      "0.010": {
+        "lambda_iso": 1.0621,
+        "omega_log_K": 695.86,
+        "isotropic_Tc_K": {
+          "0.10": 56.76,
+          "0.12": 51.47,
+          "0.13": 48.9,
+          "0.15": 43.89
+        },
+        "twogap_Golubov_r2.5_Tc_K": {
+          "0.10": 79.26,
+          "0.12": 73.48,
+          "0.13": 70.66,
+          "0.15": 65.15
+        },
+        "twogap_MgB2_calibrated_r2.72_Tc_K": {
+          "0.10": 81.68,
+          "0.12": 75.85,
+          "0.13": 73.01,
+          "0.15": 67.45
+        },
+        "lambda_eff_twogap_r2.72": 1.3935
+      },
+      "0.015": {
+        "lambda_iso": 0.9762,
+        "omega_log_K": 654.25,
+        "isotropic_Tc_K": {
+          "0.10": 46.63,
+          "0.12": 41.84,
+          "0.13": 39.51,
+          "0.15": 35.01
+        },
+        "twogap_Golubov_r2.5_Tc_K": {
+          "0.10": 67.05,
+          "0.12": 61.77,
+          "0.13": 59.2,
+          "0.15": 54.17
+        },
+        "twogap_MgB2_calibrated_r2.72_Tc_K": {
+          "0.10": 69.27,
+          "0.12": 63.94,
+          "0.13": 61.35,
+          "0.15": 56.27
+        },
+        "lambda_eff_twogap_r2.72": 1.2808
+      },
+      "0.020": {
+        "lambda_iso": 0.856,
+        "omega_log_K": 644.04,
+        "isotropic_Tc_K": {
+          "0.10": 36.21,
+          "0.12": 31.82,
+          "0.13": 29.7,
+          "0.15": 25.64
+        },
+        "twogap_Golubov_r2.5_Tc_K": {
+          "0.10": 55.0,
+          "0.12": 50.05,
+          "0.13": 47.64,
+          "0.15": 42.94
+        },
+        "twogap_MgB2_calibrated_r2.72_Tc_K": {
+          "0.10": 57.08,
+          "0.12": 52.08,
+          "0.13": 49.64,
+          "0.15": 44.89
+        },
+        "lambda_eff_twogap_r2.72": 1.1231
+      }
+    },
+    "kohn_sham_f_sigma": {
+      "degauss_Ry": 0.015,
+      "f_sigma_raw": 0.4275,
+      "f_sigma_used": 0.4275,
+      "active_bands": [
+        {
+          "band_1based": 24,
+          "E_Gamma_rel_EF_eV": 0.5141,
+          "hole_frac": 0.0069,
+          "dos_share": 0.1122,
+          "is_sigma": true
+        },
+        {
+          "band_1based": 25,
+          "E_Gamma_rel_EF_eV": 0.5141,
+          "hole_frac": 0.0486,
+          "dos_share": 0.1192,
+          "is_sigma": true
+        },
+        {
+          "band_1based": 26,
+          "E_Gamma_rel_EF_eV": 0.5665,
+          "hole_frac": 0.0625,
+          "dos_share": 0.1961,
+          "is_sigma": true
+        },
+        {
+          "band_1based": 27,
+          "E_Gamma_rel_EF_eV": 0.5665,
+          "hole_frac": 0.4167,
+          "dos_share": 0.5725,
+          "is_sigma": false
+        }
+      ]
+    },
+    "exact_Matsubara_Eliashberg_sigma0015": {
+      "sigma_Ry": 0.015,
+      "f_sigma": 0.4275,
+      "r_aniso": 2.09,
+      "Matsubara_isotropic_Tc_K": {
+        "0.10": 49.36,
+        "0.12": 45.18,
+        "0.13": 43.24,
+        "0.15": 39.6
+      },
+      "Matsubara_twoband_Tc_K": {
+        "0.10": 65.84,
+        "0.12": 62.29,
+        "0.13": 60.66,
+        "0.15": 57.66
+      }
+    },
+    "exact_BKT_superfluid_stiffness": {
+      "nk_grid": [
+        12,
+        12,
+        4
+      ],
+      "star_matched_fraction": 1.0,
+      "area_ab_A2": 6.6351,
+      "c_perp_A": 16.3618,
+      "J_s0_bare_meV": 386.18,
+      "J_s0_renorm_meV": 195.41,
+      "J_s0_renorm_K": 2267.7,
+      "J_perp_renorm_K": 0.119,
+      "strong_coupling_2Delta_over_kBTc": 4.193,
+      "Tc_mean_field_Eliashberg_K": 62.29,
+      "T_BKT_strict_2D_lower_bound_K": 61.91,
+      "Tc_3D_Josephson_K": 61.95,
+      "BKT_suppression_pct": 0.62
+    }
+  },
+  "limitations": [
+    "No synthesis or experimental superconductivity reported.",
+    "Positive sampled q points and positive in-plane interpolation do not resolve the negative three-dimensional interpolated modes.",
+    "The MgB2-calibrated two-band model is not a parameter-free first-principles anisotropic solution.",
+    "The 0.010 Ry range uses the earlier r=2.72 construction and is not the same model as the 0.015 Ry r=2.09 Matsubara result.",
+    "The README lattice summary (a=2.8380 A, c=47.0641 A) conflicts with the distributed CIF and calculation JSON (a=2.767955 A, c=49.085477 A). The viewer uses the checksum-verified CIF.",
+    "Independent functional, anharmonic, defect and interface validation remain open."
+  ]
+}

@@ -6,6 +6,16 @@
   "preprint": "https://zenodo.org/records/24893810",
   "files": [
     {
+      "path": "figures/DC003_evidence.png",
+      "sha256": "63cddbabb5c1f4c2125753f707f32415c5cba4e2a0f56415ef6f7e34d7794f86",
+      "bytes": 108279
+    },
+    {
+      "path": "figures/DC003_evidence.svg",
+      "sha256": "0e9f3b10c2fab0123e9229b0f30bfd9b70a53521ef0d91229a3a20fef988d367",
+      "bytes": 59642
+    },
+    {
       "path": "figures/Fig1_workflow.svg",
       "sha256": "3a1cb8bb5be337ae7ad5e13b282cfca4a78977fe3cdc3fc1e2cfd1a79f2860d7",
       "bytes": 23919
@@ -61,6 +71,41 @@
       "bytes": 117769
     },
     {
+      "path": "models/DC-001_LiMgAlO2B2_S2_PBE_prim7.json",
+      "sha256": "915b7da444bfcb9a38118382629459d0149411795e17bf469c664cb2d99f6157",
+      "bytes": 24477
+    },
+    {
+      "path": "models/DC-001_LiMgAlO2B2_S2_PBEsol_ONCV_prim7.json",
+      "sha256": "112efed545d12e2f61a06191640911abcafd02446dd984981561c271eeba737f",
+      "bytes": 23901
+    },
+    {
+      "path": "models/DC-002_NaMgAlO2B2_O3_PBE_PAW_conv21.json",
+      "sha256": "64fd0dc2f1c9e333c80bde1a693dd770ede0b900bd218946fe0bd21d43a7b5ab",
+      "bytes": 65158
+    },
+    {
+      "path": "models/DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_conv21.json",
+      "sha256": "2c1653611a18916a85fa3f5508c86899701c68b1a844897aa01c3e018d3c13c4",
+      "bytes": 64927
+    },
+    {
+      "path": "models/DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_prim7.json",
+      "sha256": "36a66372bcc0acb38c8c46f6b1ed5da708abf7a177f9d019a6a912b18f3081ac",
+      "bytes": 31219
+    },
+    {
+      "path": "models/DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_conv_hex.json",
+      "sha256": "4f0f7c5f0906752b834bdd59555b62145e7c71489bdf126d5b02ad7c59a03d39",
+      "bytes": 123118
+    },
+    {
+      "path": "models/DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_prim.json",
+      "sha256": "58ba090775f0127827f2492ae45e0c059fdcc5825692a64ca576fa8ffad7f1bf",
+      "bytes": 41975
+    },
+    {
       "path": "models/Fermi_surfaces_v11.html",
       "sha256": "bc3e4932b35707c39a81ad20f5713ad6230a6025587f30f01065ff9deaf65ef9",
       "bytes": 6706432
@@ -106,9 +151,64 @@
       "bytes": 7310
     },
     {
+      "path": "sources/dc003-evidence.json",
+      "sha256": "be5010240d4d8f1e1d09d4fdb6594ad180595028c1000800f47671c1eddd337e",
+      "bytes": 12421
+    },
+    {
       "path": "sources/na-o3-evidence.json",
       "sha256": "caef0516f07e500e1d8ecb34fa140cf19161d84078c38175f3aad4ff4f9f97f9",
       "bytes": 8621
+    },
+    {
+      "path": "sources/structure-verification.json",
+      "sha256": "3844f19c5e3e4c2f45fd9d2a7f4a11f2faac98ff09bf2f81f7578167a69e9bb2",
+      "bytes": 2433
+    },
+    {
+      "path": "sources/upstream-cif-SHA256SUMS.txt",
+      "sha256": "ec8478bf05d82961d4f4813e15faf19b2ac2714d6d209527dea53a49379e919d",
+      "bytes": 796
+    },
+    {
+      "path": "structures/DC-001_LiMgAlO2B2_S2_PBE_prim7.cif",
+      "sha256": "846a867f7e412b81b555c355944176c264ff916f15687b45a5c364a5aeb36bc3",
+      "bytes": 1131
+    },
+    {
+      "path": "structures/DC-001_LiMgAlO2B2_S2_PBEsol_ONCV_prim7.cif",
+      "sha256": "aebe93f1430787e8e6b08e631b8fc0f70c39997cf1867c372fc5f34f621a7182",
+      "bytes": 1126
+    },
+    {
+      "path": "structures/DC-002_NaMgAlO2B2_O3_PBE_PAW_conv21.cif",
+      "sha256": "43162bea23c8be71ec0d6c355df4f9d44906e6ebb2d91cbef20dd296af062418",
+      "bytes": 1758
+    },
+    {
+      "path": "structures/DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_conv21.cif",
+      "sha256": "cff0cc7d06c04901bba3891d153b14ed0d6c3e7984f515262124f56a364264ca",
+      "bytes": 1758
+    },
+    {
+      "path": "structures/DC-002_NaMgAlO2B2_O3_PBEsol_ONCV_prim7.cif",
+      "sha256": "bacf71f66f574772a58128b98b9117a0fcf69b1d9e0b7ddc6dc198ac92807e3a",
+      "bytes": 1275
+    },
+    {
+      "path": "structures/DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_conv_hex.cif",
+      "sha256": "6941f3d162730106a243ed59057536faf0387f3faed1abaf40db3e5d3782356a",
+      "bytes": 3701
+    },
+    {
+      "path": "structures/DC-003_C1_3_Li3Al2O4B2C2_R3barM_PBE_prim.cif",
+      "sha256": "e4bca2c0ec37e708448ee30b195fe80f93900e2c1471bba0a19ae8a31c39a896",
+      "bytes": 1735
+    },
+    {
+      "path": "structures/Discovery_Candidates_38768c5_CIFs.zip",
+      "sha256": "6d2f72f8135ca8da1020bf057e57902f0864753b12827a35e06997a28f435b0f",
+      "bytes": 5993
     },
     {
       "path": "structures/LiMgAlO2B2_S2_PBE.cif",
@@ -134,7 +234,14 @@
       "path": "structures/NaMgAlO2B2_O3_R3m_conv21_PBEsol_ONCV_T389.cif",
       "sha256": "cff0cc7d06c04901bba3891d153b14ed0d6c3e7984f515262124f56a364264ca",
       "bytes": 1758
+    },
+    {
+      "path": "structures/SHA256SUMS.txt",
+      "sha256": "3d2c0277dd5fcd79365c25cc3d8f5bf65f3e7d2145afd2bc959b549b65df637d",
+      "bytes": 761
     }
   ],
-  "prepared_on": "2026-12-06"
+  "prepared_on": "2026-12-06",
+  "research_repository": "https://github.com/JackZH26/al-o-superconductivity",
+  "research_commit": "38768c588e947fb5059ca3d7c9d6364588cda433"
 }

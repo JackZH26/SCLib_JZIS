@@ -1,7 +1,7 @@
 /* Adapted from Jian Zhou, crystal_renderer_v11.js, MIT; paper repo 069d5e7.
    Geometry is supplied separately for each actual relaxed CIF. */
 export function createCrystalScene(D) {
-  const E = {B:{color:'#0072B2',r:.215},Li:{color:'#CC79A7',r:.29},Na:{color:'#7A5195',r:.34},Mg:{color:'#009E73',r:.32},Al:{color:'#E69F00',r:.30},O:{color:'#D55E00',r:.235}};
+  const E = {C:{color:'#505967',r:.21},B:{color:'#0072B2',r:.215},Li:{color:'#CC79A7',r:.29},Na:{color:'#7A5195',r:.34},Mg:{color:'#009E73',r:.32},Al:{color:'#E69F00',r:.30},O:{color:'#D55E00',r:.235}};
   const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), sub=(a,b)=>a.map((x,i)=>x-b[i]), add=(a,b)=>a.map((x,i)=>x+b[i]), mul=(a,t)=>a.map(x=>x*t);
   const cart=f=>[0,1,2].map(j=>f.reduce((s,x,i)=>s+x*D.cell_ang[i][j],0));
   const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -23,7 +23,9 @@ export function createCrystalScene(D) {
   }
   function view(rect,opt={}) {
     const n=opt.n||2, scene=D.scenes[n], prefix=opt.id||'model',matrix=camera(opt.az??-56,opt.el??13);
-    const atoms=scene.atoms.filter(a=>!opt.boronOnly||(a.element==='B'&&(!D.boron_layer_bases||D.boron_layer_bases.includes(a.base))));
+    const filteredBases=D.network_bases??D.boron_layer_bases;
+    const atoms=scene.atoms.filter(a=>!opt.boronOnly||(filteredBases?filteredBases.includes(a.base):a.element==='B'));
+    if(!atoms.length)return {svg:'',project:()=>[0,0,0],scale:1,atoms:[],points:new Map()};
     const center=cart([n/2,n/2,opt.boronOnly ? (D.boron_layer_z??.69865713) : .5]);
     const cr=p=>matrix.map(row=>dot(row,sub(p,center)));
     const raw=atoms.map(a=>cr(a.xyz));
@@ -47,7 +49,7 @@ export function createCrystalScene(D) {
         }
       }
     }
-    if(opt.poly!==false&&!opt.boronOnly)for(let poly of scene.polyhedra)for(let f of poly.faces){
+    if(opt.poly!==false&&!opt.boronOnly)for(let poly of scene.polyhedra??[])for(let f of poly.faces){
       const p=f.map(id=>pp.get(id));if(p.some(x=>!x))continue;
       items.push({z:p.reduce((s,x)=>s+x[2],0)/3-.01,svg:`<path d="M${p.map(x=>x.slice(0,2).map(num).join(',')).join('L')}Z" fill="#E69F00" fill-opacity=".13" stroke="#b77b16" stroke-opacity=".43" stroke-width=".65"/>`});
     }
@@ -70,7 +72,7 @@ export function createCrystalScene(D) {
     }
     items.sort((a,b)=>a.z-b.z);
     let out=`<defs>${defs(prefix)}${extraDefs}</defs>`+items.map(x=>x.svg).join('');
-    if(opt.boronOnly&&opt.cell!==false){
+    if(opt.boronOnly&&opt.cell!==false&&!D.network_bases){
       let z=(D.boron_layer_z??.69865713),vs=[[0,0,z],[1,0,z],[1,1,z],[0,1,z]].map(f=>project(cart(f)));
       out+=`<path d="M${vs.map(p=>p.slice(0,2)).join('L')}Z" fill="none" stroke="#495665" stroke-width="1.65" stroke-dasharray="6 4"/>`;
     }
@@ -87,7 +89,7 @@ export function createCrystalScene(D) {
   }
   function interactiveSVG(w,h,opt) {
     let v=view({x:w*.10,y:h*.06,w:w*.72,h:h*.83},{...opt,id:'live'}),s=v.svg;
-    if(opt.cell!==false&&!opt.boronOnly){s+=axes(w*.12,h*.84,camera(opt.az,opt.el),Math.min(w,h)*.075);let length=Math.cos(opt.el*Math.PI/180)*h*.40,x=w*.87,y1=h*.68,y2=y1-length;if(Math.abs(length)>15)s+=arrow([x,y1],[x,y2],'#3b7eaa',2.3)+text(x+10,y2+5,'polar',13)+text(x+10,y2+23,'axis',13);}
+    if(opt.cell!==false&&!opt.boronOnly){s+=axes(w*.12,h*.84,camera(opt.az,opt.el),Math.min(w,h)*.075);let length=Math.cos(opt.el*Math.PI/180)*h*.40,x=w*.87,y1=h*.68,y2=y1-length;if(D.polar_axis===true&&Math.abs(length)>15)s+=arrow([x,y1],[x,y2],'#3b7eaa',2.3)+text(x+10,y2+5,'polar',13)+text(x+10,y2+23,'axis',13);}
     if(opt.dark)s=s.replaceAll('fill="#27323c"','fill="#dbe6f0"').replaceAll('#65717e','#b9c8d6').replaceAll('#586575','#a9bbc9');
     return root(w,h,s,opt.dark?'#15202d':'#f7f9fc');
   }

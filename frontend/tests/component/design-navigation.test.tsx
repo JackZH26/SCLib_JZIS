@@ -24,10 +24,10 @@ describe("SCLib research navigation", () => {
     expect(document.querySelector(".byline")).toBeNull();
     expect(document.querySelector("#discovery-source-candidates")).toBeNull();
   });
-  it("publishes the eight research chapters with distinct preprint and Na evidence", () => {
+  it("publishes the nine research chapters with distinct preprint and Na evidence", () => {
     render(<DiscoveryPage />);
     const nav = document.querySelector(".chapter-nav") as HTMLElement;
-    expect(within(nav).getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("#"))).toHaveLength(8);
+    expect(within(nav).getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("#"))).toHaveLength(9);
     expect(screen.getAllByRole("link", { name: /Read the preprint/ })[0]).toHaveAttribute("href", "https://zenodo.org/records/24893810");
     expect(screen.getByRole("link", { name: /Na-O3 evidence record/ })).toHaveAttribute("href", "/discovery-research/sources/na-o3-evidence.json");
   });

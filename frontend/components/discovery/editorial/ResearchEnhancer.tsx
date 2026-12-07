@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { mountResearchFeature } from "./interactions";
+import registry from "@/content/discovery/candidates.json";
 
 /** The article is server rendered; only the figure and crystal controls hydrate. */
 export function ResearchEnhancer() {
@@ -11,18 +12,17 @@ export function ResearchEnhancer() {
     const request = new AbortController();
     let unmount: (() => void) | undefined;
     const base = root.dataset.assetBase;
-    const names = ["li-geometry", "na-geometry", "na-conventional-geometry"];
+    const names = [...new Set(registry.candidates.flatMap(c => c.variants.map(v => v.model)))];
     Promise.all(names.map(async name => {
-      const response = await fetch(`${base}/models/${name}.json`, { signal: request.signal });
-      if (!response.ok) throw new Error(`Crystal geometry: ${response.status}`);
-      return response.json();
-    })).then(([li, na, naConventional]) => {
-      if (!request.signal.aborted) unmount = mountResearchFeature(root, { li, na, naConventional });
-    }).catch(error => {
-      if (request.signal.aborted) return;
-      console.error("Research viewer initialization failed", error);
-      const hint = root.querySelector("#model-hint");
-      if (hint) hint.textContent = "The interactive geometry could not load. Download the relaxed CIF below or reload this page.";
+      try {
+        const response = await fetch(`${base}/models/${name}.json`, { signal: request.signal });
+        if (!response.ok) return [name, null] as const;
+        return [name, await response.json()] as const;
+      } catch {
+        return [name, null] as const;
+      }
+    })).then(entries => {
+      if (!request.signal.aborted) unmount = mountResearchFeature(root, Object.fromEntries(entries), registry.candidates);
     });
     return () => { request.abort(); unmount?.(); };
   }, []);
