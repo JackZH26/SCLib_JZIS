@@ -1,5 +1,17 @@
 # APS NER 40–60 篇/小时优化记录
 
+### 2026-12-08：有限温度证明建立显式兼容记录，原生拒绝与覆盖义务完整保留
+
+七条字段投影仍被通用数值语法拒绝，因此新增 `aps_tc_transition_numeric.py`：它对固定 88440a capsule、575c3c1c 字段投影及真实原来源运行未修改的原生 validator，然后另存逐条数值兼容记录。每条记录绑定 graph SHA、result ID、quantity 路径、原 Fact SHA、原七类付费文件、完整 paid scope、真实字段见证和原有限标签证明。证明必须从实际 quantity evidence 逐字重建，且 normalizer 输出与原生结果一致；不能用同值的其他记录、其他范围、不同单位或另造的证明替代。
+
+正式报告 `reports/transition-numeric-projections/562b7b7e39d5e55beb45f0dd616fff13be492ec9deaac6f0252111210eeaecec.json` 并列保存原生完整诊断、明确解释的 numeric_raw_requires_review 及其证明、尚未解决的覆盖义务。**原生 14 项问题没有被删除或改写**：7 项有限语法拒绝由独立兼容记录解释，7 项 incomplete_extraction 保留。原生 valid 和兼容 valid 全 false；没有获得科学审核、完整来源或 native intake 许可。没有修改全局 parser、借用 visual 豁免、改变图/数值/原 Fact，四条样品归属 hold 和完整分母 11 原样保留。
+
+双代码冻结为 `c82c029f778c7d86d537d9c58c6572c6e94f765b916d69e36f50d27cfc72a393`，新 worker 使用原 92ac 环境，核验全部 287 个冻结文件和 75 个实际导入来源。prepare 后，另一真实进程独立重验原 BagIt/XML、原付费返回和队列，得到相同报告；两份回执仅 mode 不同。没有重跑完成的旧 capsule 或字段投影 prepare/verify 入口。20 项合成测试通过，覆盖数量/单位/近似标记/温度记法变更、错误字段、越界/外来来源、原文变化、伪造/遗漏/重复证明及未知 lineage/policy 拒绝。
+
+prepare guard 12.229412 秒、0.521976 核、203882496 B；独立 verify 6.856049 秒、0.555403 核、177455104 B，无 emergency。原资源限制、父锁、禁网络/子进程、无 key/DB 环境保持。完整 20 文件摘要、回执及全账本/全队列校验在 `aps-transition-numeric-artifacts-27b41807947b4159c9683b0b9ff143ed9e58b044d85161fb0f60094f720feada.json`。生产仍为 500/20/27787，3883 settled / $5.998128675，零 API、预留、SQL、传输、删除、激活或发布。
+
+下一组件是离线准备显式有界的来源审核 staging：把原始输入、七条字段投影和数值兼容证明一起交由专用来源入口核验，保留四条 held、11 条分母及覆盖义务，并核对历史付费去重。格式和来源重放不授予新科学结论；不能直接普通 audit、付费重问未变输入、入库或上线。
+
 ### 2026-12-08：七条待审记录补齐字段见证，保留数值与覆盖两项原生拒绝
 
 此前检查 capsule 的七条待审记录，各有 16–19 项原生校验问题，其中多数源于原图把同一组来源统一挂在 quantity 等宽泛字段，缺少字段专属绑定。本次新增 `aps_tc_transition_fields.py`，只对固定 capsule `88440a0a39b41d69e1ed616d8a4fc2075ddf458de4761ea2f07be2b55e2ea3e0` 中的 r5–r11 追加 128 个字段见证。见证全部复用原图已保留、原 paid scope 内的精确字符区间；样品形态、衬底、样品标签、实验上下文、压力依据、测量归属及判据分别绑定对应来源。样品标签仍是来源限定的转述，不把它冒充原文逐字标签。
