@@ -1,5 +1,17 @@
 # APS NER 40–60 篇/小时优化记录
 
+### 2026-12-08：七条待审记录补齐字段见证，保留数值与覆盖两项原生拒绝
+
+此前检查 capsule 的七条待审记录，各有 16–19 项原生校验问题，其中多数源于原图把同一组来源统一挂在 quantity 等宽泛字段，缺少字段专属绑定。本次新增 `aps_tc_transition_fields.py`，只对固定 capsule `88440a0a39b41d69e1ed616d8a4fc2075ddf458de4761ea2f07be2b55e2ea3e0` 中的 r5–r11 追加 128 个字段见证。见证全部复用原图已保留、原 paid scope 内的精确字符区间；样品形态、衬底、样品标签、实验上下文、压力依据、测量归属及判据分别绑定对应来源。样品标签仍是来源限定的转述，不把它冒充原文逐字标签。
+
+正式私有报告为 `reports/transition-field-projections/575c3c1c677aa63094433dec2264747aaa2044c81328c88de98601f825178c4c.json`。真实通用校验在七条中均从原来的 16–19 项降到两项：`incomplete_extraction` 与 `numeric_raw_requires_review`。所有图仍 valid=false；局部有限温度记法证明没有被偷换成全局数值解析通过，也没有借用 visual 数值豁免。原始完整诊断和新完整诊断并列保留。四条样品归属 hold、全部原 Fact、原图及旧 evidence 前缀、数值/单位/近似标记、压力、判据、coverage 和分母 11 均保持。没有新模型审核结论、科学接受、普通 repair 路由或入库许可。
+
+新 worker 的两份代码冻结在 `reports/transition-field-code/283e79f44f1f3d0ce9e339fdd99adb84e4c82997c067f6077fd0b510f75d43b8/`，使用原 92ac 检查环境的 287 个文件，逐一核验 manifest，并核对 74 个实际导入来源。它只为新投影核验真实 BagIt/XML、原付费 job/request/response/scope、当前账本与队列，不重跑已完成的旧 capsule prepare/verify 入口。prepare 和新的独立进程 verify 均首次成功，两份完整回执除 mode 外相同，保护快照仍为 `1589b4489975cab075c2db40154f85bfa4f86a08d51ca9a90301bd0d247d569c`。
+
+16 项合成测试通过，覆盖科学值/判据/压力/样品/完成状态变更、旧证据删除或改写、越过付费范围、来源字节或引用变化、未读来源、外来范围、重复绑定及未知 capsule/policy 拒绝。prepare guard 为 12.231345 秒、0.512617 核、峰值 204603392 B；独立 verify 为 7.144722 秒、0.557168 核、峰值 173785088 B，均无 emergency。20 个代码/测试/回执/日志/资源文件的精确摘要与当前全账本、全队列校验见 `aps-transition-field-artifacts-aa79190751fecf31bf20d208415c0f2b2a1d720a9082a5630f0e82ab93b373ff.json`。这些是工程组件耗时，不是完整链路吞吐。
+
+生产仍为 500 篇抽取、20 篇预取、27787 篇 pending；3883 条费用全 settled，累计 $5.998128675。active de976 和所有原冻结代码保持，零新增 API、费用预留、SQL、传输、删除、激活或发布。下一具体组件是为已固定的有限温度证明建立显式来源绑定的原生兼容验证边界，同时保留通用校验原结果和 incomplete 覆盖义务；不能直接删除错误、重付未变科学输入或把七条待审转成 accepted。
+
 ### 2026-12-08：独立来源 capsule 重放完成，原 native 入口保持拒绝待审数据
 
 为 MgTi2O4 的有限温度记法与上下文提案建立了只供检查的 capsule `88440a0a39b41d69e1ed616d8a4fc2075ddf458de4761ea2f07be2b55e2ea3e0`（432752 B，私有 `reports/transition-capsules/`）。它保留原 packet、11 个原候选、完整已付 scope、七类实际请求/响应文件摘要、每条原 Fact、独立修订视图和两种绑定证明。所有 11 条均从真实 BagIt/XML 和实际已付返回重新编译后，逐字段匹配固定的 372b 温度预览与 78a 上下文提案；未调用或重跑两个旧准备入口。四条样品归属疑问继续 held，另外七条仍是待来源审核，均没有新判定。
