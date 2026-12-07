@@ -28,9 +28,14 @@ from scripts.tests.run_api_regression import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# These tests inventory the entire public database, so unrelated modules'
-# committed fixtures must not share their owned service lifetime.
-WHOLE_DATABASE_MODULES = frozenset({"tests/test_research_restore_worker.py"})
+# These tests inventory or migrate the entire public database, so unrelated
+# modules' committed fixtures must not share their owned service lifetime.
+# The 0093 downgrade correctly refuses retained result_semantics, including
+# synthetic claims committed by the conditions HTTP tests. Keep that guard.
+WHOLE_DATABASE_MODULES = frozenset({
+    "tests/test_research_restore_worker.py",
+    "tests/test_materials_result_definitions.py",
+})
 
 
 def service_groups(selected):

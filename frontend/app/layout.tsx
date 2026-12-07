@@ -16,7 +16,7 @@ const manrope = localFont({
     { path: "../public/fonts/manrope-600.ttf", weight: "600", style: "normal" },
     { path: "../public/fonts/manrope-700.ttf", weight: "700", style: "normal" },
     { path: "../public/fonts/manrope-800.ttf", weight: "800", style: "normal" },
-  ], display: "swap", variable: "--font-manrope",
+  ], display: "swap", preload: false, variable: "--font-manrope",
 });
 const assetBase = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
