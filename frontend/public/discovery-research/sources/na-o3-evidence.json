@@ -1,0 +1,312 @@
+{
+  "candidate": "NaMgAlO2B2_O3",
+  "project_tier": 3,
+  "tier_is_internal_theoretical_milestone": true,
+  "experimental_validation": null,
+  "source_repository": "JackZH26/al-o-superconductivity",
+  "source_commit": "36eb693216f49815bdf1ab0a9774aa93d654b765",
+  "source_date": "2026-12-04",
+  "q_grid": [
+    3,
+    3,
+    1
+  ],
+  "k_dense": [
+    12,
+    12,
+    4
+  ],
+  "pairing": {
+    "0.005": {
+      "dos": 5.3318,
+      "lambda_BZ": 1.3035,
+      "omega_log_K": 992.4,
+      "omega_2_K": 1066.17,
+      "Tc_AD_010_K": 106.24,
+      "Tc_AD_013_K": 94.47
+    },
+    "0.010": {
+      "dos": 2.6757,
+      "lambda_BZ": 1.0134,
+      "omega_log_K": 855.31,
+      "omega_2_K": 1000.42,
+      "Tc_AD_010_K": 64.77,
+      "Tc_AD_013_K": 55.32
+    },
+    "0.015": {
+      "dos": 5.1265,
+      "lambda_BZ": 0.727,
+      "omega_log_K": 827.62,
+      "omega_2_K": 977.46,
+      "Tc_AD_010_K": 32.74,
+      "Tc_AD_013_K": 25.39
+    },
+    "0.020": {
+      "dos": 5.3081,
+      "lambda_BZ": 0.6298,
+      "omega_log_K": 816.99,
+      "omega_2_K": 962.5,
+      "Tc_AD_010_K": 22.21,
+      "Tc_AD_013_K": 16.05
+    },
+    "0.025": {
+      "dos": 5.3609,
+      "lambda_BZ": 0.5327,
+      "omega_log_K": 804.42,
+      "omega_2_K": 949.8,
+      "Tc_AD_010_K": 12.72,
+      "Tc_AD_013_K": 8.15
+    },
+    "0.030": {
+      "dos": 5.5274,
+      "lambda_BZ": 0.4578,
+      "omega_log_K": 791.14,
+      "omega_2_K": 938.22,
+      "Tc_AD_010_K": 6.74,
+      "Tc_AD_013_K": 3.65
+    }
+  },
+  "phonon_interpolation": {
+    "q2r_rc": 0,
+    "matdyn_rc": 0,
+    "nq_interp": 905,
+    "total_modes": 19005,
+    "min_freq_cm1": -31.2379,
+    "count_lt_minus5": 4,
+    "count_lt_minus1": 4,
+    "neg_qpoints_sample": [
+      {
+        "q": [
+          0.0,
+          0.0,
+          0.041456
+        ],
+        "min_cm1": -14.764
+      },
+      {
+        "q": [
+          0.0,
+          0.0,
+          0.082912
+        ],
+        "min_cm1": -23.922
+      },
+      {
+        "q": [
+          0.0,
+          0.0,
+          0.124369
+        ],
+        "min_cm1": -29.424
+      },
+      {
+        "q": [
+          0.0,
+          0.0,
+          -0.165825
+        ],
+        "min_cm1": -31.238
+      }
+    ]
+  },
+  "direct_q_min_freqs_cm1": {
+    "q1": 47.53,
+    "q2": 178.51,
+    "q3": 178.97,
+    "q4": 228.95,
+    "q5": 178.97
+  },
+  "gamma_crystal_asr_cm1": [
+    -0.0,
+    0.0,
+    0.0,
+    47.53,
+    56.47,
+    165.31,
+    170.61,
+    213.62,
+    272.0,
+    274.72,
+    303.29,
+    361.37,
+    365.54,
+    412.97,
+    412.99,
+    439.89,
+    532.9,
+    618.01,
+    723.22,
+    800.21,
+    800.99
+  ],
+  "frozen_phonon_shear": {
+    "0.00": {
+      "wall_s": 111.1,
+      "F_Ha": -278.89403947,
+      "dE_meV_per_atom": 0.0,
+      "omega_FD_cm1": null
+    },
+    "0.05": {
+      "wall_s": 272.4,
+      "F_Ha": -278.89388948,
+      "dE_meV_per_atom": 0.29153,
+      "omega_FD_cm1": 58.92
+    },
+    "0.15": {
+      "wall_s": 257.2,
+      "F_Ha": -278.89266851,
+      "dE_meV_per_atom": 2.66469,
+      "omega_FD_cm1": 59.37
+    }
+  },
+  "finite_pool_hull": {
+    "E_hull_meV_per_atom": 180.27,
+    "hull_energy_Ha_per_atom": -18.93440817,
+    "decomp_atom_fractions": {
+      "ref_MgB2_cold": 0.42857,
+      "beta_NaAlO2_mp9212": 0.57143
+    }
+  },
+  "defects_and_antisites": {
+    "mu_O_references_Ha": {
+      "O2_triplet_rich": -20.76150756,
+      "Mg_MgO_poor": -20.96015322,
+      "Al_Al2O3_poor": -20.94399483,
+      "Li_Li2O_poor_T387_scale": -20.96439738
+    },
+    "pristine_2x2x1": {
+      "F_Ha": -529.97787191,
+      "N_EF_per_B2": 0.6011
+    },
+    "antisite_Na_Mg": {
+      "status": "completed_accepted",
+      "wall_s": 1795.0,
+      "F_Ha": -529.95015853,
+      "total_force_Ry_au": 0.001152,
+      "Ef_O_rich_eV": 0.754,
+      "Ef_O_poor_MgO_eV": 0.754,
+      "Ef_O_poor_Al2O3_eV": 0.754,
+      "Ef_O_poor_Li2O_T387_eV": 0.754,
+      "N_EF_per_B2": 0.5244
+    },
+    "antisite_Na_Al": {
+      "status": "completed_accepted",
+      "wall_s": 1215.2,
+      "F_Ha": -529.94416124,
+      "total_force_Ry_au": 0.001754,
+      "Ef_O_rich_eV": 0.917,
+      "Ef_O_poor_MgO_eV": 0.917,
+      "Ef_O_poor_Al2O3_eV": 0.917,
+      "Ef_O_poor_Li2O_T387_eV": 0.917,
+      "N_EF_per_B2": 0.5645
+    },
+    "V_O1_near_Na": {
+      "status": "completed_accepted",
+      "wall_s": 574.9,
+      "F_Ha": -508.97487625,
+      "total_force_Ry_au": 0.001643,
+      "Ef_O_rich_eV": 6.571,
+      "Ef_O_poor_MgO_eV": 1.166,
+      "Ef_O_poor_Al2O3_eV": 1.605,
+      "Ef_O_poor_Li2O_T387_eV": 1.05,
+      "N_EF_per_B2": 0.7628
+    },
+    "V_O2_near_Mg": {
+      "status": "completed_accepted",
+      "wall_s": 544.7,
+      "F_Ha": -508.99285126,
+      "total_force_Ry_au": 0.002624,
+      "Ef_O_rich_eV": 6.082,
+      "Ef_O_poor_MgO_eV": 0.677,
+      "Ef_O_poor_Al2O3_eV": 1.116,
+      "Ef_O_poor_Li2O_T387_eV": 0.561,
+      "N_EF_per_B2": 0.8126
+    }
+  },
+  "pressure_comparison": {
+    "0GPa": {
+      "O3_H_cell_Ha": -132.49448396,
+      "O3_vol_ang3": 71.2817,
+      "betaNaAlO2_H_fu_Ha": -109.32361649,
+      "betaNaAlO2_vol_fu_ang3": 51.1537,
+      "alphaNaAlO2_H_fu_Ha": -109.31450071,
+      "alphaNaAlO2_vol_fu_ang3": 39.1492,
+      "MgB2_H_cell_Ha": -23.21724115,
+      "MgB2_vol_ang3": 28.7401,
+      "ground_state_NaAlO2": "beta_NaAlO2_Pna21",
+      "dH_above_beta_MgB2_meV_at": 180.27,
+      "dH_above_alpha_MgB2_meV_at": 144.83,
+      "dH_above_gs_decomp_meV_at": 180.27,
+      "dV_O3_minus_beta_MgB2_ang3": -8.612,
+      "dV_O3_minus_alpha_MgB2_ang3": 3.392
+    },
+    "15GPa": {
+      "O3_H_cell_Ha": -132.26181035,
+      "O3_vol_ang3": 64.2426,
+      "betaNaAlO2_H_fu_Ha": -109.16142598,
+      "betaNaAlO2_vol_fu_ang3": 42.2204,
+      "alphaNaAlO2_H_fu_Ha": -109.18591813,
+      "alphaNaAlO2_vol_fu_ang3": 35.6663,
+      "MgB2_H_cell_Ha": -23.12270417,
+      "MgB2_vol_ang3": 26.322,
+      "ground_state_NaAlO2": "alpha_NaAlO2_R-3m",
+      "dH_above_beta_MgB2_meV_at": 86.76,
+      "dH_above_alpha_MgB2_meV_at": 181.97,
+      "dH_above_gs_decomp_meV_at": 181.97,
+      "dV_O3_minus_beta_MgB2_ang3": -4.3,
+      "dV_O3_minus_alpha_MgB2_ang3": 2.254
+    },
+    "30GPa": {
+      "O3_H_cell_Ha": -132.04886465,
+      "O3_vol_ang3": 59.6499,
+      "alphaNaAlO2_H_fu_Ha": -109.06717856,
+      "alphaNaAlO2_vol_fu_ang3": 33.356,
+      "MgB2_H_cell_Ha": -23.03518373,
+      "MgB2_vol_ang3": 24.6449,
+      "ground_state_NaAlO2": "alpha_NaAlO2_R-3m",
+      "dH_above_alpha_MgB2_meV_at": 207.96,
+      "dH_above_gs_decomp_meV_at": 207.96,
+      "dV_O3_minus_alpha_MgB2_ang3": 1.649
+    }
+  },
+  "epitaxy": {
+    "a_unstrained_ang": 3.00298,
+    "a_TiB2_ang": 3.03,
+    "strain_pct": 0.9,
+    "c_layer_relaxed_ang": 9.07187,
+    "dE_epitaxial_meV_per_atom": 0.952,
+    "N_EF_per_B2_TiB2": 0.2401,
+    "N_EF_per_B2_unstrained": 0.2537,
+    "wall_s_vc": 378.3
+  },
+  "limits": [
+    "No DFT calculation was rerun for this website publication.",
+    "Raw PBE Z mode -6.95 cm^-1 and PBEsol interpolated minimum -31.2379 cm^-1 are retained. A converged all-zone positive spectrum is not asserted.",
+    "Strong electronic-broadening dependence; quoted temperatures are conditional isotropic estimates, not rigorous bounds.",
+    "32-46 K is a historical calibrated interpretation, not an experimentally established transition.",
+    "A finite 42-phase reference pool does not establish exhaustive thermodynamic stability.",
+    "Positive defect energies in tested configurations do not establish immunity to oxygen loss or general charge-state stability.",
+    "The PBE-PAW coordinate visualization and PBEsol EPC are separate calculations."
+  ],
+  "source_files": [
+    {
+      "path": "evidence/t389-namg-tier3/t389_wave4a_o3_pbesol_oncv_q331.json",
+      "sha256": "0fd1ab5b150760e7c3abdcdd1e8d867a7fcb053bca292a484139aef4506d50d3"
+    },
+    {
+      "path": "evidence/t389-namg-tier3/t389_wave4b_o3_defects_pressure_ga.json",
+      "sha256": "6578c0ff2c2f3b692e8f063df3f5a97756c58bd4a150bda403241a7088bb86cb"
+    },
+    {
+      "path": "evidence/t389-namg-tier3/t389_wave3c_o3_physics_suite.json",
+      "sha256": "033cc076822cb47be771ad7a13628fa45e7b5193e5fc63681d3f60e9cd4c52f1"
+    },
+    {
+      "path": "evidence/t389-namg-tier3/t389_o3_eliashberg_calibration.json",
+      "sha256": "ad332f262ee013b4a7f5997514d9fcec9e3120a63f132e50959ea6301177a5aa"
+    }
+  ],
+  "summary_prepared_on": "2026-12-06",
+  "epc_and_phonon_method": "QE 7.5 + PseudoDojo v0.4 SR Standard PBEsol-ONCVPSP (88/704 Ry, Norm-Conserving), Niggli 7-atom R3m cell, nosym=.true.",
+  "method_scope_note": "The PBEsol method and meshes describe EPC and phonon records. Defect, antisite, finite-pool and epitaxial results are separate T389 calculations, not PBEsol EPC outputs."
+}

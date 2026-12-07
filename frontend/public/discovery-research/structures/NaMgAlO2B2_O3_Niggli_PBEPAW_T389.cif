@@ -1,0 +1,32 @@
+data_image0
+_chemical_formula_structural       AlO2NaB2Mg
+_chemical_formula_sum              "Al1 O2 Na1 B2 Mg1"
+_cell_length_a       3.002975188
+_cell_length_b       3.002975187357105
+_cell_length_c       9.234364881627977
+_cell_angle_alpha    99.35771524286689
+_cell_angle_beta     90.0
+_cell_angle_gamma    120.00000000708192
+
+_space_group_name_H-M_alt    "P 1"
+_space_group_IT_number       1
+
+loop_
+  _space_group_symop_operation_xyz
+  'x, y, z'
+
+loop_
+  _atom_site_type_symbol
+  _atom_site_label
+  _atom_site_symmetry_multiplicity
+  _atom_site_fract_x
+  _atom_site_fract_y
+  _atom_site_fract_z
+  _atom_site_occupancy
+  Al  Al1       1.0  0.002010388981778937  0.004020777963557874  0.006031166944177262  1.0000
+  O   O1        1.0  0.3019675920051014  0.6039351840102029  0.9059027758411359  1.0000
+  O   O2        1.0  0.708283904379745  0.41656780875948957  0.12485171273071144  1.0000
+  Na  Na1       1.0  0.5668766092449279  0.13375321848985575  0.7006298274078214  1.0000
+  B   B1        1.0  0.8266388791151494  0.6532777582302989  0.4799166368686607  1.0000
+  B   B2        1.0  0.15911088171238247  0.3182217634247649  0.47733264504537565  1.0000
+  Mg  Mg1       1.0  0.43511174518179424  0.8702234903635881  0.30533523529441925  1.0000

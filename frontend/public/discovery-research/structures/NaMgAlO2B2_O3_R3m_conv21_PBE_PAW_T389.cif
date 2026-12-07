@@ -1,0 +1,47 @@
+# generated using pymatgen
+data_NaMgAl(BO)2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   3.00297519
+_cell_length_b   3.00297519
+_cell_length_c   27.21043684
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   90.00000000
+_cell_angle_gamma   120.00000000
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   NaMgAl(BO)2
+_chemical_formula_sum   'Na3 Mg3 Al3 B6 O6'
+_cell_volume   212.50523507
+_cell_formula_units_Z   3
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  Na  Na0  1  0.33333333  0.66666667  0.23354328  1
+  Na  Na1  1  0.00000000  0.00000000  0.56687661  1
+  Na  Na2  1  0.66666667  0.33333333  0.90020994  1
+  Mg  Mg3  1  0.33333333  0.66666667  0.10177841  1
+  Mg  Mg4  1  0.00000000  0.00000000  0.43511175  1
+  Mg  Mg5  1  0.66666667  0.33333333  0.76844508  1
+  Al  Al6  1  0.00000000  0.00000000  0.00201039  1
+  Al  Al7  1  0.66666667  0.33333333  0.33534372  1
+  Al  Al8  1  0.33333333  0.66666667  0.66867706  1
+  B  B9  1  0.66666667  0.33333333  0.15997221  1
+  B  B10  1  0.00000000  0.00000000  0.15911088  1
+  B  B11  1  0.33333333  0.66666667  0.49330555  1
+  B  B12  1  0.66666667  0.33333333  0.49244422  1
+  B  B13  1  0.00000000  0.00000000  0.82663888  1
+  B  B14  1  0.33333333  0.66666667  0.82577755  1
+  O  O15  1  0.00000000  0.00000000  0.30196759  1
+  O  O16  1  0.66666667  0.33333333  0.04161724  1
+  O  O17  1  0.66666667  0.33333333  0.63530093  1
+  O  O18  1  0.33333333  0.66666667  0.37495057  1
+  O  O19  1  0.33333333  0.66666667  0.96863426  1
+  O  O20  1  0.00000000  0.00000000  0.70828390  1
