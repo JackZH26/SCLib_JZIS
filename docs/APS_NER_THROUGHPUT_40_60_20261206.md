@@ -1,6 +1,22 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前推进（2026-12-08 02:52）**：有界覆盖诊断执行器已通过实际运行前准入并写入唯一 intent，开始处理固定 365 个许可请求。完整 300 案例、369 分片保留，WN 的 2 案例 / 4 请求仍延后，不能计为已完成覆盖或科学验收。启动时基线为 3520 settled / $5.143600275，后续费用及进度以真实账本和 coverage-partition-progress.json 为准；此处不预先声称执行完成。500 篇抽取、20 篇预取及队列不变，仍未生产入库或发布。
+**当前状态（2026-12-08 03:20 停止，本轮独立复核完成）**：覆盖执行器因本地 aps_unsettled_attempt_must_be_reconciled 保护停止新分派，已在途请求均完成。122 个真实请求全部 settled，本轮 $0.291682725，累计 3642 条 / $5.435283000；无 unknown、reserve、provider/campaign hold，原 3520 条所有字段保持。固定 journal 为 held_no_automatic_reentry，禁止重启原 Runtime。尚有 241 个从未创建 attempt 的许可请求、2 个仅写入 request.json/lock 而未到 ledger/job/dispatch-intent/HTTP 的请求，以及原 4 个 WN 保护请求。全部原件保留，未重发任何请求。500 篇抽取、20 篇预取及队列不变，未完成整体验收、生产入库或发布。
+
+### 2026-12-08：并发结算保护触发停止，保留并独立核验全部已付结果
+
+03:20 执行停止时 122/365 个许可请求已由原执行器核验；运行 1815.438822 秒，平均 0.284618 核、峰值 440664064 B，无资源 emergency。现场栈来自冻结预算的 check_unsettled，不能据此声称 API 额度不足。实际 122 个 HTTP 均为 200；120 个 audit_completed，2 个 audit_diagnostic_quarantined。后两者原返回声称 correct，但引用了不属于本案例的 evidence ID；原返回、原 provider_failed 回执、绑定失败及零模型费用的本地结算证明均保留，没有把其原 correct 当作科学通过。
+
+证据支持的解释是：一条 HTTP 已返回但正在做本地隔离结算时，另一线程的准入看到了短暂 provider_hold，按原保护规则停止；该 hold 随后由已在途线程完成原有本地核对并结算。异常现场未捕获触发检查的具体 job，不能仅凭文件时间戳断言是哪一条。最终全部已结算，不需要清账、删 hold 或重复模型调用。
+
+在单父锁和原资源 guard 下进行了零 API 独立复核。报告 **aps-coverage-held-forensic-replay-26a556953de35ff702887431f9a6508a5f95005b2c7faf2e70e1dadf70c53f6c.json** 验证全部 369 原分片、122 个真实 request/intent/HTTP/response/用量费用、本地隔离证明及完整新旧账本；原来源/审核/队列/cache/控制均保持。账本 SHA **aee1746e0ebba9e47752550995675b4da5e66c9a54af12cece99b38cef3a2be5**。首次复核 helper 比较预算配置时遗漏 validate_budget 注入的 throughput，故在只读核验阶段退出；按原 load_policy 还原完整配置后通过，原失败日志仍保留，没有改账或账单。成功复核 51.420979 秒、平均 0.594049 核、峰值 291684352 B，前后保护快照一致。
+
+122 个已核分片只组成 **104 个完整诊断案例（94 correct / 5 incorrect / 5 indeterminate）**，另有 194 个案例缺片、2 个 WN 案例延后，完整分母仍为 300。这些是覆盖诊断状态，不能提升候选来源状态、代替全文召回或形成整个 500 篇的验收结论。两个仅有请求文件的条目是 index 120 / job 377081fac552f51a93ae8c611e0e4b438bc0e9b51e944b25cf84dd6986cbfa9c，及 index 123 / job cbc015db19931f40fbaedf9434c51d9712dfc63303a98490eb49576ceb3a3f1f；原目录不删、不自动重试。
+
+新增离线协调原语 aps_ner_coverage_response_gate.py：让预算准入、原返回验证和必要的本地隔离结算处于同一互斥范围，只在原 provider.extract 的实际调用期间释放互斥，因此 HTTP 仍可三路重叠。原 provider 参数、返回和异常原样传递；同一范围第二次 provider 调用、跨线程/过期范围、嵌套、停止信号仍拒绝。未修改冻结 paid/API/预算模块或原一次性执行器。8 项 guard 测试使用真实 check_unsettled 与独占临时 SQLite，复现 transient hold 的拒绝并验证协调范围内不会暴露该窗口；unknown、provider_hold、无所有者 reserved 仍阻断。另验证三路模拟 HTTP 重叠、原异常恢复锁、不得重试、精确参数传递。8 项通过（pytest 0.43 秒，guard 8.155494 秒，平均 0.468034 核、峰值 201916416 B），没有真实 API 调用。
+
+该原语尚未接入或激活真实付费入口。下一步需要验证与原 paid 入口的实际本地衔接，再为原计划中从未尝试的 241 项建立有界后继；保留原 source/job/policy 身份、重放复用原 122 项，继续保留两个已中止请求与四个 WN 请求，不重入原 journal。任何未来执行仍须新鲜的完整 3642 账本/请求去重、来源、预算、单父锁与资源准入；本报告不授予重新发出已尝试请求的权限。
+
+**启动记录（2026-12-08 02:52）**：有界覆盖诊断执行器通过实际运行前准入并写入唯一 intent，开始处理固定 365 个许可请求。完整 300 案例、369 分片保留，WN 的 2 案例 / 4 请求延后。启动时基线为 3520 settled / $5.143600275；停止及独立核验结果见上。
 
 ### 2026-12-08：固定输入的有界覆盖诊断开始执行
 
