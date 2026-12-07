@@ -510,3 +510,19 @@ protected-state 仍为 b581f02e...，缓存日志不变，current 仍 387017，5
 30 项新边界测试通过（0.19 秒），覆盖不能借身份迁移改变科学字段/原文/问题/锚点、丢失无候选窗、改动无关行/覆盖/采样、放宽 compiler 文件范围、删除旧不确定/退役记录、改变请求正文或费用。guard 6.11054 秒、0.392656 核、峰值 161,480,704 B；测试日志 SHA `28e402e5d8633193a2c7837f8d7263664ac142684d7d52873d5f01b31cfb674c`。实际 stage 首次成功，100.69174 秒、0.596979 核、峰值 223,952,896 B、throttle 34 秒、无 emergency hold；日志 SHA `ed0a3f94542518be3f23e1937ef8fdebdbe7adab05ebe2627e7009e5de4665a1`。私有 helper `reports/aps-partial-restage-run-20261207.py`，日志/资源回执 0600，父锁释放。无需重复运行已成功测试或 stage。
 
 protected-state b581f02e... 与缓存日志不变，500 篇、3,518 settled、$5.136959800、current387017 保持。零 provider 请求/预留/费用、队列或审核更新、SQL、原包传输/删除或发布。e59 未激活，native_compatibility_verified=false、dispatch_authorized=false。下一步验证 e59 的真实 native、既有 VP/clbr 和新 La/Ta 来源，再核准明确 worker 配对及 fresh capsule；原 ef0 的兼容证明不能替代。之后才连接一次性受限执行事务，不直接调度本次暂存请求文件。
+
+### 2026-12-07：e59 的独立来源回放与 fresh native capsule 兼容完成
+
+新增 `aps_ner_partial_native_compatibility.py`，独立绑定 e59、真实 dd5540 暂存及当前 387017 / 500 / 3518 基线。入口明确检查 partial-verifier restaging schema、两个原目标、6+5+4/15 分区、完整 98 行/15 案例/请求正文等价证明，以及全部七份暂存 artifact；没有重写或重跑旧 ef0 / 334f 入口。新 source worker 在 e59 下实际重建完整 sheet/source 及 `8f9d56fa...` partial reuse plan。新报告同时绑定入口文件 SHA `03cc708003e6116daf1d8471d96d56f859262b9e126bd653389bcfc6ac198e27`；后续 capsule 阶段不能使用改过入口或其他 scope 的旧证明。
+
+来源阶段报告 `aps-partial-native-source-compatibility-f4ef0e6f214c9b190bb4dd72889058f213842ddca72a010d9da27338cf1c8222.json`。387017 / e59 对真实 Ta XML、图像和两行 native 来源的语义均为 `abca9554faa9dfcb7476d191fb64c82c979205559b59e01cdc29340bedf42dbe`，分别 76 / 77 个实际加载文件通过 manifest 检查。VP 9 行、clbr 15 行已接受 handoff 逐字段重放，两版本结果也与原 acdb 的 accepted / parent 来源相同；clbr 的另一个 indeterminate 没有被接受。两版本 La 原两窗与 Ta 原单窗的完整 provider 编译及覆盖一致，原无候选窗口保留。
+
+e59 额外实际验证 dd5540 的两份新 packet/capsule、九行完整来源及全部 15 案例 source `d634a017...`，原 partial 仍完整重放。La 新 packet replay SHA `91b96474edff2b92f4fd85d9c703c9dea84475c4e3d0ad9a583c00942a846e6b`，Ta 为 `0f25e13e4ca26e056bf7f137c64e7607d19513554127e9c048611d98b411d712`；两个广泛来源 worker 各有 79 / 85 个 ingestion 文件绑定实际 manifest。所有原包在本地存在后才开始；没有恢复、传输或下载来源。子 worker 不携带 API/数据库设置，禁止网络与子进程传输。
+
+来源证明通过后，`materials_aps_source_capsule.py` 才加入 e59 与既有 worker `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e` 的第六个明确配对，其他五个配对和未知配对拒绝保留。新增 fixture 来自 e59 真实 manifest，并核对其 SHA；不复制论文内容。随后重新启动真实 native worker 完成两运行包 fresh capsule build/validate，报告 `aps-partial-native-source-compatibility-b2953402e28184f375dc481b795ad4195df603fe003ec2b437995d211d74e407.json`，明确引用 f4ef 来源证明及相同入口 SHA。两边语义仍一致。没有保存可转交 capsule，没有续用旧完成时间；正式 SQL 前仍须在 900 秒内重新做真实来源验证。
+
+48 项新来源/阶段边界检查通过（2.39 秒；guard 6.11129 秒、0.448366 核、峰值 149,340,160 B）。扩展为第六个配对后的 capsule 身份/来源/时效检查 **92 项通过，5 项 owned SQL 未运行**（7.40 秒；guard 10.56864 秒、0.571526 核、184,713,216 B）。最初新增第六份参数时遗漏第六个 pytest label，collection 在运行测试前拒绝；补齐 label 后才重新执行受影响检查，原失败日志/资源保留，无生产变化。此前成功的 48 项来源测试没有重复。
+
+来源阶段首次成功 198.92051 秒、平均 0.598462 核、峰值 330,940,416 B、throttle 68 秒；fresh capsule 阶段首次成功 103.56288 秒、0.597098 核、331,169,792 B、throttle 36 秒，均无 emergency hold，父锁释放。私有 helper `reports/aps-partial-native-run-20261207.py` 使用 APIPY 父进程、NERPY 子进程、父锁及既有 cooldown guard。日志 SHA：tests `cda904d0a1c9bb9ceb5c61df97e2fd90f632b39549e14f157e00ad2277a6e9ce`；source `26be3260ab4a625b7bb8c58185ee8238f046502166dab6e4252d49e87d69d99a`；capsule-tests-label `80f5f8f9c6b89bf1dff4ba8a56637058c3c03ab3d339ac0d8d0ad0acb7645700`；capsule `06dddccc5b0ce2232176280e54c03b4107df0504a253818c359b3b3fee311371`。日志及资源回执均 0600；这些成功测试/回放不再无改动重跑。
+
+两阶段保护状态仍 b581f02e...，缓存日志、500 篇、3518 settled、$5.136959800、current387017 均保持。e59 原生来源兼容已通过，但仍未激活、未新审、未入库/上线；dd5540 原 native=false 保留生成时事实，后续通过由 f4ef/b295 独立证明。零 API、费用、队列审核更新、SQL、原包传输/删除。下一组件是绑定这些最终版本/来源/请求证明的一次性受限审核事务：仅九个新案例、两次请求，六个历史案例不重付；执行前重新核资源、两端容量、key03、完整历史去重及原子预算。不能直接发送 dd5540 请求文件，也不能调用普通 audit CLI 的拒绝入口。

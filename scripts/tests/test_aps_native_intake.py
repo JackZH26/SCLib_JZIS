@@ -65,6 +65,14 @@ def canonical(value):
     ).encode()
 
 
+PARTIAL_MANIFEST = base64.b64decode(
+    (SITE / "scripts/tests/fixtures/aps-partial-verifier-source-manifest.b64")
+    .read_bytes()
+    .strip(),
+    validate=True,
+)
+
+
 def complete_verified(value, batch, tmp_path, manifest=MANIFEST):
     value = deepcopy(value)
     stage = dict(
@@ -113,6 +121,7 @@ def build(verified, plan, raw, completed=None, manifest=MANIFEST):
         PRESSURE_MANIFEST,
         AROUND_MANIFEST,
         LANIGA_MANIFEST,
+        PARTIAL_MANIFEST,
     ],
     ids=[
         "original-runtime",
@@ -120,6 +129,7 @@ def build(verified, plan, raw, completed=None, manifest=MANIFEST):
         "pressure-overlay-runtime",
         "around-overlay-runtime",
         "laniga-context-runtime",
+        "partial-verifier-runtime",
     ],
 )
 def capsule_inputs(native, tmp_path, request):
@@ -238,13 +248,14 @@ def test_public_prepare_always_calls_frozen_source_worker_before_loading_artifac
     assert len(calls) == 2
 
 
-def test_native_capsule_trusts_only_the_five_explicit_runtime_worker_pairs():
+def test_native_capsule_trusts_only_the_six_explicit_runtime_worker_pairs():
     assert source_capsule.RELEASE_WORKERS == {
         hashlib.sha256(MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(ROW_AUDIT_MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(PRESSURE_MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(AROUND_MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(LANIGA_MANIFEST).hexdigest(): source_capsule.WORKER,
+        hashlib.sha256(PARTIAL_MANIFEST).hexdigest(): source_capsule.WORKER,
     }
     assert hashlib.sha256(MANIFEST).hexdigest() == source_capsule.RELEASE
 
