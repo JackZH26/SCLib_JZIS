@@ -358,3 +358,18 @@ r2 原文 `main:b00013 [1351,1410)` 只报告 S1NbN 的 Tc 为 11.2 K，没有�
 最终报告 `aps-tc-value-criterion-source-proposal-734ff289577ef272ae96f3c65bf9027d483b336c3cb54b831c6d9f8fcee7d6e6.json`，模块 SHA `06602a32b203b9b5fbe9572de455f0f0ae0f5cf47f07428a6a6cb421601ea444`，paid scope SHA `a3eed9e2fde41799510074c4e627d148449df34cfa933398e28a87a145ac81e7`。成功 worker 13.13 秒、平均 CPU 0.577 核、峰值 RSS 191.14 MiB，无 emergency hold。日志 `aps-criterion-source-preview-context-20261207.log` SHA `1632e900575fac3a1cd6ffdc57654fcd845ddbcef4b4458f8f39a19909a37042`，附资源回执。
 
 前后 protected-state SHA 均为 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，缓存日志不变，父 controller lock 已释放。零新 API/费用、零原包传输/删除、零队列或审核更新、零 SQL/上线。生产仍为 387017、500 篇、累计 $5.136959800；此次源核实和提案不代表新增科学审核通过或完整吞吐提升。
+
+
+### 2026-12-07：NbN 主文归属核实完成，补充材料目录返回 401
+
+`10.1103/b5h4-ppdf` 的原包回放报告为 `aps-nbn-ownership-source-inspection-14b301647112592a4e2f540f53d7f574526789ada0594a9bc1c23bedb839a937.json`。原归档 XML、paid scope、provider Fact 和完整编译一致。现已查看全部 26 个主文解析块（21,178 字符）；NbN 仅出现在 `main:b00020` 的既往实验比较和 `main:b00022` 的本论文比较实验叙述。后者确实报告 NbN 样品 Tc=13 K，但没有增加 Tc 本身由本文测定的证据。原 observed 候选与 indeterminate 判定保留；measured 到 observed 的映射不是转换错误。此处的查看范围不涵盖原图像、补充材料或全文召回。
+
+新的受监督零 API 检查直接从 SHA 验证后的原 XML 提取参考文献 24：`http://link.aps.org/supplemental/10.1103/b5h4-ppdf`，说明补充材料包含样品、实验设置、数据处理和附加数据。主文指定比较实验见 SM Fig. S17。报告 `aps-nbn-supplement-reference-inspection-61028453ecf266f0d602946cf52053b0db4584f10d11c0916758a14099aaaa87.json` 同时绑定原 XML、BagIt 和元数据。原 BagIt 没有 SI 文件，元数据亦未提供 SI 内容。worker 6.12 秒，平均 CPU 0.394 核，峰值 RSS 152.78 MiB，无 emergency hold。
+
+复用已部署且经哈希及依赖验证的 VPS 独立 helper `9973e36cd25f2a7657b72fcffa4fd440ebe8955bbaa18c55a4abd27ff5470982`，首次网络请求仍由白名单 VPS 以 `sclib-apscap` 身份执行，复核两端授权与 VPS 64 GiB、Mac 100 GiB 空间底线，不修改主采集器。最初适配脚本使用不存在的 parent `object_sha256` 键，在任何来源 HTTP 请求之前退出；已按真实 capture schema 修正为 `sha256`，失败脚本、意图和日志完整保留。
+
+修正后到达真实 APS 补充入口。保留的响应链为原链接 302、同 DOI 正文页面 200、补充材料 JSON 目录 401。组件报告为 `http_hold_no_retry`，没有成功的 assets 报告，没有取得或回传 SI PDF。随后仅通过 SSH 读取 VPS 已保留的 landing/components/response 记录，未再次请求 APS。诊断报告 `aps-nbn-supplement-retained-diagnostic-25a4c88ae8b0362bf845ccf8c5a1991bdd1dd80905d0681235ce4dbe8d7ff587.json`；这是出版商补充目录的访问失败，不能解释为 OpenAI key 额度不足，也不能改路径、伪造身份或重复请求绕过。
+
+私有执行辅助器和日志分别为 `aps-nbn-supplement-source-capture-20261207.py/.log`、`aps-nbn-supplement-source-capture-fixed-20261207.py/.log`、`aps-nbn-supplement-retained-diagnostic-20261207.py` / `aps-nbn-supplement-diagnostic-20261207.log`，各有资源回执。真实捕获尝试 14.27 秒、平均 0.157 核、峰值 170.83 MiB；只读诊断 8.15 秒、0.340 核、172.80 MiB，均无 emergency hold，父锁已释放。VPS 保存所有响应和原件，没有删除动作。
+
+前后保护状态仍为 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，本地缓存日志保持不变。500 篇抽取、3,518 条 settled、累计 $5.136959800、200 个本地原包均未推进；零新模型调用、零 SQL 或上线。该篇 SI 后续需在访问条件发生真实变化后再处理；本轮不自动重试。独立的两条 Tc 数值误作判据修复仍可建立来源绑定 capsule，但不得对明知仍低于 90% 的批次盲目付费新审，也不得删去 NbN indeterminate 提高通过率。
