@@ -251,9 +251,12 @@ def current(full=False):
 
 
 @pytest.mark.parametrize('failure', [False, True])
-def test_whole_database_inventory_uses_separate_owned_services_and_real_outcomes(tmp_path, monkeypatch, failure):
+@pytest.mark.parametrize('isolated', [
+    'tests/test_research_restore_worker.py',
+    'tests/test_materials_result_definitions.py',
+])
+def test_whole_database_inventory_uses_separate_owned_services_and_real_outcomes(tmp_path, monkeypatch, failure, isolated):
     value=sample_plan()
-    isolated='tests/test_research_restore_worker.py'
     value['batches'][0]=['tests/test_0.py',isolated]
     monkeypatch.setattr(scope,'verify_plan',lambda *args:None)
     monkeypatch.setattr(scope,'capture_provenance',lambda root:{'source_dirty':False})
