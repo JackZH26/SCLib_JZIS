@@ -1,6 +1,26 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 有限审核断言子集已验证）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。新 8fdd 测量语境提案的十三个保留 core 字段与真实已付 peer 逐字段精确相等；仅撤回 bulk 分类为 unresolved，十项原文见证位于原审核明确检查的三个锚点内。有限复用关系已独立重建，尚无包含该提案的新 packet/review，也没有目标新 verdict。此前 f84798 的真实 source/native 兼容只覆盖旧 680 修订包，不能套用至未来版本。生产重点批次仍为 13 correct / 2 indeterminate（86.67%），整阶段尚未验收、入库或发布，完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-08，WN 新候选与显式审核复用路径已接通）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活的 729871 候选现已把 8fdd 来源语境和 d775 有限复用证明绑定至新 e1d6 packet、575b row 及 c1b7 审核表。真实来源回放和真实 `_reviewer` 路由验证通过；私有未登记审核为十四项正确、一项不确定，含一项明确披露的派生复用记录，没有新的模型调用或独立投票。生产旧判定仍为 13 correct / 2 indeterminate（86.67%），没有注册新 final、激活、入库或发布。729871 尚需自己的 native 兼容验证，不能套用 f84798 的旧证明。完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
+
+### 2026-12-08：新 WN context 候选与派生审核记录实际接通，尚未登记 final
+
+`aps_ner_prepare_wn_reviewed_release.py`（SHA `e0375c9949453dc68cf6f128e5544807f7c8759f69a5e1f7c90b9142d01fa16c`）从真实 f84798 构建未激活候选 **7298719f14335e95a8061a91547486f4280fed39f7b6e867b116599b5b019519**：281 个冻结文件，增加 reviewed overlay、有限复用证明、scoped case audit 三模块及原字节 context builder；只改 repair/review 两个原文件。原 e59/f84798、历史编译路由及付费拒绝模块字节保持。candidate 报告 `aps-wn-reviewed-context-candidate-6a983c1571969aff869fccf6d02bd0495bc6f40f0c40204eec0dce6e172dad61.json`，prepare 保护报告 `aps-wn-reviewed-prepare-ce4932fdd22462312f850055cb56314042fc7fb70f7d4c8763d06aac2216d719.json`。
+
+新 `aps_wn_reviewed_overlay.py` SHA `c4a852abccd6eff7b472d1930f9c7dbd70a67350a42e3d243b160c93f33ec75f` 从原 aaeb 派生，实际重放原 BagIt/XML、两付费提取、7d 请求/响应/费用、完整旧 final 与 partial，再重新构造 8fdd 和 d775。它只替换目标 1/r2 的 graph/validation 和独立来源元数据；原 provider Fact、source_result_sha、两付费 scope、其他十候选包括 held 均原样保留。原 680/9d5 仍保留旧 context，没有覆盖或伪称已更新。
+
+新 `aps_wn_scoped_case_audit.py` SHA `1d669204d5bc85d05ed97a15753ee6d8b0aa9fd71e3fb97144635db50b21332b` 使用独立 `responses_wn_scoped_claim_reuse/1` 路径：绑定真实新 packet/编译/candidate/row、全部原身份、完整 evidence、98 行、原 coverage 和十五项分母，再核十四项精确历史复用。目标记录依据已证明的十三字段相等、分类撤回和十项原文锚点映射另行构造，理由明确标示派生复用；原 peer 返回作为 originating review 原样嵌入，未改 row ID 冒充新 provider 返回。La indeterminate 和其他十三项旧 correct 一字不改。
+
+该路径明确 `provider_generated=false`、new_provider_calls=0、new_independent_votes=0，保留原两 row；十五行指标只是描述性指标，不是十五次独立审核或专家 Gold。unknown/null/empty 含义保持，未补条件、推断新独立样品身份或宣称全文召回/图像/SI 已验收。真实 reviewer 对 method/schema/marker 进行专门一致性检查，并走独立重建 verifier，不能落入通用 `audit` 字段的信任分支；伪造 proof 布尔值不构成准入。
+
+实际 staging 入口 `aps_ner_wn_reviewed_stage.py` SHA `c005fcbea1598f1753ed5170beb6e54e10cc5833deee2d5db40ab4bcbe2a5fa5` 核完整新 manifest/transform，通过真正 repair→reader→连续窗口→sheet→audit input，再 compose 并调用真实 `_reviewer` 独立重建和核对。96 个实际当前 ingestion 模块均在 729871 manifest 内。付费公共入口对这个新案例仍在 request/reserve 前真实拒绝。唯一新增 row 为 **575b3a5c94496310e7101297ac43f877064d6fe26853c4affab5820b73b49454**，新 packet **e1d6fb1533440165301754b3c6993fcb8c02e38b6251384feed71f3dd0334e73**、capsule **5e6e085ea94d6c72118d656384a0ea6afc2158c0aa3d3dd641bfbec4a240afcc**。
+
+不可变 stage 报告 `aps-wn-reviewed-stage-eb058882cbc9ac2f8bf667bef10aed84e5607934dd955bcfc2915335b9139558.json`；私有目录 `reports/wn-reviewed-staging/f7174949c7a237b3733b972267b3fe23e4469bf2c73e71b9a9a0100735210e61/` 保存完整 sheet/source/reuse/manifest/decision/已验证 reviewer provenance。sheet SHA `c1b7c7cf7fc314fab314ced106ab0f062462d88e542574437ac2da0ca58ca6f6`，source `55dac74de1b12027679563a75bc590137f80f1a8f3bf426a6e53f44b9c1309c4`，reuse `2c74206a3f2cff88a8063dd86ec445f4031b816137b7eca130ea4703a5912e7f`，派生 manifest `767faaf0a84b93b4ca819e0265972768272595d4308608f86bb605d8969232c5`，未登记 decision `e44d41659c91199129c9934d3e80fdbcb556952b860dbbcba1fc5fd3cbd3cc86`。私有草案为 **14 correct / 0 incorrect / 1 indeterminate = 93.33%**；报告中的 `new_source_verdict=null` 表示没有新的生产已登记判定，与明确列出的 staged_verdict_counts 分开。没有调用 evaluate_review 为此新表登记 final，也没有生成 accepted handoff，不能把草案比例当生产验收已通过。
+
+22 项新增检查通过，pytest 0.76 秒，覆盖全部未改候选/付费身份、旧 row 误用、源/值/图/原 Fact/锚点/proof 篡改、原 reviewer 的错误 method/schema 拒绝，以及新案例实际付费入口拒绝。测试前 CPU 空闲不足时 guard 等待，恢复准入后才启动，没有改变 DFT 或资源阈值；下列 worker 时长不包含该等待，也不作为端到端吞吐。prepare 10.286484 秒、0.570250 核、195,477,504 B；tests 8.148084 秒、0.512291 核、204,308,480 B；实际 stage 264.941454 秒、0.598852 核、244,056,064 B、节流 98 秒，均无 emergency，父锁释放。
+
+helper `aps-wn-reviewed-run-20261208.py` SHA `7eefb8e340d1410f9b0a2ce11731c8943dfb38b5a7f67ead83c5d1fc659b70cb`；测试文件 SHA `e171016e2ef42812797ee0f1a634e2b1d38e5110420f01608f63ba534cdb5081`。prepare/tests/stage 日志 SHA 分别为 `9f4eca371720311879b7b59572663c887043682dfb33b08d81e672bdad6cce18` / `9e815bcfb75bce0460da54fd7182e810b1e7f0f7c5033b95d1fac664a10fc8f7` / `46b715682bcfae258d33c4e7de9a7e65d764426018b7630c274dd2d03e94b102`，资源回执为 `a08599e872fed64d1e10cfc5d9d9e8d46dee9900e78b3e7bf198e215856ff68c` / `ef80808127b0ad0319c6751ebc99a3a07ce71664710fb048379373dcd5020406` / `e8b94a280d5f83d9a250c57e763ca8bd262da718db2e61122c4de4218ad93e86`。私有报告/helper/logs/staged artifacts 均 0600，原文不进 Git。成功 prepare/tests/stage 不无改动重跑。
+
+保护 496de7 / 扩展历史 300943、原 c232/87e3、current=e59、3520 / $5.143600275、500 篇和 200 原包保持不变。零 API/预留/SQL/传输/删除/激活。下一步针对真正新 729871 完成必要 native 兼容及真实 reviewer/provenance 保留验证，不能借 f84798 的 f7eb/858 续期；随后才准备受限、零模型费用的正式登记和单行队列/运行包切换。普通 audit/扩抽取/SQL 仍受原门槛，不能仅凭草案 93.33% 放行。
 
 ### WN 分类撤回的有限审核断言子集证明
 
