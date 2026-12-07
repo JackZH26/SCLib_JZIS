@@ -1,6 +1,6 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07，WN 来源窗口与实际验收门槛已核对）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。WN 原始 XML 的 67 块、29,157 个独立字符已核实由两原付费窗口连续覆盖；这不等于全文科学召回率或图像/SI 审核完成。新投影已将缺少见证的 bulk 分类撤回为 unresolved，但尚未安装、激活或获新科学判定。真实当前瓶颈是未通过的来源审核及后续验收，不能将每个单 Tc 图故意保留的 incomplete 误当作新下载或抽取故障。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+**当前状态（2026-12-07，未激活运行包的真实历史兼容已验证）**：实查 500 篇已抽取、20 篇预取、27,787 篇 pending，生产运行包仍为 e59，3,520 条全部 settled / $5.143600275，无在途费用预留。状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例仍为 13 correct / 2 indeterminate（86.67%）。新增独立候选 263011（270 文件）通过原 e59 编译器隔离路由，实际重放了 La/Ta 原 capsule、完整当前 final 和 partial resolution；旧编译器 pin 与来源记录未改写。此候选尚未激活，也尚未接入 WN 修订或完成新的 native 兼容验证。WN 原始 XML 的 67 块、29,157 个独立字符连续覆盖已经核实，独立修订撤回无来源见证的 bulk 分类；这些均不等于科学验收、全文召回率或图像/SI 审核。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
 
 ### WN 已付 peer 的有限重复付费拒绝
 
@@ -51,6 +51,18 @@ Tc、压力、onset 判据、粉末样品文字、方法、其他科学字段及
 不可变报告为 runtime `reports/aps-wn-gate-readiness-3a8d0bfa250da994285a2ae2e25d36ff2ee0fb2fe472ac786d54a3c851de6579.json`，包括每个验证入口的文件 SHA、函数 SHA 和行号。真实运行 26.497015 秒，平均 CPU 0.559585 核，峰值 RSS 207,912,960 B，节流 10 秒，无 emergency。helper SHA `ab37bac26f73ba88ce566ec289528062155ae35e2525066b77f17f38e17e36da`；0600 日志 `aps-wn-gate-readiness-prepare-20261207.log` SHA `749bed4b09237948940ec47aa8a1610774e7c605a54ebf70e20a44354a9e6a4c`，资源 SHA `69dfad3b0939c1082a7136934b9ff301ab82e3f65cfca890156b4f74f09b22f6`。本次只读诊断使用既有真实来源验证器，未修改验收或派发逻辑，没有新增或重跑无改动测试；Ruff 通过。保护 496de7、历史 1a94、费用、队列、缓存与生产状态均不变。
 
 下一步进入未激活的 WN 窄修订 packet 验证与防重复付费集成，保留原始 Fact、其他十个候选、全部十五项历史判定及分母；先验证新运行包的历史兼容，再生成新的 review 视图。不能用当前诊断授予来源通过，也不能因为通用 incomplete 而清空 unread、重付原请求或新增全文完整图要求。Production-90 的 selected-result 范围、科学/版本/覆盖门槛与公开读回仍独立执行。
+
+### 新运行包使用真实 e59 编译器验证历史
+
+`aps_e59_history_route.py`（SHA `1340d13e862c5fed4f8f134449728d1cafaba6d0acb627e8489c042c799a240a`，policy `aps-e59-frozen-capsule-history-route/1`）解决新增 repair 路由会使旧 La/Ta capsule 编译器身份不匹配的问题。它只接受两个固定的当前历史 packet/capsule，不支持任意旧版本或新科学结果。入口核原 e59 的 269 文件，再在独立 Python 包名下加载原始文件字节；每次加载重新检查原 SHA，不使用 pyc、不替换当前 ingestion 模块或 sys.path。验证结束或异常时清理独立命名空间，重入与未知模块直接拒绝。调用的是原 e59 的 `verify_packet` 和真实 `compiler_identity`，不是将新编译器伪装为旧版本。
+
+冻结准备器 `aps_ner_prepare_e59_history_release.py` SHA `7a3c2d839e5ee22e1a3265169fdd7e1907070ef59ed9c76ba0be41c3a92466c7` 产生候选 `263011f4600cfc4f23e61086039952a526b1006508ba04fb961c987f1e1dcceb`，270 文件，仅增加上述模块并修改 `aps_candidate_repair.py` 的两个固定 capsule 分支。aps_review、原 La/Ta capsule、partial/reuse 逻辑和所有旧 release 均保留。准备回执 `aps-e59-history-prepare-f2cb63644a927cae4aec3cee9308fef9988ca7156d9dcc375a27284e1b7b3a4c.json` 指向原候选报告 `aps-e59-history-router-candidate-076baaa6dc281ce906b4d6ee8a7fff244fbb6f0d70c481273f7e25103589320b.json`；候选报告的 compatibility=false 表示其生成时尚未验证，未覆盖该历史状态。
+
+后续 `aps_ner_e59_history_compatibility.py`（SHA `93d6bc2c86a31391172d2c2cac0a9e408e273f0cb5cab6ea62d644742c17cbb5`）在这个新候选实际运行，确认新 repair 的真实身份不同于 e59，再通过已接入的 repair 入口重放 La 两窗（含原空第二窗）及 Ta 一窗。随后以新运行包的真实 `aps_case_reuse.prior_source` 和 `partial.resolution_record` 重建当前完整审核；98 行、15 案例、13 correct / 2 indeterminate、d634 来源、c232 decision、ca08 evaluation 与 87e3 resolution 均逐一相同。83 个实际当前 ingestion 模块全部来自新候选且匹配 manifest；原 capsule 的旧编译器 pin 始终保留。独立真实来源报告为 `aps-e59-history-compatibility-c873b62ecbcbc85169a20ac62ef8074b93c4af41dc494134a71b480a0d7665ee.json`。这证明该特定候选的历史兼容，不是未来所有运行包或 native/SQL 的通行证。
+
+16 项新增检查通过，pytest 7.79 秒；guard 12.238496 秒、平均 CPU 0.537980 核、峰值 RSS 190,316,544 B。冻结 prepare 为 8.707423 秒、0.564855 核、155,385,856 B；真实新运行包兼容重放 43.861141 秒、0.593023 核、201,916,416 B，节流 16 秒，无 emergency。helper `aps-e59-history-run-20261207.py` SHA `078a8f1bfa0887a29b12bb4a33adb495b9271b9eeb05e754213e921787001a46`；全部日志/资源权限 0600。tests/prepare/compatibility 日志 SHA 分别为 `6a8b76f3fa6c651711d210405a2e95529a09f7654df0bbc09b015ed3acd59ce0` / `a6c8c55adc131b305d80e0efea1ca3662f35c60f59305ec86b93d8deefc038d5` / `d6b66d63d15ff368c66a876ff16a5d1e8817c8043dc09612ed28c7b795165e4a`；资源 SHA 分别为 `0ffb45a5b3e7626a7d662b5fda3901868d55e16ff1814c0c338e393a81e75d2e` / `90feaa45240fda7ddbc9f376981d4520ae248a79e92362601b4f777aeb7b9fc9` / `d9e0b573bc592f4c39835eaa3557db4b109b7831104bd902281bd569a16a5407`。成功检查、prepare 和兼容重放不无改动重跑。
+
+完整生产保护 496de7、历史 1a94、缓存、队列、3,520 行账本与 $5.143600275 前后不变，零 API/费用预留/SQL/传输/删除/激活/发布。本组件没有接入 WN graph、没有新 review 视图，也没有授予 peer correct 或付款权限。下一步可在此候选基础上接入有原始 Fact/两 paid window 见证的 WN 窄修订及拒付约束，并对那个新版本再做真实历史与 source/native 兼容；其他十个候选、十五项分母和旧 positive/negative 均继续保留。
 
 **历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
