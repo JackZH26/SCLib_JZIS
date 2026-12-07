@@ -1,6 +1,20 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08，WN 新审核版本原生兼容完成）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活的 729871 已通过自己的真实 native/source 和明确派生审核来源验证，精确 release/worker 配对及 fresh 内存封装核验完成。私有未登记审核仍为 14 correct / 1 indeterminate，含一项披露的既有审核派生复用，不是新模型返回或独立投票。生产仍 13 correct / 2 indeterminate（86.67%），尚未正式登记、激活、SQL 入库或发布。完整链路 40–60 篇/小时尚未达到。
+**当前状态（2026-12-08，WN 零费用登记预检完成）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。729871 的真实 native/source 兼容已完成；本轮新登记准备器实际重建完整新审核及派生来源，并确认旧 87e3 partial resolution 仅适用原 packet，真实入口拒绝将其转授 e1d6。单行 477 切换计划已固定，但尚须将新完整审核与保留的旧 partial 历史通过独立后继验收记录接通，因此没有正式登记、切换队列或激活。草案仍 14 correct / 1 indeterminate；生产仍 13 correct / 2 indeterminate（86.67%）。未 SQL 入库或发布，完整链路 40–60 篇/小时尚未达到。
+
+### 2026-12-08：正式登记前核实完整新审核与旧 partial 的精确范围边界
+
+新增 `aps_ner_wn_registration_prepare.py`（SHA `60ecae210f8b8bc56119be7df79c3aa824e34107cc1ad30e5ec91573661adf79`）不是执行器，不创建 final/handoff、不改 queue/current。它核此前真实 a8bfb / 17506 的新运行包兼容证明、当前完整账本和受保护快照，在 729871 真正重放 `_sheet` 与连续窗口、`_audit_input`、scoped `compose`，自行重建 decision，再经真实 `_reviewer` 重建和验证。得到原 c1b7/55dac sheet/input、767f manifest、e44d decision、d57b provenance；全部十五项及 La 未定保留，仍无新模型调用或独立投票。
+
+预检的实际控制流发现必须明确的历史范围：旧 `aps_partial_case_audit.resolved(root, batch, old_packets)` 通过，而传入仅 WN 从 aaeb 改为 e1d6 的新完整 packet map 后，真实入口按预期拒绝 `aps_partial_case_audit_resolved_packet_scope_changed`。这是 87e3 对原 e705 范围的正确保护，不是旧 paid 回执损坏、余额不足或新的生产故障。现有 campaign 的 audit/worker 先调用 incomplete replay；不能只改队列再假定完整链路已经兼容，也不能删该 guard、覆盖原 87e3/resolved-current、把草案当作 final，或只改身份 hash 伪称兼容。
+
+独立报告 `aps-wn-registration-preparation-68485a147165741c692baa07c61cc3705a13bedba8d4837fe9834ce97abf6749.json`。固定受保护快照 SHA `75565579717a08a3ca630bb4bfa269efc7c0a75c0f84428f7c3dab6fa6ba4a91`；只提出 ordinal 477 的 packet_path 替换，其余 28,306 行及所有状态原样。原 queue SHA cc377a...，计划 queue SHA `68af2ec9e96389abcdef15a5dcd6e37b348680c9a57b47e499b8bc89c8ef7485`。完整快照、原账本、独立重建 decision 保存于 `reports/wn-registration-preparation/68485a147165741c692baa07c61cc3705a13bedba8d4837fe9834ce97abf6749/`。报告 `activation_ready=false` / `execution_authorized=false` 表示后继验收入口尚未实现，**不是要求用户再次授权全文、key 或已允许的工作**。
+
+零费用检查直接核全部 3,520 条 settled / 5,143,600,275 nano、零 campaign hold、每日 $40/阶段 $25/累计 $400 与期限不变；本地日期当日账本消费为 0，下一步模型费用和预留均为 0，不借用付费预检的正 worst 值或声称账户余额。真实 cache inventory 含 SI/partial/reservation 为 200 DOI，Mac空闲 255.12 GiB；没有远程传输或 VPS 状态变动，不将此当未来准入。
+
+22 项新增边界检查通过（pytest 1.02 秒）。受单父锁和原资源 guard 监督，tests 8.368579 秒 / 0.563432 核 / 188219392 B；真实 prepare 202.965179 秒 / 0.598493 核 / 271253504 B，均 exit 0、无 emergency。完整 helper、日志、资源、快照/账本/decision/代码 SHA 与 0600 权限见 `aps-wn-registration-artifacts-66c0e68e24e067ab844201168b14866cee1d7c7d12b2223b946a129fdf695fc3.json`。保护回执 68b61f... 核 496de7/300943、e59、费用、全部 queue、原 final/partial/resolved-current 与 cache journal 均不变。成功 checks/prepare 不无改动重跑。
+
+下一具体工作应将**有界的完整新审核后继验收入口与一次性零费用登记执行器一并实现**，再统一冻结和验证需要改变的运行包，减少孤立包装反复。旧 partial resolver 保持原范围；只有新正式 final/evaluation 与全部新来源、明确派生 provenance 独立核验后，才能追加关联旧 87e3 与新完整审核的后继记录，让 controller 在该确切新 packet map 下使用新审核。未知/缺失/伪造新 final 或改动其他论文必须继续拒绝。保留全部原历史与十五项分母，现有 e1d6/c1b7 科学输入不因调度衔接再生成或付费。执行前仍须 fresh 源码/来源/预算/锁/资源检查，任何 intent 后失败留 held，不自动重入；完成后才继续余下 500 篇科学/覆盖/身份门槛，不能启动普通 audit、扩抽取或 SQL。
 
 ### 2026-12-08：729871 实际 native/source、审核来源及 fresh 封装验证完成
 
