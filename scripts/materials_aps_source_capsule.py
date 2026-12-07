@@ -27,6 +27,8 @@ RELEASE_WORKERS = {
     "d4e0643c8c446a1c28094f6f85d1a2adbb223236f7685efb281982e537b9073d": WORKER,
     # Ta/accepted VP/plain and revised clbr replay: e27d8063b94c56fc...8e41113d.
     "387017535042ce7d49afbccdb1688350caabb90ae22cdb51e9e4e788049fc939": WORKER,
+    # Real Ta native figures, accepted VP/clbr and joint La/Ta: acdb0e3f...4e0d7a.
+    "ef0cd5376173c3d9dac4c4df091822f20cb5c92bd61d4b07695497b6123f512c": WORKER,
 }
 LIMIT = 32 * 1024**2
 MAX_AGE_SECONDS = 900

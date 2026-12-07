@@ -451,4 +451,20 @@ protected-state 仍为 b581f02e...，缓存日志不变，current 仍 387017，5
 
 最终 prepare 6.12 秒、0.433 核、峰值 129.80 MiB；stage 63.17 秒、0.583 核、峰值 202.11 MiB、throttle 22 秒，无 emergency hold，父锁释放。私有 helper `aps-laniga-context-overlay-run-20261207.py`，成功日志 `aps-laniga-context-overlay-{tests,prepare,stage}-parameters-20261207.log` 各附 resources；stage 日志 SHA `d2b30cdf1fe64a743c54069bba24cd0a47d4c524ffd79faa95aaec0c9a50d1c7`。protected-state b581f02e... 和缓存日志保持，current387017、500 篇、3518 settled、$5.136959800 均不变，零 SQL、传输、删除或发布。
 
-ef0cd 候选未激活，native_compatibility_verified=false，dispatch_authorized=false，没有新科学结论。下一组件是以当前 387017/3518/500 为真实基线，验证 ef0cd 的原生来源兼容，包含既有已接受 Ta/VP/clbr 来源及本次联合新视图；旧兼容入口绑定 d4/3517，不能重跑或只改 pin。既有 overlay 的 compiler 包含路由哈希，须严格重放兼容证据或保留对应原冻结来源 worker，不放宽未知配对拒绝。之后才准备 6 个精确复用、5 个实质变化、4 个未调用的受限审核准入；不能发送上述包含已审案例的三份全量序列化视图来重付。
+该暂存生成时 ef0cd 未激活，native_compatibility_verified=false，dispatch_authorized=false，没有新科学结论。下一组件以当前 387017/3518/500 为真实基线验证 ef0cd 原生来源兼容，包含既有已接受 Ta/VP/clbr 来源及本次联合新视图；旧兼容入口绑定 d4/3517，不能重跑或只改 pin。新压力限定 overlay 的 compiler 包含路由哈希，旧 VP/近似 overlay 是否受影响须按各自实际绑定文件及完整回放核实，不放宽未知配对拒绝。之后才准备 6 个精确复用、5 个实质变化、4 个未调用的受限审核准入；不能发送上述包含已审案例的三份全量序列化视图来重付。
+
+### 2026-12-07：联合 La/Ta 候选的原生来源与 fresh capsule 兼容通过
+
+新增 `aps_ner_laniga_native_compatibility.py` 独立绑定当前 387017、3,518 settled、500 篇和联合暂存 334f4a2c；没有改写或重跑旧 d4/3517 入口。所有来源子进程使用对应冻结运行包、移除 API/数据库配置，并拒绝网络连接和子进程传输；启动前检查相关原包已在本地，不以兼容检查为理由恢复或下载原包。runpy 启动保留冻结 scripts 的优先顺序，避免 W/scripts 覆盖对应运行包模块。
+
+第一阶段报告 `aps-laniga-native-source-compatibility-acdb0e3fbdcd66c5a905de77c6c8a4e7ba3fc7000cd92cc3f2a9ce774c4e0d7a.json`：387017 与 ef0cd 对真实 Ta XML、图像及已接受两行 native 来源的语义均为 `abca9554faa9dfcb7476d191fb64c82c979205559b59e01cdc29340bedf42dbe`，各 76 个已加载来源文件匹配 manifest。VP 9 行 handoff 3c8ee243... 和 clbr 15 行 handoff 301cfcd1... 均在两个运行包下重新核实；VP 原修复 packet 回放语义仍 `c5633699e20d1f113240d47667d72a2018d53f7da3b74aee1f8462aee3a01701`，clbr 近似 packet 仍 `904a54fa56c4ad232937ba0a053d7b50c7369686b8f22d9c9f76f446121096ee`。原 indeterminate 和 retained quarantine 没有改判。
+
+两个运行包重放 La 的两个原付费窗口以及 Ta 的单个原付费窗口，原 packet/完整编译语义逐字段一致；La 原无候选第二窗仍保留。ef0cd 另外独立核对新 La/Ta capsule、全部 9 个相关候选来源行及完整 15-case source input `208f1bbd9938c68b190ccd0db4eeaaf726ada66d912531b6896662a5567ba7f3`；两个来源 replay worker 分别核实 79 / 84 个实际加载文件。新 La packet 的回放语义 `d8a54f9941dfeae39be0f8c2c6ae786b54bc6413628b0ba657ef5d3ab19308ab`，新 Ta 为 `0f28449c0bbb02e3011f397a21217e0ebdf316a7958e02bcc89e3149f14846ae`。
+
+直接检查实际 compiler 绑定发现，旧 VP suffix 与 clbr approximation overlay **没有绑定 candidate_repair/review 路由文件**，其绑定模块在 ef0cd 中均保持不变，完整真实回放也已通过。因此无需放宽旧 capsule 验证，也没有发生假设中的旧 packet 拒绝。需要重建 compiler capsule 的是新增压力限定模块，已在 334f 暂存中按原来源推导完成；两类不能混同。
+
+上述来源证明通过后，`materials_aps_source_capsule.py` 才加入 ef0cd 与既有独立 worker `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e` 的第五个明确配对，其他四个配对及未知配对拒绝均保留。随后重新启动两个真实来源 worker，完成 fresh capsule build/validate 往返，报告 `aps-laniga-native-source-compatibility-73a0c946e252e89d5388823dc8c7b52a0ec679866e5613538f9638ec814cf7d6.json`。两边来源仍相同；没有保存可转交 capsule 或续期旧时间戳，正式 SQL 前仍必须在 900 秒内重新验证真实来源。
+
+25 项新兼容边界检查通过（0.21 秒）；扩展为第五个明确配对后，77 项 capsule 身份/来源/时效/范围检查通过（6.83 秒），5 项 owned SQL 测试未运行。第一阶段 worker 193.18 秒、平均 0.598 核、峰值 314.55 MiB、throttle 68 秒；fresh capsule 阶段 109.26 秒、0.597 核、314.80 MiB、throttle 38 秒；均首次成功，无 emergency hold，父锁已释放。私有 helper `reports/aps-laniga-native-run-20261207.py`，source 日志 SHA `87a4433ba9d82b4301332248aad771a8196d9bfc6361854d226a143c05ece02f`，所有测试/source/capsule 日志及资源回执保持 0600。
+
+两阶段 protected-state 都为 b581f02e...，缓存日志不变。current 仍 387017，ef0cd 未激活；500 篇、3,518 settled、$5.136959800、所有审核判定与队列保持。零模型请求、SQL、原包传输或删除。旧 334f 暂存报告的 native_compatibility_verified=false 保留生成时事实，以上两份独立证据记录后续兼容通过。下一组件是绑定该暂存与两份兼容证明的 partial-history 审核准入：6 个精确有效历史（含 1 个 indeterminate）保留，5 个真实变化和 4 个未调用案例独立核新请求与预算；不重跑原 a7ba74，不把原 raw correct 升为通过，也不向包含已审案例的三份全量序列化预览付费。
