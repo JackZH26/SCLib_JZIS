@@ -1,6 +1,28 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-08 01:29，WN 完整审核后继登记已完成）**：一次性零模型费用事务 22a772... 已 complete，生产运行包已从 e59 切换为 de976389...。只有 ordinal 477 的 packet_path 从 aaeb 改为 e1d6，其余 28,306 行与所有队列状态不变。WN 所在批次已正式登记 **14 correct / 0 incorrect / 1 indeterminate，14/15 = 93.33%**，产生 14 条 accepted 私有交接记录、84 条 quarantined；全部原 negative、十五项分母、旧 final 与 87e3 partial resolution 保留。该新增判定是明确披露的有限来源断言复用，零新增模型调用、零独立投票，不能视为专家 Gold 或全文召回结论。仍为 500 篇已抽取、20 篇预取、27,787 篇 pending；3,520 条全部 settled / $5.143600275。整 500 的来源/科学/覆盖验收仍未完成，未 SQL 入库或发布，完整链路 40–60 篇/小时尚未达到。
+**当前状态（2026-12-08 02:10，整 500 验收清单与新 100 覆盖预检完成）**：生产仍为 de976389 / 500 篇抽取、20 篇预取、27,787 篇 pending；3520 settled / $5.143600275，没有新模型调用、费用预留或生产状态变更。整 500 的 29 批审核记录已核为 25 批通过来源门槛、1 批完成但隔离、3 批无可审候选而需覆盖；累计 148 条来源 accepted / 628 条 quarantined。这是候选行状态，不是 148 篇论文通过完整验收；未 SQL 入库、未发布，完整链路 40–60 篇/小时仍未达标。
+
+### 2026-12-08：修复保留隔离记录的覆盖重放，并消除逐文件容量扫描
+
+新增 aps_ner_acceptance_matrix.py 汇总当前真实 final/evaluation/handoff 与完整队列，核 500 篇、29 批及窗口的 25,000 字符上界。前 400 篇采用原 4d399a 检查点及逐项未变的文件/队列绑定，没有恢复已按授权清理的 Mac 原包或伪称重新阅读全文。矩阵 **8aaa361aa964e26262d32607853b7498befc769b37c3c1637c24b3bce90550da** 保存于 reports/aps-phase500-acceptance-matrix-同SHA.json。来源判定累计 157 correct / 1 incorrect / 6 indeterminate，仅作清单核对，不能用总平均掩盖 4a0c 的 6c1i1u / 75%，也不能删未定项抬分。无可审候选、已审但隔离、来源通过、覆盖、科学/身份、Production-90 准入分别保留。
+
+首轮覆盖预检拒绝 coverage_source_review_replay_changed。只记录真实调用结果、不替换返回值的诊断确认：clbr 批原 sheet 含一条 retained_source_quarantines，旧 coverage preparer 调用 _sheet 时遗漏该参数，重放仅缺这个顶层字段。另核实 4a0c 的 review-current 仍为较早的 limit=50 preparation，audit-current 已是完整 limit=None final。诊断 **faded7f1d3046ed3cd9ee4dd2ce563330d86cf35939b394caf9057d6d9fd449b** 保留全部调用；其中 VP 的嵌套旧范围调用不等于最终重放失败。没有删除原 negative/indeterminate 来获得相等。
+
+新离线适配器 aps_ner_coverage_final_scope.py 选择真实当前 final，验证 decision/evaluation/pointer，再按真实 evaluate_review 的参数方式传递保留隔离记录；未知 context 或任何重放差异仍拒绝。原 paid-return、scope、原文范围与 held Fact 推导循环保持原样，AST 对照检查通过；不改变冻结 de976 或旧付费请求，不创建新的来源判定。空批仍不接受，失败批仍隔离，KV3Sb5 未定项和 WN/La 旧历史完整保留。
+
+实际新 100 篇来源重放和全账本去重通过，形成 **300 个诊断案例：192 held_candidate + 108 no_target_window**；按现有 packing 得到 369 个请求。其中 365 个不触发保护门槛；WN 的 2 个原始案例分成 4 个请求，仍由原 paid-source guard 拒绝并明确延后。全 source、所有分片及延后项均保留，没有剔除案例或假造模型 indeterminate。365 个请求的保守费用上界为 **$6.211165750**，这是计划最坏值，未消费、未预留，也不是账户余额。预检 execution_ready=false；下一组件必须实现完整输入下的有界执行/部分完成核验，不能直接调用全量 coverage CLI 或取消 WN guard。
+
+历史核查覆盖当前全部 3520 条账本、93,389,832 字节的真实 campaign 请求，逐义比较 2263 个旧 coverage 请求的相同窗口/诊断断言，另核全部请求字节；无相同请求或相同窗口诊断重复。两个历史 synthetic probe 未保留请求体的限制如实披露，未补造或任意豁免。该去重不声称证明所有不同科学问题等价。
+
+还定位到实际耗时瓶颈：私有报告每写一个 JSON 都单独申请容量预留，反复扫描整个 APS 目录。02:04 对**本任务 worker** 的一秒采样和其容量锁确认耗时集中在目录遍历；没有采样或干预 DFT。旧写法运行 612.740343 秒后仅落盘 115/369 个分片，遂有意终止该零 API worker（exit -15，无 emergency），保留完整 source/history/requests 与 120 个已写文件；目录 phase500-acceptance-coverage/ece9a606... 不视为完成。
+
+现在整组 375 个报告/分片只申请一次容量预留，逐文件仍检查实际磁盘底线、预留额度、目录范围与不可变字节，最终报告最后写入。5 项真实临时文件系统检查确认一次扫描、原件不能覆盖、项目容量拒绝、越界拒绝、写入时磁盘下降仍拒绝。没有关闭容量检查或放宽阈值。新完整准备与全部落盘 **129.308001 秒**、平均 **0.597652 核**、峰值 **359186432 B（342.547 MiB）**，exit 0 / 无 emergency；旧 612 秒为中止的部分写入，不能冒充完整前后端到端吞吐对照。
+
+正式零费用预检报告 **84cf33bdb83010b8587ddafcc89d67c3d945f851910abdd74280e27a69367b62**，source **173af715fa051ea6a6d457f35dc0ca000dca3ef30dd38988b6f6609e51c29623**、requests **e5875914c355bb95fed76586ed54ccb90b389724c9882d152168e324673fe627**、history **2072eb64e1064fb918706a3756f12c260d13ce2e2a9a4f4e7a59a83250821fa0**。五个基础文件与中止前的版本逐字相同，369 个分片全部核 SHA，改变的是报告写入方式。10 项矩阵检查、8 项新 final/隔离重放检查、5 项容量写入检查通过；原先成功检查未无改动重跑。8 项检查中首次仅函数原始文本末尾换行的测试读取方式不一致，修正取原字节后全通过，失败日志仍保留。
+
+所有代码/helper、诊断、失败/成功日志、资源、私有原件和 375 个成品的 SHA/权限见 **aps-acceptance-coverage-artifacts-cd05aaa3e8de6387173905538c45e88ebb1c3ab78e823f2e17a684bb3755d76a.json**。两次完整保护快照一致；生产 queue68af / ledger09d286、active de976、全部原审核/负面、200 原包不变；父锁已释放，02:10 Mac 空闲 254.61 GiB。没有新模型调用、预算预留、论文传输/删除、生产 SQL 或发布。新代码和私有预检不等于生产激活或 ProductionAdmission。
+
+**前次状态（2026-12-08 01:29，WN 完整审核后继登记已完成）**：一次性零模型费用事务 22a772... 已 complete，生产运行包已从 e59 切换为 de976389...。只有 ordinal 477 的 packet_path 从 aaeb 改为 e1d6，其余 28,306 行与所有队列状态不变。WN 所在批次已正式登记 **14 correct / 0 incorrect / 1 indeterminate，14/15 = 93.33%**，产生 14 条 accepted 私有交接记录、84 条 quarantined；全部原 negative、十五项分母、旧 final 与 87e3 partial resolution 保留。该新增判定是明确披露的有限来源断言复用，零新增模型调用、零独立投票，不能视为专家 Gold 或全文召回结论。仍为 500 篇已抽取、20 篇预取、27,787 篇 pending；3,520 条全部 settled / $5.143600275。整 500 的来源/科学/覆盖验收仍未完成，未 SQL 入库或发布，完整链路 40–60 篇/小时尚未达到。
 
 ### 2026-12-08：完整新审核、保留历史与单行队列切换已通过真实控制器验证
 
