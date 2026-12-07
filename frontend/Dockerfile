@@ -38,6 +38,7 @@ ENV NODE_ENV=production \
     NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH \
     NEXT_PUBLIC_GIT_SHA=$GIT_SHA \
     GIT_SHA=$GIT_SHA \
+    FONTCONFIG_FILE=/app/fontconfig/fonts.conf \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 # Refresh the small Alpine runtime to fixed repository packages, then remove
@@ -54,11 +55,15 @@ RUN apk upgrade --no-cache \
       /usr/local/bin/yarnpkg
 RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/fontconfig ./fontconfig
 # Content and its build script must survive the standalone image boundary.
 COPY --from=builder /app/content/scwiki ./content/scwiki
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 USER nextjs
+# Exercise the final Linux renderer as its runtime user. A successful PNG
+# encode alone does not detect missing fonts: every label can become a box.
+RUN node scripts/check-timeline-fonts.mjs
 EXPOSE 3000
 CMD ["node", "server.js"]
