@@ -1,10 +1,10 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07 12:51，UTC+8）**：压力叠加候选运行包的真实 native 来源兼容验证已完成。生产仍使用 `1ac1793e99d982cc6948689fcbd9607d880a59afcf243880217a6a0e873e51d9`，`d4e0643c8c446a1c28094f6f85d1a2adbb223236f7685efb281982e537b9073d` 尚未激活。累计仍为 500 篇已提取，最近 100 篇抽取段 58.51 篇/小时；完整来源审核与覆盖诊断未完成，完整链路速度尚未达标。控制状态为 `awaiting_incomplete_source_resolution`，理论账本 3,516 条全部已结算、合计 $5.133596075。
+**当前状态（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
-真实重放证明：两个冻结运行包下，已接受 Ta 原文/图像/handoff 的完整语义一致；VP 原方法修复也一致，新压力叠加回放与先前暂存候选完全一致。先取得真实来源证明，再仅扩展明确的运行包/独立 source worker 配对；随后重新运行 fresh worker 验证 native capsule。9 项兼容边界测试及 47 项 capsule 身份、时效和来源范围测试通过，未运行无改动 owned PostgreSQL 测试。此次无模型请求、SQL、原包传输或删除，没有保存可转交 capsule。
+生产运行包已由 1ac 切到已完成真实 native 来源兼容验证的 `d4e0643c8c446a1c28094f6f85d1a2adbb223236f7685efb281982e537b9073d`，262 文件均保留冻结身份。新受限事务只替换 ordinal 415 的 packet 和本批 review/audit 指针，新增独立压力应用记录，旧方法修复、旧 8/9 负面及旧 400 篇全部证据保留。37 项边界测试通过；受监督执行 171.67 秒、平均 CPU 0.595 核、峰值 RSS 212.05 MiB，无 emergency hold。没有原包传输或删除，也未写入网站数据库。
 
-本地仍为 200 个 APS 原包、预取 20 篇，磁盘约 260 GiB 是实测快照而非永久保证。原 8/9 负面结论保持，只有变化 r3 的一次新审核已暂存，保守费用上界 $0.013457750，尚未调用。下一组件是绑定当前 500 篇/3,516 条账本、此次兼容证明与原暂存身份的新受限应用/审核事务；旧一次性恢复及通用 apply_plan 不适用。下文历史状态由本段及后续记录取代。
+累计仍为 **500 篇已抽取**，后续预取 20 篇、本地原包 200 篇；最近 100 篇抽取段 58.51 篇/小时。控制状态仍为 `awaiting_incomplete_source_resolution`，其他批次的质量问题、一个不完整审核批次及覆盖诊断未解决，完整链路速度尚未达标，未上线。下一组件先回原文核实 ordinal 481 / DOI `10.1103/clbr-64nf` 的 `around 28.0 GPa` 限定词及对应测量，再准备有来源证据的窄修复；不能仅按审核理由改数值或重付原请求。此次一次性事务已经结束，禁止重复执行。
 
 2026-12-06，用户要求复盘并优化实际论文吞吐。范围为 28,307 篇 APS 全文；保持 VPS 首次归档、Mac 分批处理、key-03、每日 $40 / 累计 $400、阶段 $25、低资源约束及本地最多 200 篇原包。
 
@@ -262,3 +262,21 @@ Mac 磁盘恢复至约 260 GiB 后，原 resource guard 完成连续 300 秒健�
 修正后的来源阶段：9 项测试通过，worker 124.26 秒，平均 CPU 0.598 核，峰值 RSS 313.02 MiB。加入明确配对后的 capsule 阶段：47 项纯测试通过、5 项 owned SQL 测试未运行，worker 107.43 秒，平均 CPU 0.597 核，峰值 RSS 313.30 MiB。两个成功 worker 均无 emergency hold；日志分别为 `aps-pressure-native-source-check-fixed-20261207.log` 与 `aps-pressure-native-capsule-check-20261207.log`，各自附资源回执。
 
 生产 current、控制、队列、所有原审核、隔离、旧 400 repair、原 500 计时起点、费用和缓存日志均未改变。两份成功报告的 before-state SHA 都是 `33ceda6071a97374307f3b49697b4d392cff8eba35e59f59dfc2c31d8929be21`。下一步只准备新的有限事务：精确应用压力叠加并为新 job `daa73e88df787f7d048a2176c1fcbb6442698eb6e27a0a9afc4e9182b766868b` 重新核预算、资源和未尝试状态，保留 8 个复用案例和全部原负面。此次兼容完成不等于新科学验收、数据库入库、发布或完整吞吐达标。
+
+### 2026-12-07 13:09 UTC+8：VP 压力应用与单案例审核成功
+
+新增 `aps_ner_pressure_audit_transaction.py` 绑定原 f11b88a6 暂存、470e2f4b 来源回放、7a26287b fresh capsule 兼容证明，以及 1ac / 500 篇 / 3,516 条账本基线。计划和执行前均真实重建完整 context-4、sample_limit=None 的 sheet，验证原 8 个案例和 1 个变化案例、旧负面、精确 request/chunk/job 身份、key-03、每日 $40 / 阶段 $25 / 永久 $400、两端空间、原包上限及孤立 attempt。实际预留和结算继续使用冻结预算模块的原子准入。模型请求无自动重试，固定 stage 目录只允许一个 intent，部分失败会 held，不会通过新时间戳重开一次操作。
+
+37 项纯测试覆盖当前基线漂移、旧费用更改、新请求增多、错误来源范围、队列非 packet 字段变更、每个有副作用阶段中断后不重复、以及真实单次 dispatch 和升档计数。准备阶段 59.44 秒，平均 CPU 0.595 核、峰值 RSS 196.11 MiB，未调用模型。计划 `aps-pressure-audit-plan-73b610851f10edfb806f1b2ccd50621332e39fb4c82aef4ac7ed18aab5ab1a80.json`，程序 SHA `53d245ad6c967f0c20c8562f733b9841a787a46d6ede5c0bed5ac0ec82cb45e6`。
+
+执行前再次核对完整计划，再按顺序留下 intent / activated / applied / complete。事务目录是 `state/campaign/pressure-audit-transactions/f11b88a6d0a42dfa3216fb4c741680f8523a3041af55dd4d43ac41206cae372b`。生产 current 仅切换符号链接到 d4，原冻结包未重写；ordinal 415 仅 packet_path 从 46836cc8... 改到 51b08849...。新增 `state/campaign/pressure-repair-current/<VP batch>.json`，旧 `staged-repair-current` 方法修复及全局旧 400 repair 不变。
+
+唯一真实请求 job `daa73e88df787f7d048a2176c1fcbb6442698eb6e27a0a9afc4e9182b766868b` 已调用并 settled，HTTP 200 / 14.73 秒，新增理论费用 **1,970,550 纳美元 = $0.001970550**，低于保守预留 $0.013457750。原 3,516 行逐字段哈希不变，新增仅此 job。原 source-input、request 与 chunk 身份完全符合先前暂存，不能再把该 job 当成未调用。
+
+新完整 sheet `ab99c899dcfc969abe048fbb2bebb066317669cf4236447e097dcdd20836783d`，decision `af465b2eb8c46e6d625414fe6ec4fa1fc0a337f7e48795d1806eb62cca215ede`，composite/2 的 9/9 correct 已从真实来源和已结算返回再次重放。私有 handoff 为 `imports/reviewed-handoffs/3c8ee243181b66439dfa6d7ebb6312e2fae489034b4b11415e0120075f2e1f9b.json`。旧 8/9 sheet/decision/response 保留，不改写历史负面。
+
+执行报告 `aps-pressure-audit-execution-73b610851f10edfb806f1b2ccd50621332e39fb4c82aef4ac7ed18aab5ab1a80.json`，报告语义 SHA `afefb7cdd3e752059655869a232215465894878833410d22ccd40389cf60d46e`。执行 worker 171.67 秒，平均 CPU 0.595 核、峰值 RSS 212.05 MiB、CPU throttle 50 秒，无 emergency hold。日志 `aps-pressure-audit-execute-20261207.log` SHA `a3a0b365644348e362f5930453c2759e5f0d21ed15511d80745251ea70dd8a62`；准备日志 SHA `55c0416a9f872689270c22d8e77c774c8dcf7bd041f5b3be73a76f3d4a4ec4c1`；各自附 `.log.resources.json`。
+
+结束后 controller lock 已释放。旧 400 证明、原 500 计时起点、其他 28,306 个队列行、全部未选审核和缓存日志保持不变；原包仍 200、预取 20，没有原包传输或删除。其他批次维持 75%、87.5%、3/3 已通过及一篇 no-eligible；不完整批仍有 6 个未完成案例，原 foreign-anchor 失败不重试。整体科学验收、覆盖诊断、native 数据库入库与发布仍未完成，因此完整吞吐仍为空值。
+
+下一项源限定词核实选定 DOI `10.1103/clbr-64nf` / ordinal 481 / batch 532b06b6... 的 r3，现有负面 row `db67c5b5e3e3be8e0bb1a7fa1323e545d77921689b233588be24fbce1448ec75`、candidate `fc0840f4aa6a677fad90fa33b6cec69085724d04183d5c81fbc9e7ec516e9782`。来源审核指出 `around 28.0 GPa` 被编码为 exact/non-approximate；应先重放原文、付费范围与整条候选，再考虑单独有证据的近似限定修复。该批 KV3Sb5 归属 indeterminate 仍保留，不能通过改枚举或删除负面抬高通过率。
