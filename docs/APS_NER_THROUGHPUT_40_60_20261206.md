@@ -2,6 +2,20 @@
 
 **当前状态（2026-12-07，WN 候选的真实 source/native 兼容已验证）**：生产仍为 e59，500 篇已抽取、20 篇预取、27,787 篇 pending，3,520 条全部 settled / $5.143600275，无在途费用。未激活候选 f84798 已在实际 native worker 中保留 Ta 两项原图像及来源限定，真实重放 VP 9 项、clbr 15 项已接受来源；原 WN 修订 packet、11 候选和新 review 视图通过来源入口，35 个保留 handoff 均未接受该修订，实际 staging/native 入口拒绝其缺失的验收引用。原 14 项精确复用、1 项改变案例待判，没有新的科学 verdict。明确 f84798/worker 配对仅在新来源证明通过后加入本 checkout，并完成新鲜内存 capsule 往返；没有激活、SQL 或可转交 capsule。生产来源审核仍为 13 correct / 2 indeterminate（86.67%），整阶段尚未验收、入库或发布，完整链路 40–60 篇/小时尚未达到。各历史阶段的原状态与证据保留在下文。
 
+### WN 新目标的审核范围与测量语境保留
+
+对新目标与已付 peer 的实际 `core_to_verify`、原始 b19/b56 及已付 7d 审核理由作了逐字段核对。当前两项差异不是可以直接忽略的字符串：目标的 measurement_context_raw 为 `at 81 GPa`，peer 保留 Van der Pauw/DAC 方法语境；另有 sample_form 的 unresolved/bulk 差异。既有字段契约要求按结构化条件与 measurement_context_raw 的并集审核，并禁止仅从 anchors 悄悄补条件。本次没有另行断言某种几何必然是所有测量的必要条件，也没有把两段描述自动解释为相同科学身份，因此当前 exact-case reuse 仍不成立。
+
+`aps_ner_wn_review_scope.py` SHA `90cd6fd699200dd826f2d1b4f8b02e5c96d7286888ee3efa023e1cd109e3edc1` 生成一个独立、未安装的来源修订提案：protocol.details_raw 使用原 b19 `[1520,1618)` 的完整原词 `using the Van der Pauw method, based on a diamond anvil cell (DAC) made of nonmagnetic Be-Cu alloy`，追加同一片段的 `/details_raw` 见证及限制说明。该片段位于原 paid window 0，真实 job/scope 保持原身份；它被已付 peer 审核的 b19 anchor 完整包含。旧目标的 `at 81 GPa` 在既有 pressure.basis_raw 和结构化压力中保留，没有增删或重解释压力、Tc、onset 判据、粉末样品及任何其他科学字段。原 Fact、graph、全部 evidence 和旧判定保留；没有扩展原 window 1，processed/unread 仍为 11/56、outcome=incomplete、generic valid=false。
+
+新提案与已付 peer 的 core 仅剩 sample_form：peer 为 bulk，新提案保持 unresolved。这只是明确了一个可继续审查的“撤回无支持分类”关系，**仍不是 exact-case reuse，更没有自动转授 correct**。两 row 的身份继续分开，十五项分母与所有旧 negative/indeterminate 不变；提案明确 new_source_verdict=null、automatic_verdict_reuse_authorized=false、dispatch_authorized=false。既有拒付策略仍有效，未调用模型。
+
+受监督实际运行在完整核对的 f84798 277 文件环境中，通过真实 overlay.verify_packet 重放原 XML/两 paid 提取/7d 请求费用/当前 final/partial，再独立重建提案。不可变报告 `aps-wn-review-scope-2f638f577337aa9c830b9c582c86396f6203ecf8f6e577c2066b086aae02d402.json`；proposal SHA `8fdd6e2e239a6dbd10016257cbbd1dc4fa4215dfc839c28a077845c813691fda`，graph SHA `efc1cfb5b533eb500f1e504a976cabeeea219ca47e9fb6bb544519709144dc93`。生产与扩展历史保护回执 `aps-wn-review-scope-protection-c0bfd559cb51018424474aa7f58154774f3c35b055180c039347bc916d32b0df.json` 确认 496de7 / 300943 前后不变。
+
+17 项新增私有来源检查通过，pytest 1.16 秒；guard 8.150953 秒、0.549150 核、185,204,736 B。实际 prepare 47.402135 秒、0.593552 核、238,714,880 B、节流 18 秒，无 emergency。helper `aps-wn-review-scope-run-20261207.py` SHA `317487fd0b58a6a87b0120231a83168164e411117f84d48f7dd1e3f7ab445ebc`；tests/prepare 日志 SHA 为 `15d2a5cb344ce83832e3de18b0ddd3f9580597078ddede1a3783946f059c6e0f` / `0fc8549a745b57479f8bbe627294f8938a32ee392336491324eacc10c7792eb3`，对应 resources SHA 为 `94e7d42238601b6cdf22c5c2bd30f97ac3da80fc8fddaa5c9117aad7ef87a335` / `d9aa5d8eca6c1b15b6892946fb4df579ed3407e1d094464a21d7fcad565e36ec`，所有私有文件 0600。无 API/预留/SQL/传输/删除/queue 或 current 变化，仍 500 篇、$5.143600275、200 原包。
+
+下一步只针对这个已具来源支持的提案验证有限分类撤回能否进入明确披露的审核复用流程，绑定原 peer 的真实已付请求与已检查锚点；不能用宽泛语义相似、默认 bulk 或“少一个字段”作通用放行规则。必须保留原判定并在独立审核记录中说明来源，不能伪装新 provider response；若范围不能严格证明则继续 pending。不要重跑已完成 native 兼容或本提案；也不能在尚未生成和验证相应新 packet/审核身份时直接改生产 verdict。
+
 ### WN 候选的实际 native 兼容与待审拒绝
 
 独立入口 `aps_ner_wn_native_compatibility.py` SHA `64f48bf999169d81731298fcec9b2d464d27695245681f22c51b590b8bc94dc4` 没有修改旧 partial native helper 的 pin 或回执。它核原 e59 269 文件和新 f84798 277 文件，并分别调用原始 `aps_ner_verified_source_worker.py`（SHA `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e`）。两真实 Ta native 行、原图像及来源限制的完整语义 SHA 均保持 `abca9554faa9dfcb7476d191fb64c82c979205559b59e01cdc29340bedf42dbe`；实际加载分别为 77 / 78 个冻结模块，没有替换编译器身份或把旧证明续期。
