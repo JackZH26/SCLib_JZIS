@@ -1,6 +1,8 @@
 # APS NER 40–60 篇/小时优化记录
 
-**当前状态（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
+**当前状态（2026-12-07，WN graph/capsule 组件完成）**：500 篇已抽取、20 篇预取，运行包仍为 e59，3,520 条全部 settled / $5.143600275。部分来源审核缺页已解决，状态为 `awaiting_scientific_and_coverage_acceptance`；最新十五案例为 13 correct / 2 indeterminate（86.67%）。WN 的跨窗口五字段修订现已有独立 graph/capsule 和真实来源、旧 final/partial resolution 回放证明，41 项新增检查通过，但尚未安装、激活或新审。通用 native validator 仍保留十二项既有覆盖/证据问题，不能将本组件当作 native 验收或上线。下一步解决受限来源路由和这些明确证据义务，再做新版兼容；不重发原 paid job。完整链路速度仍未达到 40–60 篇/小时，尚未入库或发布。各历史阶段的原状态与证据保留在下文。
+
+**历史检查点（2026-12-07 13:09，UTC+8）**：VP 压力下界修复已通过新的真实来源审核，整批 9 个合格审核案例由 8/9 提升为 **9/9 correct**；8 个未变案例精确复用，仅 1 个变化案例新审。该批候选来源审核通过，9 行 accepted、其余 32 行仍 quarantined；这不是全文召回率、专家 Gold 或整批论文发布结论。新增理论费用 **$0.001970550**，累计 **3,517 条全部 settled / $5.135566625**，无 hold 或未知费用。
 
 生产运行包已由 1ac 切到已完成真实 native 来源兼容验证的 `d4e0643c8c446a1c28094f6f85d1a2adbb223236f7685efb281982e537b9073d`，262 文件均保留冻结身份。新受限事务只替换 ordinal 415 的 packet 和本批 review/audit 指针，新增独立压力应用记录，旧方法修复、旧 8/9 负面及旧 400 篇全部证据保留。37 项边界测试通过；受监督执行 171.67 秒、平均 CPU 0.595 核、峰值 RSS 212.05 MiB，无 emergency hold。没有原包传输或删除，也未写入网站数据库。
 
@@ -591,3 +593,22 @@ window 0 / r6（row `6afc51377da0e47473cc8bb7bb8eb86ad4c3b33d207e8af89f7b33c2105
 真实 prepare 首次成功：**25.05315 秒、0.58786 核、峰值 207,093,760 B、throttle 8 秒**，无 emergency hold。私有 helper `reports/aps-wn-ownership-proposal-run-20261207.py` SHA `5799b9ceec10888bfb5edd46d65febcbb7c89bea3b54268b9029c48c65f83b60`，仅 tests / collection / prepare，禁止网络与子进程，父锁及低资源 guard 均有效。失败测试日志 SHA `0c99c23d79924613ba62eb3fdef0178969deb114a382cfee7ac6b7e280851330`；成功测试日志 `46896251f16a1cfe5f170dc1ef607d869a49b2f0361c17eb05cde037bb927465`；无 fixture 收集日志 `c44f07002d4c357379403af7035b2d12427380d768b842bce2d1485167d5ceb1`；prepare 日志 `43fc97ad12e7a2e7d05886e965c6fcf5bed24cedc9424c8e22c6565f10b91d4d`、资源回执 `eb2234f3b5bc5b6f6896aba8d4407ea1ee431925b9e62a3aa3d5f70f018f5620`，私有文件均 0600。
 
 **installable / graph_overlay_implemented / dispatch_authorized / scientific_acceptance 均 false。** 这是已验证的来源绑定和字段修订提案，不是新运行版本、新候选图、新独立判定或发布。current e59、3520 settled / $5.143600275、500 篇、队列、缓存以及保护指纹 496de7 / 历史 1a94 均保持；零新 API、费用、预留、SQL、下载、传输、删除或上线。成功 prepare / 57 项检查不无改动重跑。下一步实现该窄范围的独立 graph/capsule 投影和历史回放路由，明确旧 partial resolution 与新 packet 的关系，再真实验证新版 source/native 兼容；不能直接发送本提案、复用旧兼容 pin 或重发原 paid job。
+
+
+### 2026-12-07：WN 独立证据图与 capsule 完成，旧 final 和 partial resolution 真实重放
+
+新增 `aps_wn_cross_window_graph.py`（SHA `d07d2f02c57f3282069597255adf37cf260e7794b18077a1106386a6eaa09a1c`），只接收已验证 b5a3 / d2a8 提案与固定原来源。真实报告 `aps-wn-cross-window-graph-fde751969fe4cec27c9b3292e3a2fc2d9678bd5608aa5c1310671a596b38614b.json`，capsule SHA `59d8c316e6794a3e18dc39a7d2c4077a8ee1d726beced4c58ef10a4c545bd697`，独立 graph SHA `f2cac1f878c654a7a19a18d354791a68692b1aae31b1d1e067507d45de38021d`。原 provider Fact 和原 graph 不改写，也没有生成能被普通 audit 安装的 packet。
+
+图投影仅改变目标 WN window 1 / r2 的 sample label、method、method class 和 definition 的 criterion / raw；经现有 context-4 字段投影恰好对应原提案的五项 core 变化。3.83 K / 81 GPa、所有条件、误差、parameters、sample form、measurement context、结果/样品/状态/方法 ID 及其他数据均保持。五个数值/类别路径之外，明确列出四处 evidence 数组、processed / unread 和 limitation 的必要变化，禁止未列明的图变化。b19 / b56 为新增处理的两个原窗口 0 文本块：原图处理 9 块、未读 58 块；新独立图处理 11 块、未读 56 块。这里的新增处理属于离线跨窗投影，不是扩写原 paid window 1。
+
+新版 sample、method、definition 和 sample ownership 的原文见证由通用验证器解析后逐条再次绑定真实窗口 0 的 job / scope / block SHA / 字符区间，共 17 条新字段见证。概述段不再用作被重新归属的方法和 sample_id 证据，原 evidence 数组完整保留在 capsule 的原 candidate 中。原 Fact 的“未识别 onset 或 zero”限定原样保留；新 graph 将其明确写为原 paid window 1 的历史限制，并记录窗口 0 的 onset 来源解释及尚需新审。没有静默删除原限定，也没有把旧局部输入的缺口继续宣称为全篇现行结论。
+
+完整 native validator 同时作用于原图和新图。原图有 14 项问题，新图有 12 项，后者全部为原有问题，没有新增问题；sample label 与 method 的证据缺口被本组件解决。剩余包括 incomplete extraction、sample target_kind、pressure condition / basis、quantity kind、state/protocol identity、origin/source role 和 details_raw 的字段见证义务。**validation.valid=false 原样保存，不能把“没有新增问题”说成通用 native 验收通过。** 后续需基于真实原文处理这些义务，不能直接清除 hold、伪造 ambient / field / specimen identity 或宣称全文覆盖；不将增加证据绑定当作数值修订。
+
+真实 replay 在原 e59 冻结环境核对全部 manifest 文件后执行：从原 BagIt/XML、两个原 paid job 的七类 artifact、实际结算账本和完整两窗编译重建提案；随后独立回放真实 final 和 `aps_partial_case_audit.resolution_record`，精确重建原 resolution `87e3d0b4...`。原 17ac incomplete 指针及原 final / partial / 旧负面均保持。capsule 保存完整旧 final decision、原 resolution、原 Fact / candidate、十个其他候选 pins 和十四个未变审核案例 pins，分母仍十五；原 WN indeterminate、peer correct、La indeterminate 不转授或删除。这个证明适用于原 e59，`future_runtime_history_route_verified=false`；未来新冻结包不能只换 compiler pin 或借用旧兼容结论。
+
+新增 41 项私有来源检查首次通过（pytest 2.21 秒；guard 8.865869 秒、平均 0.565483 核、峰值 153,518,080 B、throttle 2 秒）。覆盖科学值/归属/样品 form/原 context/图 ID、原与新增处理范围、证据窗口/支付身份、历史限定、old verdict、分母、held 候选、capsule 篡改和伪造可安装/接受标志。真实 prepare 首次成功：32.630125 秒、0.576354 核、峰值 205,635,584 B、throttle 12 秒。缺少私有 fixture 的收集实测 1 skipped / pytest exit 5，runner 验证为预期；这不是 CI 的真实来源验证。三次 guard 均无 emergency hold，父锁释放，成功任务不得无改动重跑。
+
+私有 helper `reports/aps-wn-graph-run-20261207.py` SHA `7b65964d8f7fa7cf7524d981c460e5029ad2bbcac8437f61bd0f82720aaea461`，仅 tests / collection / prepare，禁网络和子进程、不携带 key 或 DB 配置。日志 SHA：tests `c0a9864c5f07e08a1330ee8e771efd8f65537fd547f9b27476f18477a6d2af13`，prepare `4ec76e969877c9306f8ae44099d97d177783c300670229a079fd88a20c54e496`，no-fixture `52af1dab3c92f65a8b0484ca3297d0342145dd1a8dd20051caa315513682647e`。对应 resources SHA 为 `858578ee824d8a2c73763fb0e4382d59442828e166564e649ae88ae3454fe49b` / `7869926f493450c51ad16803979edb8c607e6828a3cc42c634ac1fd243646e41` / `e1fd12c505f004a0b7046afeccf3ca782d20c6db757783ed75b3efc6ed4ecf58`；helper、报告、日志及资源回执均 0600。论文原文没有复制进 Git。
+
+前后 protected `496de7ca...`、完整历史 `1a94df98...`、缓存日志、current e59、3520 / $5.143600275、全部队列/审核状态保持；零 API、费用、预留、SQL、下载、传输、删除或发布。该模块没有接入全局 parser / candidate repair / ordinary audit，没有新 runtime 激活。下一组件是受限来源路由及真实必要字段见证投影，显式保留旧 e59 final / partial resolution 的历史验证路径；之后才准备新 runtime 的真来源兼容与新 case reuse，不直接调度这个 capsule。
