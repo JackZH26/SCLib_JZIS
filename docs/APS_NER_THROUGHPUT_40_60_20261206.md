@@ -542,3 +542,24 @@ e59 额外实际验证 dd5540 的两份新 packet/capsule、九行完整来源�
 77 项新测试首次通过（pytest 6.56 秒；guard 12.25939 秒、0.575459 核、峰值 165,675,008 B、throttle 4 秒）。实际 prepare 首次成功（78.70436 秒、0.596112 核、峰值 265,551,872 B、throttle 24 秒），无 emergency hold，父锁释放。私有 helper `reports/aps-partial-transaction-prepare-run-20261207.py`，测试日志 SHA `1ec7690b017f913030c0f1ec956c1eef0acf9c5311d025f3d2dd5f30c887befb`，prepare 日志 SHA `7982a859292236d7d286ea3e28efae27fc7d7a8c1d02fc4127e90b3b97a17d7b`，日志 / stderr / resources 均 0600。已成功测试和 prepare 不无改动重跑。
 
 生产指纹 b581、缓存不变；500 篇抽取、20 预取、27,787 pending、3,518 settled、$5.136959800、current387017 保持，hold 为零。零新 API / 费用 / 在途预留 / 队列或审核指针改动 / SQL / 传输 / 删除 / 发布。下一具体组件为上述固定计划的生产执行适配器，完成独立边界测试和实时准入后才能单次执行，无需重新询问已经授权的 key03 或全文范围。
+
+### 2026-12-07 19:22：受限事务已完成，九个新案例真实审核返回，整批仍未通过科学门槛
+
+新增生产适配器 `aps_ner_partial_transaction.py`，入口 SHA `5f096472d4d386f698d941e510f1638a3b75573b6399ae59f94955716101060b`。它使用已冻结 e59 的真实 provider、原子费用预留、限速 session、独立 partial verifier 和 review evaluator。没有修改 e59 或全局解析器。35 项独立检查在临时目录使用真实 SQLite 事务和文件操作，覆盖第二条 UPDATE 失败时整体回滚、全队列 compare-and-swap、路径/符号链接、真实激活替换与失败保留、不可重开 intent、失败保留已付文件、拒绝改原 incomplete 指针、精确单请求 session、审核验证失败不得登记 resolution，以及不伪造请求速率；全部通过（4.62 秒）。这些测试与先前 77 项抽象状态机测试分别保留，没有重跑无改动测试。
+
+实际离线执行器来源检查报告 `aps-partial-executor-inspection-adc86ebf9d92e4e650bab14d213b04791a0f60c0b275fdf238015659b5ecdf2e.json`，绑定 a458 / 5f096 / 原完整来源、98 行 / 15 案例、全部历史请求与最终两请求身份，零 API。随后真实执行再次进行即时来源和历史核对、资源监督、授权 key03 私有加载、两端磁盘和预算准入。19:19:28 的准入 Mac 空闲 278,272,086,016 B、VPS 空闲 239,863,365,632 B、本地 200 DOI、全部原费用 settled / reserve 0；两请求最坏总额仍 34,786,750 纳美元，不宣称账户实时余额。按 API key 技能安全复用用户已明确指定的 key03，没有新建或打印密钥。
+
+不可变单次计划与执行报告为 `aps-partial-audit-{plan,execution}-5b8bd8f9e795abe97004b63ee15694af19270c5c0a0186116e16a45990c254e9.json`，事务目录 `state/campaign/partial-audit-transactions/dd5540fe.../` 已有 intent / activated / applied / 两个 paid / verified / complete。**current 已切换至 e59b2c7c...，不是尚未激活。** 队列仅 ordinal 468 La、469 Ta 的 packet_path 改为 dd5540 的真实修订包，其他 28,305 行及论文状态保持。六个有效旧案例逐字段复用，九个新案例经两个顺序请求返回；首个返回独立绑定并结算后才调用第二个，没有自动重试或重付旧 scope。
+
+两个新 job 均 settled：cd504321... 费用 **4,392,425** 纳美元，7d18af34... **2,248,050** 纳美元；合计 **$0.006640475**。原 3,518 行逐字段及排序哈希 `8efc150b...` 未变，当前 **3,520 行全部 settled，总额 $5.143600275，hold 0**。完整新账本哈希 `09d2869361d869a741d35b44504110459e401f7e0683f1f04828d0774a27e688`。独立只读后验报告 `aps-partial-audit-post-execution-3128ac2f619c4614fe47fcc5acb73d043a498a8e4d291bcb9f9476927f323604.json` 保存全部 request / job / dispatch / response / HTTP pins、新旧费用、两行差异和实际 review / resolution 指针。
+
+真实合成返回 SHA `b9cd14ac077fa20ab4d3a6884c6786ae64a30fc7351991f9fc608b92b3eea237`，decision `c23291a1675a5a078ed466b104ac5485fb659b0fff8f4b2dec77a86cad7d269c`，evaluation `ca08b58c0a25db16a2aa7632bacbd9edb424d76741ff28d9f809cbf4b0605806`。新九案例为 **8 correct / 0 incorrect / 1 indeterminate**，加上旧六案例 **5 correct / 1 indeterminate**，完整十五分母为 **13 correct / 0 incorrect / 2 indeterminate = 86.67%**，未达 90%，本批 98 行继续 quarantined，没有私有 accepted handoff。Ta 四个压力限定案例均新审 correct；旧 r2/r3 incorrect 和整份 retired a7ba74 返回仍保留为历史，不能抹除或称旧错误返回本身通过。
+
+两个未决科学问题分别为：
+
+- **LaNiGa2，10.1103/cbbg-r8ns，r1，约 1.98 K / 常压。** 新审核确认候选转变和 (010) 面电流，但无法判断高压相图的 90% 正常态电阻定义是否适用于常压测量；不能移植该判据或由当前锚点排除其适用。新 row `45f680171e6238a6662a7abb7e5b715ebdc03fef8cc49e37a0db2bfc54341f25` 保持 indeterminate。
+- **cP6-WN，10.1103/cjqb-59d6，r2，3.83 K / 81 GPa。** 旧有效 indeterminate 原样复用：高压电阻测量有来源，但概述中的磁性与比热方法是否也属于这个 81 GPa 数值仍未确定。row `097c6bcd219a177a82e2704e6693cb76d9b85fff8ec9a66dc31a954a08212269`、原方法/样品/Tc/条件均未改。下一步先零 API 核原 paid 来源和方法归属，只有真实来源支持的科学字段修订才能成为新问题，不能只换 policy / row ID / 文字来再付费。
+
+独立 resolution `87e3d0b4f10015a9498ca347ccad2049d05951340cad2f180b81a5496e1a9b3c` 已通过真实 compose、verify、register 及完成后回放。原 `incomplete-audit-current/53b041...` 的 17ac 指针及原记录永久保留，另写 resolved 指针；这是来源审核缺页的解决，不是科学验收通过。当前状态 **awaiting_scientific_and_coverage_acceptance**，incomplete_batch_count=0、partial_source_resolution_complete=true；整体 source_review_complete / scientific_acceptance 仍 false，端到端吞吐仍 null。500 篇、20 预取、27,787 pending 不变；未扩抽取、未入库、未发布、未传输或删除论文。
+
+私有 helper `reports/aps-partial-executor-run-20261207.py`，tests / inspect 禁网络，execute 在同一个父 controller 锁和低资源 guard 内完成；父进程也会在已建 intent 的 worker 中断时写 held，不允许自动恢复。tests guard 6.71432 秒、0.55443 核、峰值 172,408,832 B；inspect 36.53195 秒、0.59162 核、285,097,984 B；execute **191.71739 秒、0.53448 核、349,945,856 B、throttle 42 秒**，均无 emergency hold，父锁已释放。日志 SHA：tests `017cfb6c78d6cbd761f82818441b3f56d39eeef66cbe4ee25c2f4ab27c0a5757`，inspect `874e4e032fde6edb39d00d940845dd20e07d5a3051bef6104efb83820f6f4da0`，execute `b81485d6ec23832ba62a1a543bec0c6a8e9f2db5063269f65ad180c476ec5578`。所有成功测试、inspect、prepare 和这个 complete 事务均不得重跑或重付。
