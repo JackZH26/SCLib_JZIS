@@ -373,3 +373,18 @@ r2 原文 `main:b00013 [1351,1410)` 只报告 S1NbN 的 Tc 为 11.2 K，没有�
 私有执行辅助器和日志分别为 `aps-nbn-supplement-source-capture-20261207.py/.log`、`aps-nbn-supplement-source-capture-fixed-20261207.py/.log`、`aps-nbn-supplement-retained-diagnostic-20261207.py` / `aps-nbn-supplement-diagnostic-20261207.log`，各有资源回执。真实捕获尝试 14.27 秒、平均 0.157 核、峰值 170.83 MiB；只读诊断 8.15 秒、0.340 核、172.80 MiB，均无 emergency hold，父锁已释放。VPS 保存所有响应和原件，没有删除动作。
 
 前后保护状态仍为 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，本地缓存日志保持不变。500 篇抽取、3,518 条 settled、累计 $5.136959800、200 个本地原包均未推进；零新模型调用、零 SQL 或上线。该篇 SI 后续需在访问条件发生真实变化后再处理；本轮不自动重试。独立的两条 Tc 数值误作判据修复仍可建立来源绑定 capsule，但不得对明知仍低于 90% 的批次盲目付费新审，也不得删去 NbN indeterminate 提高通过率。
+
+
+### 2026-12-07：两条判据修复 capsule 与六加二离线审核暂存完成
+
+新增 `aps_tc_value_criterion_overlay.py` 的 `aps-tc-value-criterion-overlay-capsule/1` 独立路由，完整重放原始 paid provider 输出、原包、原文范围、编译器和已终结的旧审核。r1 的原始模型判定确为 correct / accepted；由于整个批次未过门槛，批次评估才将行隔离。新 schema 分别保存 r1 的 correct / accepted 与 r2 的 incorrect / quarantined，不改写历史，也不借旧 correct 接受已改动的输入。两条结果只清除非判据的 criterion_raw；原始 provider Fact ID 保留，修订 Fact 和来源证明另有身份，Tc、测量条件、样品、方法、证据以及其余字段逐字段核对。
+
+准备入口 `aps_ner_prepare_criterion_overlay_release.py` 生成候选冻结包 `e77d310f354697c2180dec45a73427598b1f476b87847bb11156b3b9e7c181c3`，共 266 文件，仅增加判据提案和 overlay 两个模块并增加明确 schema 路由；全局解析器不变。构造报告 `aps-tc-value-overlay-candidate-1c920621064c3a3bac027f6c40323490c861313dbf9a6b8d672ea6d8865a91d5.json`。该包未激活，原生产仍 387017，native 兼容未验证。
+
+`aps_ner_criterion_overlay_stage.py` 在同一个真实来源范围构造 packet `75d346ce4e3759df499bc20465ec9fcc5f7dae9a0b3cc3461f3f0e75e783814a`、capsule `ed36ea77d64fbaa811c9eaaeeed4d8cc0e3b93ff10db93fa33d74d5b968f7b20` 并通过新路由重新回放。暂存完整 context-4 / sample_limit=None 的新 sheet `4a41069df33594ac16a1a9d00a85ac4191b388e141078072e0cb19e547e90370`，实际分区为 **2 个新案例 + 6 个原样复用案例（5 correct + 1 indeterminate）**。原 r2 的负面也作为 retained quarantine 保留。修订行身份为 `522a2ccac7e97238493d3624afbca4f963b9a723a2aecb750d080febfd2db7c6` 与 `b5ee98e2ab115761e1795da8103724ff66557b4f71c62d9aa82a0321dcd25f3d`；另外六个完整来源案例哈希与原提案一致。旧 correct 的 r1 没有被复用成新结论。
+
+真实暂存报告 `aps-tc-value-criterion-staging-fb4c41f7e5d6a381985da2cac2a7d7796398a5fc5954f40c4a0f73b31de38ba5.json`，目录 `reports/criterion-staging/fb4c41f7e5d6a381985da2cac2a7d7796398a5fc5954f40c4a0f73b31de38ba5/` 保存新 sheet、source-audit-input、case-reuse-plan 和 fresh-input。即使两条新审均正确，仍最多 7/8=87.5%，所以 dispatch_authorized=false，没有定价/调用新的审核请求，没有激活或推进批次。
+
+26 项新边界检查通过（3.11 秒），验证正确历史不被重写、错误来源不能重新绑定、两个变化案例均需新身份、保留 indeterminate 分母、精确原文空白及明确新路由。原 36 项提案测试没有无改动重跑。真实集成先后发现三个适配问题并保留失败日志：误将 r1 的行判定 accepted 与批次 quarantine 混同；从错误模块引用 `_reviewer`；将 provider 的普通空格与编译器恢复的原文 NBSP 作逐字比较。已分别按原历史、`aps_review._reviewer` 和精确 source_literal 绑定修正，没有放宽来源或科学门槛。失败候选 be5643 / e431df / d31b83 保留未激活，不重跑旧失败入口。
+
+最终准备日志 `aps-criterion-overlay-prepare-literal-20261207.log`：8.31 秒、0.563 核、峰值 182.41 MiB。成功暂存日志 `aps-criterion-overlay-stage-literal-20261207.log`，SHA `e81159f6f96ac0c2735432c9f3d28af7ea16fd4a0cf491e5bc27b478b4c17434`：51.00 秒、0.588 核、峰值 196.50 MiB、throttle 18 秒，无 emergency hold，各附资源回执。父锁已释放；protected-state `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399` 与缓存日志不变，原 500 篇、3,518 settled、$5.136959800、200 个本地原包不变，零 API/SQL/原包传输/删除。下一步转向不完整批中 Ta2PdS6 的压力误差原文核实，不对当前仍无法过门槛的判据批盲目付费复审。
