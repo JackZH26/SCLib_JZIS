@@ -54,10 +54,14 @@ async def test_endpoint_feature_gate_budget_and_no_store(monkeypatch):
     from routers import materials_vnext as router
     from services import materials_timeline as service
     from models import get_db
+    from services import materials_response_cache as cache
     app=FastAPI();app.include_router(router.router,prefix='/v1')
     async def db():
         yield object()
     app.dependency_overrides[get_db]=db
+    async def uncached(db):
+        return None
+    monkeypatch.setattr(cache, 'catalogue_revision', uncached)
     enabled=SimpleNamespace(materials_vnext_enabled=False)
     monkeypatch.setattr(router,'get_settings',lambda:enabled)
     calls=[]

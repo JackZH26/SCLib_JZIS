@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "@/components/AppLink";
 import { FormulaDisplay } from "@/components/FormulaDisplay";
 import { LatexText } from "@/components/LatexText";
@@ -24,7 +24,7 @@ function drawMark(ctx: CanvasRenderingContext2D, shape: string, x: number, y: nu
   if(shape==="open"){ctx.lineWidth=1;ctx.stroke();}else ctx.fill();
 }
 
-export function MaterialsTcTimeline({ compact=false, initialData }: { compact?: boolean; initialData?: NerTimelineData }) {
+export function MaterialsTcTimeline({ compact=false, initialData, preview }: { compact?: boolean; initialData?: NerTimelineData; preview?: ReactNode }) {
   const root=useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null), stage=useRef<HTMLDivElement>(null);
   const [data,setData]=useState<NerTimelineData|null>(initialData??null), [error,setError]=useState(false), [retry,setRetry]=useState(0);
   const [width,setWidth]=useState(680), [mode,setMode]=useState("all"), [year,setYear]=useState(2019), [range,setRange]=useState("300");
@@ -64,7 +64,7 @@ export function MaterialsTcTimeline({ compact=false, initialData }: { compact?: 
   const scaleY=(value:number)=>height-bottom-5-value/ymax*(height-top-bottom-10);
   const placed=useMemo(()=>view.filter(p=>timelineValue(p)<=ymax && timelineValue(p)>=0).map(point=>({point,x:scaleX(timelineDate(point)),y:scaleY(timelineValue(point))})),[view,width,ymax,start,end,height]);
   const current=placed.find(p=>p.point.id===selected);
-  const grid=useMemo(()=>{const map=new Map<string,Placed[]>();for(const p of placed){const key=Math.floor(p.x/20)+":"+Math.floor(p.y/20);map.set(key,[...(map.get(key)??[]),p]);}return map;},[placed]);
+  const grid=useMemo(()=>{const map=new Map<string,Placed[]>();for(const p of placed){const key=Math.floor(p.x/20)+":"+Math.floor(p.y/20);const bucket=map.get(key);if(bucket)bucket.push(p);else map.set(key,[p]);}return map;},[placed]);
   const near=(x:number,y:number,radius=20)=>{let best:Placed|undefined,distance=radius;const col=Math.floor(x/20),row=Math.floor(y/20);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const p of grid.get((col+i)+":"+(row+j))??[]){const d=Math.hypot(p.x-x,p.y-y);if(d<distance){distance=d;best=p;}}return best;};
   const overlaps=current?placed.filter(p=>Math.abs(p.x-current.x)<1&&Math.abs(p.y-current.y)<1):[];
   useEffect(()=>{
@@ -92,7 +92,7 @@ export function MaterialsTcTimeline({ compact=false, initialData }: { compact?: 
   const read=()=>{if(!current&&placed[0])setSelected(placed[0].point.id);setPinned(true);};
   const familyNames=Object.keys(timelineFamilies).filter(key=>(data?.families[key]??0)>0);
   return <div ref={root} className={"ner-timeline"+(compact?" ner-timeline-compact":"")}>
-    {!data ? <div className="ner-timeline-loading" role={error?"alert":"status"}>{error?<><p>TcTimeline could not be loaded.</p><button type="button" className="site-text-link" onClick={()=>setRetry(r=>r+1)}>Try again</button></>:<p>Loading reported Tc data…</p>}</div> : <>
+    {!data ? <>{preview}<div className={preview?"ner-timeline-note":"ner-timeline-loading"} role={error?"alert":"status"}>{error?<><p>{preview?"Interactive controls could not be loaded.":"TcTimeline could not be loaded."}</p><button type="button" className="site-text-link" onClick={()=>setRetry(r=>r+1)}>Try again</button></>:<p>{preview?"Loading interactive controls…":"Loading reported Tc data…"}</p>}</div></> : <>
       <div className="ner-timeline-toolbar">
         <p><strong>{format(data.total_results)}</strong> reported results · {format(data.total_papers)} papers</p>
         <div className="ner-timeline-controls">

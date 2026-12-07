@@ -12,6 +12,7 @@ from models.materials_vnext import AdmittedTcPage
 from models.materials_timeline import MaterialsTimeline
 from services.materials_vnext_read import admitted_tc_page
 from services.materials_family import FAMILIES
+from services.materials_response_cache import MaterialsResponseCache
 from routers.auth import current_user_from_jwt
 from services.materials_dataset_download import (
     DownloadUnavailable, FILES, assert_current, canonical_download_state,
@@ -19,6 +20,8 @@ from services.materials_dataset_download import (
 )
 
 router=APIRouter(tags=['materials'])
+_result_pages = MaterialsResponseCache()
+_timeline_pages = MaterialsResponseCache()
 
 
 class MaterialsTimelineBudget(IntEnum):
@@ -33,8 +36,9 @@ async def material_timeline(response: Response, db: AsyncSession = Depends(get_d
     from services.materials_timeline import materials_timeline
     if not get_settings().materials_vnext_enabled:
         raise HTTPException(404, 'Materials dataset unavailable')
-    response.headers['Cache-Control'] = 'private, no-store'
-    return await materials_timeline(db, max_points=max_points)
+    return await _timeline_pages.response(db, variant={'max_points': int(max_points)},
+        model=MaterialsTimeline, build=lambda: materials_timeline(db, max_points=max_points),
+        cache_control='private, no-store')
 
 
 @router.get('/materials/results',response_model=AdmittedTcPage)
@@ -47,8 +51,9 @@ async def material_results(response:Response,db:AsyncSession=Depends(get_db),
     limit:int=Query(50,ge=1,le=200),offset:int=Query(0,ge=0)):
     if not get_settings().materials_vnext_enabled:raise HTTPException(404,'Materials dataset unavailable')
     if family and family not in FAMILIES:raise HTTPException(422,'Unknown material family')
-    response.headers['Cache-Control']='no-store'
-    return await admitted_tc_page(db,query=q,material_id=material_id,family=family,pressure=pressure,criterion=criterion,limit=limit,offset=offset)
+    params=dict(query=q,material_id=material_id,family=family,pressure=pressure,criterion=criterion,limit=limit,offset=offset)
+    return await _result_pages.response(db, variant=params, model=AdmittedTcPage,
+        build=lambda: admitted_tc_page(db, **params), cache_control='no-store')
 
 
 async def current_download(db, version=None):
