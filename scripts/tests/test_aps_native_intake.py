@@ -41,6 +41,12 @@ PRESSURE_MANIFEST = base64.b64decode(
     .strip(),
     validate=True,
 )
+AROUND_MANIFEST = base64.b64decode(
+    (SITE / "scripts/tests/fixtures/aps-around-overlay-source-manifest.b64")
+    .read_bytes()
+    .strip(),
+    validate=True,
+)
 
 
 def canonical(value):
@@ -95,8 +101,13 @@ def build(verified, plan, raw, completed=None, manifest=MANIFEST):
 
 
 @pytest.fixture(
-    params=[MANIFEST, ROW_AUDIT_MANIFEST, PRESSURE_MANIFEST],
-    ids=["original-runtime", "row-audit-runtime", "pressure-overlay-runtime"],
+    params=[MANIFEST, ROW_AUDIT_MANIFEST, PRESSURE_MANIFEST, AROUND_MANIFEST],
+    ids=[
+        "original-runtime",
+        "row-audit-runtime",
+        "pressure-overlay-runtime",
+        "around-overlay-runtime",
+    ],
 )
 def capsule_inputs(native, tmp_path, request):
     verified, raw = complete_verified(native[0], "b" * 64, tmp_path, request.param)
@@ -214,11 +225,12 @@ def test_public_prepare_always_calls_frozen_source_worker_before_loading_artifac
     assert len(calls) == 2
 
 
-def test_native_capsule_trusts_only_the_three_explicit_runtime_worker_pairs():
+def test_native_capsule_trusts_only_the_four_explicit_runtime_worker_pairs():
     assert source_capsule.RELEASE_WORKERS == {
         hashlib.sha256(MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(ROW_AUDIT_MANIFEST).hexdigest(): source_capsule.WORKER,
         hashlib.sha256(PRESSURE_MANIFEST).hexdigest(): source_capsule.WORKER,
+        hashlib.sha256(AROUND_MANIFEST).hexdigest(): source_capsule.WORKER,
     }
     assert hashlib.sha256(MANIFEST).hexdigest() == source_capsule.RELEASE
 

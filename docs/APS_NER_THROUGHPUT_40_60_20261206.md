@@ -310,3 +310,15 @@ Mac 磁盘恢复至约 260 GiB 后，原 resource guard 完成连续 300 秒健�
 42 项检查通过，覆盖压力以外字段、旧 provider 身份、错误单位/端点/误差/不等式、条件归属、原包路径越界、未知路由、VP 路由保留、重新哈希后的 capsule 篡改、原候选文件更改和 14 correct + 1 indeterminate 的复用分区。受监督的构造、测试及真实暂存用时 68.14 秒，平均 CPU 0.596 核、峰值 RSS 276.31 MiB、throttle 18 秒，无 emergency hold。日志 `aps-around-pressure-stage-check-20261207.log` SHA `1633bd1788ce59fc75f8bd966b9848dbe60722cf0decc14471258536684a352d`，附资源回执；父 controller lock 已释放。
 
 前后 protected-state SHA 均为 `8f4b14ea8db37a12aaf908e10ce4c7817fae0623b511c5493e3ab4b26ac6a29e`，缓存日志不变；current 仍 d4、500 篇、3,517 settled、累计 $5.135566625。零 API、新增费用、原包传输/删除或数据库发布。下一步先对 d4 与新 387017 候选进行真实 native 来源兼容验证，包含已接受 Ta/VP 来源语义和新近似修复 replay，再建立绑定本次暂存的新受限应用/审核入口；不能重跑 VP 事务，也不能仅改版本 pin 就认可新包。
+
+### 2026-12-07：近似压力候选的真实 native 来源兼容通过
+
+`aps_ner_around_source_compatibility.py` 使用当前 d4 / 3,517 settled / 500 篇基线，分别启动 d4 与 387017 候选的隔离来源 worker。先核实所需 Ta、VP、clbr 批次原包均已保留于本地，再重放真实 XML、原图像、已接受 handoff、原 paid compilation 与新近似 overlay；没有调用旧的 1ac / 3,516 检查入口。
+
+来源阶段报告 `aps-around-native-source-compatibility-e27d8063b94c56fc9e08d63004299f6028aefda26bf133c63a2ed3528e41113d.json`：两个运行包的 Ta 原文/图像/两条 native 来源语义均为 `abca9554faa9dfcb7476d191fb64c82c979205559b59e01cdc29340bedf42dbe`，各 76 个已加载来源文件均匹配 manifest。当前 VP 9/9 已接受 handoff `3c8ee243...` 完整回放不变，已激活压力 packet 51b08849... 的语义均为 `c5633699e20d1f113240d47667d72a2018d53f7da3b74aee1f8462aee3a01701`。clbr 原始 plain packet 语义均为 `3a609b51c9dd1147ad5411f56fbe9401d2cfccfb3025e62945c5dc799a9fa3db`，候选下新 overlay packet 语义为 `904a54fa56c4ad232937ba0a053d7b50c7369686b8f22d9c9f76f446121096ee`，其 r3 候选与 59bf 暂存完全一致；两个来源子 worker 分别核对 77 / 79 个已加载文件。
+
+上述真实来源证明通过后，`materials_aps_source_capsule.py` 才增加 387017 与原独立 worker `fb24b5927c9499185b1c6a5047a909bfa6a5f033b3635ed03f5af756c05da24e` 的明确配对，原 ce79/1ac/d4 配对保留。随后再次启动两个独立 worker，新鲜 capsule 均完成 build/validate 往返校验。第二阶段报告 `aps-around-native-source-compatibility-4e258ce03405be7837640c676b5a80dd9f4f1e48857454b0d4e7fd704fea01a2.json` 绑定第一阶段证明及相同 protected-state；未续期旧 capsule，未保存可转交 capsule，不替代真正 SQL 写入前 900 秒内的正式验证。
+
+22 项兼容来源/范围检查通过；增加第四个明确配对后，62 项 capsule 身份、来源、时效及范围检查通过，5 项 owned SQL 测试未运行。来源阶段 worker 166.60 秒，平均 CPU 0.598 核、峰值 RSS 313.08 MiB；capsule 阶段 111.98 秒、0.597 核、312.98 MiB。均无 emergency hold，父 controller lock 已释放。日志分别为 `aps-around-native-source-check-20261207.log`（SHA `6f3dee4269977fc333d517844d8469dafd3a684ee733b22a92cc332ba5bdb799`）与 `aps-around-native-capsule-check-20261207.log`（SHA `b2da8b7ceab3ac937ad485ccae76b9897526564d9c6ee71a451c5003f609a1fa`），各附资源回执。
+
+两阶段保护状态 SHA 均为 `8f4b14ea8db37a12aaf908e10ce4c7817fae0623b511c5493e3ab4b26ac6a29e`，缓存记录不变。current 仍 d4，387017 尚未激活；ordinal 481 仍选择原 packet，费用仍 $5.135566625，零 API、SQL、原包传输/删除。原 59bf 暂存报告的 native_compatibility_verified=false 保留其生成时的历史事实，新的两份证明独立记录此次完成。下一步是绑定该暂存和两份兼容证明的新受限应用/审核事务：只允许 job 27a61cdc... 的一个变化案例，保留 14 correct + 1 indeterminate 的复用及全部旧负面，执行前重新核预算、资源、孤立 attempt 和精确请求身份。兼容通过仍不构成新科学判定、全链路验收或上线。

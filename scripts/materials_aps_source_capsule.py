@@ -25,6 +25,8 @@ RELEASE_WORKERS = {
     "1ac1793e99d982cc6948689fcbd9607d880a59afcf243880217a6a0e873e51d9": WORKER,
     # Real source/figure/handoff and pressure replay: 470e2f4b26f8d790...b329a6.
     "d4e0643c8c446a1c28094f6f85d1a2adbb223236f7685efb281982e537b9073d": WORKER,
+    # Ta/accepted VP/plain and revised clbr replay: e27d8063b94c56fc...8e41113d.
+    "387017535042ce7d49afbccdb1688350caabb90ae22cdb51e9e4e788049fc939": WORKER,
 }
 LIMIT = 32 * 1024**2
 MAX_AGE_SECONDS = 900
