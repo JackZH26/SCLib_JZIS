@@ -322,3 +322,19 @@ Mac 磁盘恢复至约 260 GiB 后，原 resource guard 完成连续 300 秒健�
 22 项兼容来源/范围检查通过；增加第四个明确配对后，62 项 capsule 身份、来源、时效及范围检查通过，5 项 owned SQL 测试未运行。来源阶段 worker 166.60 秒，平均 CPU 0.598 核、峰值 RSS 313.08 MiB；capsule 阶段 111.98 秒、0.597 核、312.98 MiB。均无 emergency hold，父 controller lock 已释放。日志分别为 `aps-around-native-source-check-20261207.log`（SHA `6f3dee4269977fc333d517844d8469dafd3a684ee733b22a92cc332ba5bdb799`）与 `aps-around-native-capsule-check-20261207.log`（SHA `b2da8b7ceab3ac937ad485ccae76b9897526564d9c6ee71a451c5003f609a1fa`），各附资源回执。
 
 两阶段保护状态 SHA 均为 `8f4b14ea8db37a12aaf908e10ce4c7817fae0623b511c5493e3ab4b26ac6a29e`，缓存记录不变。current 仍 d4，387017 尚未激活；ordinal 481 仍选择原 packet，费用仍 $5.135566625，零 API、SQL、原包传输/删除。原 59bf 暂存报告的 native_compatibility_verified=false 保留其生成时的历史事实，新的两份证明独立记录此次完成。下一步是绑定该暂存和两份兼容证明的新受限应用/审核事务：只允许 job 27a61cdc... 的一个变化案例，保留 14 correct + 1 indeterminate 的复用及全部旧负面，执行前重新核预算、资源、孤立 attempt 和精确请求身份。兼容通过仍不构成新科学判定、全链路验收或上线。
+
+### 2026-12-07：近似压力修复已应用，限定新审通过
+
+新增独立 `aps_ner_around_audit_transaction.py`，绑定 59bf 暂存、e27d 原始来源证明、4e258 fresh capsule 证明和 d4 / 3,517 settled / 500 篇基线。原 VP 事务及旧恢复入口没有重跑或改写。准备和执行前分别重新构建完整 context-4、sample_limit=None 的 sheet，核对原包、原付费范围、完整候选、新请求身份、所有旧账本字段、孤立 attempt、key-03、预算、资源及两端剩余空间。15 个精确复用案例包含 14 correct 和 1 indeterminate；新结果允许真实 correct / incorrect / indeterminate，不预设通过。
+
+59 项纯检查通过，覆盖单次 intent、任一步骤中断后 held 而不自动重试、只修改一个 queue packet、精确新增费用、真实升档计数、原 indeterminate 的判定/理由/锚点保全，以及预算和截止日期不重置。准备 worker 50.52 秒、平均 CPU 0.594 核、峰值 RSS 207.11 MiB，无 API 调用。计划 `aps-around-audit-plan-6b29308d8c5e83be1a738389d27f6e2f75f353160bb1f0a4f4cc59dc920b5474.json`，事务程序 SHA `fca32449102c5ad93a4194704210fcfd8ece21fe681ce265bcf3ace18ea5a229`。
+
+真实执行完成 intent / activated / applied / complete，固定目录为 `state/campaign/around-audit-transactions/59bf4236b4f4b2b66c4a254595d2fde4f304d3ea224f8263f5ae879ad3b541b6`。该入口已完成，不能再次 prepare/execute。current 已切换到 `387017535042ce7d49afbccdb1688350caabb90ae22cdb51e9e4e788049fc939`；原 d4 和其他冻结包保留。ordinal 481 只将 packet_path 从 5b0cee2d... 改为 `82e5ed097de0d48ac78c31c9b137fd9969f2e8d47e60facd2ccab628ce24e1a6`，其余 28,306 行不变。新增独立 around-repair-current 指针，原 VP、方法修复、旧 400 证明及历史事务均保留。
+
+唯一新 job `27a61cdc51804d1d40c6d9fb22e7f18d3e83ff5066f634f88429785cdc29a623` 已真实调用并 settled，HTTP 200 / 9.10 秒，request SHA `2f7fe52f615195fcc54cf0105fa2a24716a40adbc2c8f8dd08caa83543eacf45`，response SHA `fe071cc9f5d3a35f8051f0851ba2415d2b4d6cc84fa5f87c52914bffb9865636`。新增理论费用 **$0.001393175**，低于预留上界 $0.011533250。账本现在 **3,518 条全部 settled，累计 $5.136959800**；旧 3,517 行逐字段哈希不变，无 unknown/provider/campaign hold。不得重新调用本 job 或为同一来源输入更换 policy 重付。
+
+新 r3 判定 correct，该批完整 16 个案例从 14 correct / 1 incorrect / 1 indeterminate 提升为 **15 correct / 0 incorrect / 1 indeterminate，93.75%**，通过本批候选来源审核。sheet `adc9158a3413d71c0b63e636847031ce83b6e2919ed1036c05a823490614402f`，decision `d6845137471cc75edf4e85317834e231a7e37592784b5c2139b053377392f855`，private handoff `301cfcd1660de99b4778c58b4ec8d162d60d8954cde9baebb2050106ad080335`。KV3Sb5 的原 indeterminate 及 retained quarantine、全部 15 个旧判定和原 clbr incorrect 历史证据均保留。这不是全文 recall、独立专家 Gold 或全批数据全部正确。
+
+执行报告 `aps-around-audit-execution-6b29308d8c5e83be1a738389d27f6e2f75f353160bb1f0a4f4cc59dc920b5474.json`，语义 SHA `8d48426f8d9f5abc55246cb6894922e0a18780c72773be7892a54852ae244056`。执行 worker 109.82 秒、平均 CPU 0.597 核、峰值 RSS 219.11 MiB、throttle 28 秒，无 emergency hold。准备日志 SHA `048b3b92cd0ac95a5055edbbe023d43c2b1d0a492f7fa7798f8557848cde7352`；执行日志 SHA `34c247df3e1ac393a23d16bb16e4d4b157dece7f092f92af0626ae2e56d6b8db`，分别为 `aps-around-audit-prepare-20261207.log` / `aps-around-audit-execute-20261207.log`，各附资源回执。worker 已退出，父 controller lock 已释放。
+
+本轮无原包传输、删除或网站 SQL 写入。缓存日志、全部未选审核、控制预算和原 100 篇计时起点保持不变。500 篇抽取、20 篇预取及 27,787 pending 不变；整体仍为 awaiting_incomplete_source_resolution，来源审核未全部完成、完整吞吐为空、未上线。其余 75% 批次、53b 的 6 个未完成案例和覆盖门槛仍待处理。下一具体组件先回原始来源核实 bgbf-b39l r2 的 criterion_raw：不能把 Tc 数值陈述当作实验判据，也不能仅采信审核理由后改字段。
