@@ -420,3 +420,17 @@ r2 原文 `main:b00013 [1351,1410)` 只报告 S1NbN 的 Tc 为 11.2 K，没有�
 32 项新增边界检查通过（pytest 0.79 秒；guard worker 6.11 秒、0.414 核、峰值 148.17 MiB），覆盖未完成历史身份、correct/incorrect/retired 区别、原 foreign ID 保留、未改变退役案例禁止复用/再付费、只换 row ID 禁止视为新问题、完整分母、相对误差显式路由及其他代码不变。原 33 项提案测试没有无改动重跑。实际 prepare 和 stage 均首次成功，无 API。准备 worker 6.12 秒、0.440 核、峰值 129.52 MiB；暂存 worker 40.77 秒、0.578 核、峰值 201.92 MiB、throttle 14 秒，无 emergency hold。成功 stage 日志 `aps-relative-pressure-overlay-stage-20261207.log` SHA `67e56e5ca5137373cc5f0fa23d4deb881778eebf80a77f2d81455ce4a6fa9bfb`，测试/准备/暂存各附资源回执，父锁已释放。
 
 前后 protected-state 仍为 `b581f02eaf98fb05e3b988200d8ab16d8a70f10f3118f679fdd888043b958399`，缓存日志不变，500 篇、3,518 settled、$5.136959800、200 个本地原包保持。没有新模型请求、定价、费用、审核结论、队列推进、原包传输/删除、SQL 或上线；dispatch_authorized=false。新候选包和科学审核通过是不同状态，不能将这一离线组件计作完整链路吞吐提升。
+
+### 2026-12-07：LaNiGa2 退役响应诊断及判据适用范围预览完成
+
+对 `10.1103/cbbg-r8ns` 原始 BagIt/XML、两份原付费窗口、provider 输出、完整编译、连续覆盖和原 partial inventory 的离线检查已完成，报告 `aps-laniga-retired-source-inspection-c850ed2e8b2cd95e5764afbb34d8a1b20cca0eb7b6589f40f9e63619dd1665ce.json`。原来源含 64 块、27,390 字符，两个 paid window 分别为 24,680 / 2,900 字符；全部编译/覆盖已重放，但没有人工通读全部主文、图像或 SI，不能称全文召回已验收。原 retired job a7ba74 的完整 request 字节、HTTP 回执、原响应及失败集合均保留；原全响应解析器仍报 `aps_audit_verdict_not_source_bound`。
+
+新增 `aps_retired_row_diagnostic.py` 对完整两行返回做严格结构与锚点诊断。Ta2PdS6 r4 引用的 foreign anchor `e388a6a2b65f63729f8e831c62109341ede7c7e795e019a74a302c426c754319` 实际属于 LaNiGa2 r1；La 行自己的 checked IDs 均在其原案例内。诊断保留每一条原记录、原负面、foreign ID 和整响应失败，不过滤坏行、不修写原返回，不生成新的模型成功回执；**局部绑定通过不构成科学通过或旧判定可复用**。所有行的 scientific_verdict_accepted / prior_verdict_reusable 均为 false，原退役状态及账本不改。
+
+来源核实发现真正的审核范围缺口：原 r1 的常压约 1.98 K 审核只看到 b00031–b00035；b00046 在高压相图段明确规定 Tc 为正常态电阻的 90%，b00044 是高压相图图注，而 b00039 的另一条 90% 判据用于 Hc2。后三块均在原 extraction paid window0 内，却不在该行原审核上下文。不能把高压判据直接套到常压结果，也不能由旧局部上下文推断整篇没有判据。r1 的 approximate 1.98 K、explicit ambient、current (010) plane、unspecified/null criterion 以及全部 Fact、候选核心和原证据保持不变；同篇 r2 不改。
+
+`aps_ner_laniga_retired_preview.py` 通过原运行包重新构建实际来源行，再仅追加 b00039、b00044、b00046 原块及中立的判据适用范围问题。真实预览首次成功，报告 `aps-laniga-retired-review-preview-dbb4981b6a5cfe05e5b8285b8ddc7bc7b66436d5a5068bb2eb42742cba53a73f.json`。原完整 case SHA `fae43bbd8c1a7a9de60da362f37f1436ab8517183410605f372d665ef4dc7c98`，新提案 case SHA `b79dc6a601af400c4859d1a2a60a001106c45448c4327233dfeb235c9858a891`，paid scope `3f5f25b70773b0295e7dd608f25c5e00e5df457a8353c6c898cc6765ba771fc4`。这些完整 case 与去重 chunk 内的紧凑 case 是不同表示，不混用其哈希。提案明确 candidate_fields_changed=false、applicability_resolved=false、dispatch_authorized=false；没有生成或调用新审核请求，没有接受原 correct。
+
+30 项新增边界检查通过（pytest 0.19 秒；guard worker 6.11 秒、平均 0.495 核、峰值 139.44 MiB），覆盖完整返回不可删行/改失败集合、重复 JSON 字段、响应身份、foreign anchor 保全、候选不变和新增上下文必须在原 paid scope 内。真实预览 worker 14.26 秒、平均 0.515 核、峰值 162.89 MiB、throttle 4 秒，无 emergency hold；原来源检查 6.11 秒、0.539 核、152.11 MiB。父 controller lock 已释放。私有 helper 为 `reports/aps-laniga-retired-preview-run-20261207.py`，日志 `aps-laniga-retired-tests-20261207.log` SHA `28e402e5d8633193a2c7837f8d7263664ac142684d7d52873d5f01b31cfb674c`、`aps-laniga-retired-preview-20261207.log` SHA `cb1a366589bea0017b06d8bc324ea13080facc0352dbb352a1ad4a101f3191b0`，均附资源回执。来源检查日志 SHA `c8bda7c8629e760578ad27c09f94b3c0cde4534e4760f8ee08d88cc4a0ee0b51` 保留，不重跑成功来源检查或之前的 32 / 33 项测试。
+
+protected-state 仍为 b581f02e...，缓存日志不变，current 仍 387017，500 篇、3,518 settled、$5.136959800 均未推进。零新 API/费用、原包传输/删除、SQL 或发布。下一组件是为真实新增来源上下文建立独立可回放证明和明确 review 路由，并在兼容压力限定候选包后构建完整新 sheet / 请求视图。必须证明中立问题和三个原块实际进入审核请求；不能仅换 row ID、policy 或无关字段制造新请求。原 f1603ac 暂存仍保留 6 个有效已审、4 个变化、4 个未调用、1 个退役 blocked 的分区，不能将当前诊断当作新科学结果。
