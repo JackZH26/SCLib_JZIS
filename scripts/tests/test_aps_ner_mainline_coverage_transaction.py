@@ -228,7 +228,19 @@ def test_one_shot_transaction_uses_native_fee_replay_and_independent_paper_task(
     assert s.state["calls"] == 1
 
 
-def test_unreviewed_parts_never_become_a_complete_or_accepted_diagnostic():
+def test_unreviewed_parts_never_become_a_complete_or_accepted_diagnostic(monkeypatch):
+    # These rejection paths are independent of the optional frozen native
+    # aggregation module, which is absent from the installed API CI runtime.
+    import builtins
+
+    original_import = builtins.__import__
+
+    def without_native_audit(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "ingestion.materials_ner" and "aps_ner_audit" in fromlist:
+            raise ImportError("native aggregation intentionally unavailable")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", without_native_audit)
     source = dict(cases=[dict(row_id="a")], window_obligations=[dict(window=0)])
     requests = [dict(job_id="first"), dict(job_id="second")]
     valid = [dict(classification=dict(action="continue"))]

@@ -433,7 +433,81 @@ Private evidence:
   73.485839 seconds, 0.56506 mean cores, 303,874,048 peak RSS bytes,
   16 seconds throttled and no emergency hold.
 
-The next `[600,620)` prefetch and its single waiting continuation are active.
+The subsequent `[600,620)` transfer exposed a cache-planning deadlock. A
+completed old paper's replay needed an intentionally evicted dependency;
+the transfer held `transfer.lock` and recursively tried to acquire it during
+dependency restoration. The resource guard was healthy. Stack and open-file
+evidence distinguish this from DFT resource waiting.
+
+`aps_ner_cache_eviction_guard.py` keeps that candidate's local original and
+considers the next eviction candidate. It recognizes only missing dependencies
+with matching object/SHA/size and an authorized deletion journal proving local
+absence and VPS retention. It neither restores those dependencies during
+eviction planning nor grants deletion credit for the retained candidate.
+Missing unexplained files, source mismatches and unknown errors still stop.
+All other candidates undergo the unchanged complete NER replay, VPS object
+verification, protected-file and deletion-journal checks. The adapter restores
+the native functions on exit and leaves the frozen science release unchanged.
+
+Twelve checks passed, including a real flock reproduction, conservative
+candidate selection, unexplained-loss rejection and retained-only transfer
+recovery with a complete synthetic 28,307-row queue. The stalled transfer was
+stopped before Mac receipt publication. All 20 sources had already been
+archived on the VPS, so `aps_ner_cache_recovery_worker.py` resumed only their
+transfer. It made no APS collection or model request and preserved the entire
+ledger and original 500 rows. Recovery completed in 282.098503 seconds at
+0.59892 mean cores, with 335,118,336 peak RSS bytes and no emergency hold.
+One dependent candidate remained local and counted toward the 200-paper cap.
+
+The unchanged continuation controller then completed all 20 papers at
+`2026-12-08T03:53:30.967099Z`, bringing extracted papers to 620. The cache guard
+is frozen in `reports/cache-eviction-guard-code/165413ba106f9dbc34ec46292d9bef9427f8ac8c7c33cc029feb711c659a781f`.
+The diagnosis, original stalled logs, sample, recovery logs and old waiting
+coordinator's failure are retained; none were overwritten.
+
+`aps_ner_cache_prefetch_worker.py` applies the same tested guard around future
+native prefetches. It checks the exact next pending DOI scope and refuses APS
+recollection if a retained harvest already includes any selected DOI. Five
+additional native-prefetch/SQLite checks passed without real network or model
+calls. The frozen wrapper is
+`reports/cache-prefetch-code/e6b1c614915ab1ea3ca6e3b29bdd03a9924875364883395ddc9fdfe8629568e0`.
+It preserves native capture, transfer, source exceptions, cache limits and
+budget behavior; it does not turn source download outcomes into NER results.
+
+Current-head CI also exposed two offline contract failures. A rejection-only
+coverage path imported optional native aggregation before checking incomplete
+parts, and the workflow contract assertion omitted the newly explicit
+PYTHONPATH. Aggregation now loads only for a complete valid diagnostic; both
+affected checks passed, including forced absence of the optional module.
+The previously frozen live coverage worker remains unchanged. Full CI on the
+new commit must be assessed independently.
+
+Normal paper work retains independent exception references and the complete
+original cohort/case/request denominator. Completed paid diagnostics are
+excluded from new work, parked papers retain their unreviewed obligations,
+and zero-diagnostic windows do not become full-paper recall claims. A bounded
+normal diagnostic follow-up and measured read-only preparation are scheduled
+after the 620-paper slice, before one `[620,640)` prefetch.
+
+The normal queue preserves all 40 papers, 95 diagnostic cases and 101 proposed
+requests: 37 normal papers have 89 cases/94 requests; the completed first
+paper retains its one case/two paid requests; the parked paper retains five
+unreviewed cases/requests; and one paper has no diagnostic cases. Queue
+registration makes no model call or scientific decision. Its immutable record
+is `state/campaign/normal-coverage-queues/9d5765d3aa1a4d873d41902363229c8d0f867d0423375c7ede245654ce37db13.json`.
+
+One read-only coverage preparation was profiled under the same guard. It used
+52.656840 elapsed seconds, 31.288152 CPU seconds, 0.59419 mean cores and
+317,636,608 peak RSS bytes. Retained-history replay accounted for 27.070459
+cumulative profiled seconds; two whole-project capacity scans accounted for
+16.503287. These are overlapping elapsed-timer measurements, not independent
+CPU totals or a throughput comparison. The original profile's
+`total_cpu_seconds` field was mislabeled; its explicit correction and actual
+resource receipt are retained in
+`reports/aps-normal-coverage-profile-interpretation-20261208.json`.
+Equivalent faster capacity enumeration and shared immutable history are
+subsequent optimization candidates; neither is claimed implemented here.
+
 They accept completed paper-task outcomes without waiting for exception
 repair. New-component unit-test failures with proven zero live calls and
 unchanged production state hold that component; the unchanged extraction

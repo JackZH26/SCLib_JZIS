@@ -257,8 +257,6 @@ def replay_new(root, admission, *, allow_partial):
 
 
 def evaluate(source, requests, outcomes, records):
-    from ingestion.materials_ner import aps_ner_audit as audit
-
     require(bool(outcomes), "empty_paid_prefix")
     actions = [o["classification"]["action"] for o in outcomes]
     failed = actions[-1] == "defer_paper"
@@ -268,7 +266,12 @@ def evaluate(source, requests, outcomes, records):
         "invalid_paid_prefix",
     )
     require(failed or len(outcomes) == len(requests), "unreviewed_request_parts")
-    aggregated = audit.aggregate(source, records) if not failed else []
+    if failed:
+        aggregated = []
+    else:
+        from ingestion.materials_ner import aps_ner_audit as audit
+
+        aggregated = audit.aggregate(source, records)
     return dict(
         schema="aps-mainline-coverage-evaluation/1",
         diagnostic_records=aggregated,
