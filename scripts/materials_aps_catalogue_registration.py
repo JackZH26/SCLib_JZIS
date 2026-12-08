@@ -14,7 +14,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
-from materials_aps_catalogue_review import registration_plan, instant
+from materials_aps_catalogue_review import registration_plan, instant, verify_candidate_context
 from materials_aps_ner_target import target_identity
 from models.db import Base
 from services.source_lifecycle import resolve_paper_lifecycle, resolve_work_lifecycle
@@ -198,6 +198,7 @@ async def apply(
             )
         )
         require(await target_identity(db) == target, "target_or_schema_changed")
+        candidate_verification = await verify_candidate_context(db, plan, for_update=True)
         anchor = plan["existing_paper_anchor"]
         table = Base.metadata.tables["papers"]
         paper = dict(
@@ -294,6 +295,11 @@ async def apply(
             science_or_ner_admission_granted=False,
             public_release_authorized=False,
         )
+        if candidate_verification is not None:
+            readback["papers"] = candidate_verification["paper_rows"]
+            result["readback"] = _json(readback)
+            result["unmerged_candidate_context_sha256"] = candidate_verification["context_sha256"]
+            result["unmerged_paper_ids"] = candidate_verification["unmerged_paper_ids"]
         if dry_run:
             await transaction.rollback()
         else:

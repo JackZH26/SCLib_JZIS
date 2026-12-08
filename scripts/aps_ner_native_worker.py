@@ -125,6 +125,9 @@ async def execute(factory, request, *, backup_root=BACKUPS):
     if mode == "write-pending":
         async with factory() as db, db.begin():
             await db.execute(sa.text("SET TRANSACTION READ ONLY"))
+            from materials_aps_catalogue_review import verify_candidate_context
+
+            await verify_candidate_context(db, plan)
             actual = await intake.readback_rows(db, result["readback"])
             require(
                 digest(actual) == result["readback_sha256"],
@@ -165,7 +168,7 @@ def held_result(error):
     safe = (
         reason
         if re.fullmatch(
-            r"aps_(?:native_worker|native_intake|source_capsule|mainline_capsule|mainline_intake|source_sections|catalogue_registration|canonical)_[a-z0-9_:]{1,160}",
+            r"aps_(?:native_worker|native_intake|source_capsule|mainline_capsule|mainline_intake|source_sections|catalogue_registration|catalogue_review|canonical)_[a-z0-9_:]{1,160}",
             reason,
         )
         else None

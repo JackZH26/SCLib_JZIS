@@ -94,7 +94,7 @@ def source_metadata(root, verified):
     )
 
 
-def project(verified, metadata, source, observation, observation_sha256):
+def project(verified, metadata, source, observation, observation_sha256, *, retain_unmerged_candidates=False):
     """Internal pure projection of already verified private inputs; no authority."""
     require(digest(observation) == observation_sha256, "catalogue_observation_changed")
     require(
@@ -137,8 +137,19 @@ def project(verified, metadata, source, observation, observation_sha256):
         and not observation["source_linked_material_candidates"],
         "existing_identity_requires_explicit_review",
     )
-    require(len(observation["papers"]) == 1, "one_existing_aps_paper_required")
-    paper = observation["papers"][0]
+    require(type(retain_unmerged_candidates) is bool, "explicit_candidate_policy_required")
+    context = None
+    version = VERSION
+    if retain_unmerged_candidates:
+        from materials_aps_catalogue_review import candidate_context, PROPOSAL_CANDIDATES_VERSION
+        require(metadata["identifiers"].get("arxiv") == source["provider_arxiv_literal"],
+                "provider_declaration_changed")
+        context = candidate_context(source, observation, observation_sha256)
+        version = PROPOSAL_CANDIDATES_VERSION
+        paper = next(p for p in observation["papers"] if p["id"] == context["exact_aps_anchor"]["id"])
+    else:
+        require(len(observation["papers"]) == 1, "one_existing_aps_paper_required")
+        paper = observation["papers"][0]
     paper_id = "aps:" + doi
     require(
         paper["id"] == paper_id
@@ -271,16 +282,18 @@ def project(verified, metadata, source, observation, observation_sha256):
             )
         )
     source_manifest = dict(
-        schema=VERSION,
+        schema=version,
         source=deepcopy(source),
         source_sample_assignments=deepcopy(assignments),
         target_observation_sha256=observation_sha256,
         scientific_acceptance=False,
     )
+    if context is not None:
+        source_manifest["unmerged_candidate_context"] = deepcopy(context)
     snapshot_hash = digest(source_manifest)
     snapshot_id = uid("snapshot", snapshot_hash)
-    return dict(
-        schema=VERSION,
+    value = dict(
+        schema=version,
         access="restricted",
         source=deepcopy(source),
         source_manifest=source_manifest,
@@ -299,7 +312,7 @@ def project(verified, metadata, source, observation, observation_sha256):
                     publication_status="unknown",
                     available_at=None,
                     identity_metadata=dict(
-                        policy=VERSION,
+                        policy=version,
                         source=deepcopy(source),
                         title_format=title["format"],
                         metadata_publication_date=publication_date,
@@ -359,6 +372,10 @@ def project(verified, metadata, source, observation, observation_sha256):
         ml_training_approved=False,
         published=False,
     )
+    if context is not None:
+        value["unmerged_candidate_context"] = deepcopy(context)
+        value["proposed_rows"]["works"][0]["identity_metadata"]["unmerged_candidate_context"] = deepcopy(context)
+    return value
 
 
 def prepare(root, staging_sha256, observation_sha256):

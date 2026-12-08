@@ -14,7 +14,7 @@ from uuid import UUID
 
 import sqlalchemy as sa
 
-from materials_aps_catalogue_review import instant, registration_plan
+from materials_aps_catalogue_review import instant, registration_plan, verify_candidate_context
 from materials_aps_ner_target import target_identity
 from models.db import Base, get_session_factory
 from services.source_lifecycle import resolve_paper_lifecycle, resolve_work_lifecycle
@@ -68,6 +68,7 @@ async def preflight(db, plan, pin, target):
         "source_status_assessment_expired",
     )
     require(await target_identity(db) == target, "target_or_schema_changed")
+    candidate_verification = await verify_candidate_context(db, plan)
     anchor = plan["existing_paper_anchor"]
     table = Base.metadata.tables["papers"]
     paper = (
@@ -130,7 +131,7 @@ async def preflight(db, plan, pin, target):
             "local_work_hold",
         )
     binding = dict((await db.execute(sa.text(BINDING_SQL))).mappings().one())
-    return dict(
+    result = dict(
         schema="aps-vps-catalogue-preflight/1",
         observed_at=now.isoformat(),
         plan_sha256=pin,
@@ -150,6 +151,10 @@ async def preflight(db, plan, pin, target):
         scientific_acceptance=False,
         public_release_authorized=False,
     )
+    if candidate_verification is not None:
+        result["unmerged_candidate_context_sha256"] = candidate_verification["context_sha256"]
+        result["unmerged_paper_ids"] = candidate_verification["unmerged_paper_ids"]
+    return result
 
 
 async def run(request):

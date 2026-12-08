@@ -114,9 +114,9 @@ async def apply(
         for name, rows in result["readback"].items():
             expected.setdefault(name, []).extend(rows)
         expected.update(normalize_source_provenance_bundle(plan["source_registry"]))
-        expected["papers"] = [
+        expected["papers"] = registered["readback"].get("papers", [
             {"id": registered["pending_writer_bindings"]["paper"]["id"]}
-        ]
+        ])
         full_readback = await readback_rows(db, expected)
         require(
             digest(full_readback["papers"][0])
