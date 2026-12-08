@@ -555,3 +555,42 @@ scientific integrity, accounting and resource failures still stop dispatch.
 The next bounded source scope is `[640,660)`. Retained-history replay and
 normal downstream acceptance remain separate work; extraction growth alone
 does not establish the 40–60 fully processed papers/hour objective.
+
+The eighth extraction slice `[640,660)` completed at
+`2026-12-08T04:45:44.155839Z`, raising extraction to 660. The next normal
+preparation completed for `[540,560)`: all 20 papers, 42 diagnostic cases and
+65 proposed requests, without preparation holds or model calls. Three source
+views have two, two and four eligible candidates. Preparation preserves their
+remaining source, coverage, scientific and version obligations.
+
+One source review, `10.1103/fbwl-c5x7`, then completed its single request for
+$0.001096050. The orchestration layer incorrectly read the worker's output
+reference as a completion object and stopped before further normal dispatch.
+The original successful result and paid return remained intact. This was a
+reference-reading error, with no unknown fee or provider hold.
+
+`aps_ner_completion_ref.py` now resolves both absolute source references and
+relative coverage references before examining the result. It verifies the
+expected directory/stage, exact SHA, transaction/DOI identity, private model
+state and accounting shape. Fourteen new checks passed, including both path
+formats, changed identity/bytes, aliases/traversal, preserved parked results
+and refusal to promote scientific/public status. The frozen two-file reader
+is `reports/completion-ref-code/06dbeb4ecc3bdeb7560097490eeeeec87092e289d58110d4772f46cfb0a1d47d`.
+
+The completed source transaction was independently replayed with the original
+frozen accounting and source reader. Its original decision/evaluation, complete
+usage/cost bindings, prior ledger and NER queue matched. Adoption made zero
+API calls and did not pay the source question again. A separate successor
+adopted the already completed preparation and source review, then resumed
+the previously undispatched normal papers. The original failed operator,
+waiting coordinator and logs remain retained; the successor does not clear
+or reinterpret any financial hold.
+
+Private evidence includes
+`state/campaign/mainline-audits/710660dc1216e6a394a641a5df9b21f761d0cd3f5fd520d8f936d5e213c64066/complete.json`
+(SHA `7f36ab4afeb0312c6f0501e0a28482d7e47b2baeb4a5edc88f4e88d071921298`),
+`aps-completion-ref-tests-proof-20261208.json`,
+`aps-normal-flow660-adopt-source-fbwl-c5x7-20261208.log` and the successor's
+events under `state/campaign/normal-flow-followups/after-660-20261208-recovery-v2`.
+This remains model-assisted private source review, without final scientific
+acceptance, full-paper recall or publication.
