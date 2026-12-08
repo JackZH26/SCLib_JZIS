@@ -303,10 +303,43 @@ charges remain global holds. A source check expiring after reservation leaves
 an unresolved reservation and grants no automatic retry or fabricated return.
 
 The frozen library and new synthetic checks are in
-`reports/mainline-coverage-transport-code/53c9620465c3f093226efd29d4e9ef7fecaf291bf1bc69780103b0b8b23e95ec`.
+`reports/mainline-coverage-transport-code/87363bf26af5daee4d45c3e47d014c0099cd5d11c3210f38b6c5a793d4cc028e`.
 Compilation and Ruff passed. Native disposable-ledger/FakeProvider checks are
 queued once after `[580,600)` completes, under the original guard and parent
 lock, without competing with the current controller or queued source reviews.
 They have not yet run locally. The library has no standalone CLI, and no live
 coverage worker or complete posterior replay transaction is implemented yet.
 Successful transport tests alone will not authorize a live coverage request.
+The preceding `53c9620465c3f093226efd29d4e9ef7fecaf291bf1bc69780103b0b8b23e95ec`
+capsule remains retained. Only the disposable test clock changed: it now
+assesses synthetic requests inside the frozen verified period without
+extending production's authorization deadline. No transport check has run yet.
+
+The `[560,580)` extraction slice completed at
+`2026-12-08T02:29:13.184357Z`, raising extraction to 580. The first queued
+positive source transaction also completed: DOI `10.1103/dqyr-pbnr` had five
+model-assisted `correct` verdicts, with its two previously held rows remaining
+quarantined. The single request cost $0.003078925. Its immutable completion is
+`state/campaign/mainline-audits/b161e2e635784e2b019cefa3aa39604a165271f8143eca5e76d47c48d2f0df7b/complete.json`,
+SHA `78f2faa9a3af4b14bb943d40386d48e688013522237c3acb069cb369956f0fe0`.
+This is a source assessment, without final scientific or public admission.
+
+The waiting coordinator then encountered a status-keyword collision while
+recording that already completed transaction. The scientific worker had
+exited successfully and settled its fee; its paid request was not repeated.
+A read-only successor independently replayed the original ledger delta,
+HTTP/raw/request/cost bindings and native source evaluation. The first replay
+stopped on a reference-path convention mismatch; the corrected replay passed
+with zero API calls and unchanged production queue/ledger. Absolute native
+evaluation references and relative scoped-review references remain explicitly
+distinguished. Failed helpers, intents and original logs remain retained.
+
+The current normal successor is
+`aps-mainline-normal-followup-after-560-580-20261208-v4.py`. It adopts that
+original completed result and dispatches only the still-unstarted second
+source review, followed by the pending read-only admission checks. The
+single prefetch successor `aps-mainline-prefetch-580-600-guard-20261208-v3.py`
+reuses the existing waiting `[580,600)` coordinator; the previous prefetch
+helpers had stopped before any download. Coverage transport tests have their
+own zero-API successor after `[580,600)`. Every old hold and failed helper
+remains preserved; no settled question is repaid to repair scheduler state.

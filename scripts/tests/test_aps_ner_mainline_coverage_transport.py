@@ -37,6 +37,16 @@ def sandbox(tmp_path, monkeypatch):
     resources = pytest.importorskip("ingestion.materials_ner.aps_resources")
     from aps_ner_mainline_audit_transaction import canonical, pin
 
+    class VerifiedPeriodClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            stamp = datetime(2026, 12, 8, 3, tzinfo=timezone.utc)
+            return stamp.astimezone(tz) if tz is not None else stamp.replace(tzinfo=None)
+
+    # Disposable requests are assessed inside their frozen verified period;
+    # later CI runs must not change the production authorization deadline.
+    monkeypatch.setattr(m, "datetime", VerifiedPeriodClock)
+    monkeypatch.setattr(budget, "datetime", VerifiedPeriodClock)
     root = tmp_path
     (root / "state/campaign").mkdir(parents=True)
     (root / "control").mkdir()
@@ -202,7 +212,7 @@ def pay(s, **changes):
     args = dict(
         expected_input_sha256=s.pin(s.source),
         allowed_jobs={s.job},
-        source_checked_at=datetime.now(timezone.utc).isoformat(),
+        source_checked_at=m.datetime.now(timezone.utc).isoformat(),
     )
     args.update(changes)
     return m.paid_chunk(s.root, s.source, s.chunk, s.runtime, s.funds, **args)
@@ -322,7 +332,7 @@ def test_pre_dispatch_guards_leave_no_new_ledger_attempt(sandbox, mutation):
         s.runtime.credential_instance = "foreign"
     elif mutation == "source_age":
         changes["source_checked_at"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=901)
+            m.datetime.now(timezone.utc) - timedelta(seconds=901)
         ).isoformat()
     elif mutation == "scope":
         s.source["packing_policy"] = "changed"
