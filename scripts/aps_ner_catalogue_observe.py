@@ -4,6 +4,7 @@ This proposes no formula equivalence, work merge, publication status, material
 assignment or scientific approval. Database credentials stay in the API image.
 """
 
+import argparse
 import ast
 import fcntl
 import hashlib
@@ -45,14 +46,29 @@ def checked(path):
     return path.read_bytes()
 
 
-def source_relation():
-    stage = json.loads(checked(ROOT / "imports/canonical-staging" / f"{STAGING}.json"))
-    if digest(stage) != STAGING:
+def source_relation(staging_sha256=STAGING):
+    if not isinstance(staging_sha256, str) or not re.fullmatch(
+        r"[a-f0-9]{64}", staging_sha256
+    ):
+        raise ValueError("staging_pin_required")
+    stage = json.loads(
+        checked(ROOT / "imports/canonical-staging" / f"{staging_sha256}.json")
+    )
+    if (
+        digest(stage) != staging_sha256
+        or stage.get("schema") != "aps-private-canonical-staging/1"
+        or stage.get("access") != "restricted"
+        or stage.get("canonical_database_committed") is not False
+        or stage.get("published") is not False
+        or not 0 < len(stage["rows"]) <= 64
+    ):
         raise ValueError("staging_changed")
     identities = {(r["doi"], r["capture_id"], r["bag_sha256"]) for r in stage["rows"]}
     if len(identities) != 1:
         raise ValueError("one_exact_aps_capture_required")
     doi, capture, bag = identities.pop()
+    if not re.fullmatch(r"10\.1103/[^\s\\]+", doi) or doi != doi.lower():
+        raise ValueError("aps_doi_required")
     manifest_bytes = checked(ROOT / "manifests" / f"{stage['batch_id']}.json")
     if hashlib.sha256(manifest_bytes).hexdigest() != stage["batch_id"]:
         raise ValueError("manifest_bytes_changed")
@@ -72,22 +88,52 @@ def source_relation():
     ids = data["identifiers"]
     if ids["doi"].lower() != doi.lower():
         raise ValueError("metadata_doi_conflict")
-    arxiv = ids.get("arxiv", "").removeprefix("arXiv:")
-    match = re.fullmatch(r"(\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(v[1-9]\d*)?", arxiv)
-    if not match:
-        raise ValueError("explicit_provider_arxiv_identifier_required")
+    literal = ids.get("arxiv")
+    match = None
+    if literal is not None:
+        if not isinstance(literal, str):
+            raise ValueError("provider_arxiv_literal")
+        match = re.fullmatch(
+            r"(\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(v[1-9]\d*)?",
+            literal.removeprefix("arXiv:"),
+        )
+        if match is None:
+            raise ValueError("provider_arxiv_literal")
     return dict(
         doi=doi.lower(),
-        arxiv_id=match[1],
-        provider_arxiv_literal=ids["arxiv"],
-        provider_revision=match[2],
+        arxiv_id=match[1] if match else None,
+        provider_arxiv_literal=literal,
+        provider_revision=match[2] if match else None,
         metadata_sha256=entry["metadata_sha256"],
         manifest_sha256=stage["batch_id"],
-        staging_sha256=STAGING,
+        staging_sha256=staging_sha256,
         original_capture_id=capture,
-        declaration_basis="explicit_aps_metadata_identifiers_arxiv",
+        bag_sha256=bag,
+        declaration_basis=(
+            "explicit_aps_metadata_identifiers_arxiv"
+            if match
+            else "exact_aps_metadata_identifiers_doi"
+        ),
         identity_accepted=False,
     )
+
+
+def paper_identity_parameters(source):
+    identifiers = ["aps:" + source["doi"]]
+    if source["arxiv_id"] is not None:
+        identifiers.append("arxiv:" + source["arxiv_id"])
+    return dict(doi=source["doi"], ids=identifiers, arxiv=source["arxiv_id"])
+
+
+def work_identity_predicate(sa, table, source, work_ids):
+    # An absent arXiv identifier is not an IS NULL match against other works.
+    terms = [
+        table.c.id.in_(work_ids),
+        sa.func.lower(table.c.canonical_doi) == source["doi"],
+    ]
+    if source["arxiv_id"] is not None:
+        terms.append(table.c.canonical_arxiv_id == source["arxiv_id"])
+    return sa.or_(*terms)
 
 
 BODY = r'''
@@ -97,8 +143,7 @@ async def run():
   await db.execute(sa.text("SET LOCAL statement_timeout='20s'"))
   assert (await db.execute(sa.text('SHOW transaction_read_only'))).scalar_one()=='on'
   target=await target_identity(db)
-  identifiers=['aps:'+source['doi'],'arxiv:'+source['arxiv_id']]
-  paper_ids=(await db.execute(sa.text("SELECT id FROM papers WHERE lower(doi)=:doi OR id=ANY(:ids) OR (source='arxiv' AND external_id=:arxiv) ORDER BY id LIMIT 11"),dict(doi=source['doi'],ids=identifiers,arxiv=source['arxiv_id']))).scalars().all()
+  paper_ids=(await db.execute(sa.text("SELECT id FROM papers WHERE lower(doi)=:doi OR id=ANY(:ids) OR (source='arxiv' AND external_id=:arxiv) ORDER BY id LIMIT 11"),paper_identity_parameters(source))).scalars().all()
   assert len(paper_ids)<=10
   papers=[];maps=[];work_ids=set()
   for paper_id in paper_ids:
@@ -109,7 +154,7 @@ async def run():
     row=dict(raw);work_ids.add(row['work_id'])
     maps.append(dict(paper_id=paper_id,work_id=str(row['work_id']),row_sha256=digest(row),relation_type=row['relation_type'],review_status=row['review_status'],match_method=row['match_method']))
   t=Base.metadata.tables['works']
-  rows=(await db.execute(sa.select(t).where(sa.or_(t.c.id.in_(work_ids),sa.func.lower(t.c.canonical_doi)==source['doi'],t.c.canonical_arxiv_id==source['arxiv_id'])).order_by(t.c.id).limit(21))).mappings().all()
+  rows=(await db.execute(sa.select(t).where(work_identity_predicate(sa,t,source,work_ids)).order_by(t.c.id).limit(21))).mappings().all()
   assert len(rows)<=20
   works=[dict(id=str(x['id']),row_sha256=digest(dict(x)),canonical_doi=x['canonical_doi'],canonical_arxiv_id=x['canonical_arxiv_id'],publication_status=x['publication_status']) for x in rows]
   linked=(await db.execute(sa.text("""SELECT c.id::text AS claim_id,c.paper_id,c.material_id,c.work_id::text,c.validity_status,c.source_kind,
@@ -137,8 +182,18 @@ except Exception as error:
 '''
 
 
-def worker():
-    source = source_relation()
+def worker(staging_sha256=STAGING):
+    if os.environ.get("SCLIB_APS_RESOURCE_ROOT") != str(ROOT):
+        raise ValueError("catalogue_resource_supervisor_required")
+    with (ROOT / "state/campaign/controller.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            pass
+        else:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            raise ValueError("catalogue_parent_controller_lock_required")
+    source = source_relation(staging_sha256)
     target_source = (SITE / "scripts/materials_aps_ner_target.py").read_text()
     module = ast.parse(target_source)
     function = next(
@@ -173,6 +228,14 @@ def worker():
     )
     assert isinstance(tables, ast.Tuple)
     assert ast.literal_eval(tables) == names
+    helper_source = Path(__file__).read_text()
+    helper_tree = ast.parse(helper_source)
+    helpers = "\n".join(
+        ast.get_source_segment(helper_source, node)
+        for node in helper_tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {"paper_identity_parameters", "work_identity_predicate"}
+    )
     code = (
         """import asyncio,json,os
 from datetime import datetime,timezone
@@ -189,6 +252,8 @@ def require(ok,message):
         + repr(source)
         + "\n"
         + ast.get_source_segment(target_source, function)
+        + "\n"
+        + helpers
         + "\n"
         + BODY
     )
@@ -220,6 +285,8 @@ print(json.dumps(value));raise SystemExit(p.returncode)
     value.update(
         probe_source_sha256=hashlib.sha256(code.encode()).hexdigest(),
         provider_calls=0,
+        source_verification_refreshed=False,
+        source_kind_approval=False,
         published=False,
     )
     if result.returncode:
@@ -236,7 +303,14 @@ print(json.dumps(value));raise SystemExit(p.returncode)
     from ingestion.materials_ner.aps_resources import write_state
 
     write_state(
-        ROOT / "state/campaign/catalogue-readonly-observation-current.json", ref
+        ROOT
+        / "state/campaign"
+        / (
+            "catalogue-readonly-observation-current.json"
+            if staging_sha256 == STAGING
+            else f"catalogue-readonly-observation-{staging_sha256}-current.json"
+        ),
+        ref,
     )
     print(
         json.dumps(
@@ -253,20 +327,41 @@ print(json.dumps(value));raise SystemExit(p.returncode)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--worker", action="store_true")
+    parser.add_argument("--staging-sha256", default=STAGING)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
     sys.path.insert(
         0, str(PROJECT / "runtime/materials-aps-ner-software/current/site/ingestion")
     )
-    if "--worker" in sys.argv:
-        worker()
+    if args.worker:
+        worker(args.staging_sha256)
     else:
         from ingestion.materials_ner.aps_resources import guarded_process
 
         with (ROOT / "state/campaign/controller.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            log = ROOT / "reports/aps-catalogue-readonly-observe-20261206.log"
+            log = (
+                args.output
+                or ROOT / "reports/aps-catalogue-readonly-observe-20261206.log"
+            )
+            if (
+                log.parent.resolve(strict=True) != ROOT / "reports"
+                or log.exists()
+                or log.is_symlink()
+            ):
+                raise ValueError("new_private_observation_output_required")
             receipt = guarded_process(
                 ROOT,
-                [sys.executable, "-B", str(Path(__file__).resolve()), "--worker"],
+                [
+                    sys.executable,
+                    "-B",
+                    str(Path(__file__).resolve()),
+                    "--worker",
+                    "--staging-sha256",
+                    args.staging_sha256,
+                ],
                 output=log,
             )
             path = log.with_suffix(".log.resources.json")
