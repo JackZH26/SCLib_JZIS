@@ -268,8 +268,8 @@ scientific/fee replay are still required before coverage requests can run.
 The first draft code capsule is
 `reports/mainline-coverage-admission-code/881d16042f6a76e17dd922e7b96a49b8fbad9016644b67022b25a737e2d90a95`.
 Compilation and Ruff passed. Its new synthetic history checks and one real
-read-only admission preparation are queued under the resource guard after
-the currently running `[560,580)` slice; they have not yet passed locally.
+read-only admission preparation were initially queued under the resource guard
+after `[560,580)`. Their subsequent results are recorded below.
 An earlier code-only capsule `19324576f46ba56c29cb0ab3d5b38d03efa3a9abb3e5a0f5a95c6cac1c8757c8`
 was retained before the worker was added and has never dispatched anything.
 
@@ -343,3 +343,32 @@ reuses the existing waiting `[580,600)` coordinator; the previous prefetch
 helpers had stopped before any download. Coverage transport tests have their
 own zero-API successor after `[580,600)`. Every old hold and failed helper
 remains preserved; no settled question is repaid to repair scheduler state.
+
+The second source review completed for DOI `10.1103/dtn4-zd6v`: seven correct
+and one incorrect candidate out of eight, 87.5%, below the required threshold.
+All twelve sheet rows remain quarantined. Its two paid requests settled at
+$0.006739600, and the whole paper was parked as independent exception task
+`5ad303385a35aef1dd92a4e2a7161f9bde2d5cc02257eed7dc0e2ae2265e8253`.
+The original negative results and complete paid returns remain retained. This
+failure is not averaged with another paper to claim a passing result.
+Its completed transaction is
+`state/campaign/mainline-audits/c41cbe71a981789cec5169cddcd307d0ce36a5503b1e685c4547a5436cce29cb/complete.json`,
+SHA `1d063c282bb184eb4d8e49f040e0026aa21e4821c0e71460bde0910254200089`.
+
+The nineteen new coverage-admission checks then passed. Real read-only
+admission preparation for one diagnostic-only paper replayed 4,027 retained
+requests, including 2,628 coverage requests, with zero original-question
+collisions. The original three baselines, two synthetic request omissions and
+two request-only directories were preserved. Its two proposed requests have
+a $0.028945250 worst bound; preparation cost zero and grants no paid dispatch.
+The production queue and every ledger field were unchanged. The report is
+`reports/mainline-coverage-admissions/bf1ab2a1ccee7508fa0b29a017e8582cfca0c0e188254a7b6bbecf3e8f101e4b.json`.
+Preparation took 30.350730 seconds, 0.58992 mean cores and 289,882,112 peak
+RSS bytes, without an emergency hold. This proves that paper's read-only
+admission, not all 95 questions or a completed coverage workflow. Before
+using the positive-source preparation path, explicitly resolve its relative
+review reference against the runtime root and test that path.
+
+The normal follow-up completed after parking the failed paper. The single
+`[580,600)` prefetch consequently started; its original waiting continuation
+coordinator remains in use. The exception does not block the mainline.
