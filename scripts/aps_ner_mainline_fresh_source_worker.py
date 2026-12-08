@@ -22,6 +22,7 @@ from aps_ner_mainline_fresh_source import (
     imported_files,
     read_bytes,
     read_ref,
+    recovery_reference,
     require,
     verify_roots,
 )
@@ -151,6 +152,11 @@ def main():
         and context["published"] is False,
         "context_scope",
     )
+    recovery_ref = recovery_reference(context)
+    require(
+        recovery_ref is not None and context.get("source_protocol_sha256") == cap.name,
+        "explicit_recovery_protocol_scope",
+    )
     started = datetime.now(timezone.utc).isoformat()
     before, _ = ledger(root)
     queue_sha = pin(rows(root))
@@ -230,7 +236,11 @@ def main():
             "coverage_scope_changed",
         )
     expected_progress, progress_proofs = queue_progress(
-        root, rows(root), context["original_queue_end"], continuation
+        root,
+        rows(root),
+        context["original_queue_end"],
+        continuation,
+        recovery_ref=recovery_ref,
     )
     accounting = replay_completed(
         root,
@@ -311,6 +321,7 @@ def main():
         imported_source_files=imported,
         full_accounting_replay=accounting,
         native_completed_queue_progress=progress_proofs,
+        native_completed_queue_recovery_ref=recovery_ref,
         production_queue_and_ledger_unchanged=True,
         provider_calls=0,
         source_http_requests=0,

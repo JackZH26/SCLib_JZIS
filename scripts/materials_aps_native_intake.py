@@ -144,6 +144,12 @@ async def apply(
             ml_training_eligible=False,
             public_release_authorized=False,
         )
+        if "mainline_source_verification_receipt" in verified:
+            from copy import deepcopy
+
+            receipt["mainline_source_verification"] = deepcopy(
+                verified["mainline_source_verification_receipt"]
+            )
         if dry_run:
             await savepoint.rollback()
         else:

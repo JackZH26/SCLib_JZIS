@@ -60,6 +60,13 @@ def decode(value):
 
 def validate(capsule, expected_sha256, catalogue_plan, now):
     """Validate a trusted transport pin, scope and freshness; never make SQL."""
+    if (
+        isinstance(capsule, dict)
+        and capsule.get("schema") == "aps-private-mainline-source-capsule/1"
+    ):
+        from materials_aps_mainline_intake_bridge import validate_for_intake
+
+        return validate_for_intake(capsule, expected_sha256, catalogue_plan, now)
     require(
         set(capsule)
         == {

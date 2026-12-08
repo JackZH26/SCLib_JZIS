@@ -64,7 +64,7 @@ async def execute(factory, request, *, backup_root=BACKUPS):
             .scalar_one()
             .astimezone(timezone.utc)
         )
-        validate(capsule, request["source_capsule_sha256"], plan, now)
+        verified = validate(capsule, request["source_capsule_sha256"], plan, now)
         if mode == "verify":
             result = dict(
                 schema="aps-private-native-source-readonly-verification/1",
@@ -78,6 +78,12 @@ async def execute(factory, request, *, backup_root=BACKUPS):
                 database_writes=0,
                 scientific_acceptance=False,
             )
+            if "mainline_source_verification_receipt" in verified:
+                from copy import deepcopy
+
+                result["mainline_source_verification"] = deepcopy(
+                    verified["mainline_source_verification_receipt"]
+                )
         else:
             # This pilot targets the reviewed forward migration. Older or
             # independently changed schemas are held before any SQL insertion.
@@ -159,7 +165,7 @@ def held_result(error):
     safe = (
         reason
         if re.fullmatch(
-            r"aps_(?:native_worker|native_intake|source_capsule|catalogue_registration|canonical)_[a-z0-9_:]{1,160}",
+            r"aps_(?:native_worker|native_intake|source_capsule|mainline_capsule|mainline_intake|source_sections|catalogue_registration|canonical)_[a-z0-9_:]{1,160}",
             reason,
         )
         else None

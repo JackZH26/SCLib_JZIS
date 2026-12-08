@@ -26,6 +26,7 @@ from services.source_registry import (  # noqa: E402
     normalize_source_provenance_bundle,
     provenance_sha256 as digest,
 )
+from materials_aps_mainline_intake_bridge import assertion_binding  # noqa: E402
 
 VERSION = "aps-native-canonical/1"
 TABLES = (
@@ -257,6 +258,7 @@ def prepare_rows(verified, bindings, source_kinds):
             (kind == "figure") == bool(native.get("figure_scope_qualification")),
             "figure_kind_mismatch",
         )
+        mainline_binding = assertion_binding(verified, native, kind)
         q = result["quantity"]
         meta = dict(
             materials_outcome=dict(
@@ -310,6 +312,8 @@ def prepare_rows(verified, bindings, source_kinds):
             limitations=graph["limitations"],
             original_evidence=native["evidence"],
         )
+        if mainline_binding is not None:
+            origin["mainline_source_binding"] = mainline_binding
         meta["aps_native_origin"] = origin
         rows["research_samples"].append(
             dict(
@@ -475,6 +479,7 @@ def prepare_rows(verified, bindings, source_kinds):
                     ]
                     require(len(matches) == 1, "text_evidence_not_source_bound")
                     source = matches[0]
+                    anchor_key = digest(source)
                     field = f"/{group}/{index}" + evidence["field"]
                     # Original text quantity anchors remain in the immutable
                     # staging/origin. They cannot witness a new formal plot value.
@@ -498,11 +503,27 @@ def prepare_rows(verified, bindings, source_kinds):
                         field_paths=[field],
                         evidence_kind="text",
                     )
+                    primary_quantity = True
+                    if mainline_binding is not None:
+                        assessed = mainline_binding["quantity_source_assessment"]
+                        primary_quantity = (
+                            anchor_key in assessed["primary_quantity_anchors"]
+                        )
+                        locator.update(
+                            original_anchor_sha256=anchor_key,
+                            xml_section=assessed["complete_anchor_sections"][
+                                anchor_key
+                            ]["section"],
+                            quantity_evidence_role="primary"
+                            if primary_quantity
+                            else "supporting",
+                        )
                     locators.append((artifact, locator))
                     if (
                         kind != "figure"
                         and group == "results"
                         and evidence["field"].startswith("/quantity")
+                        and primary_quantity
                     ):
                         registry["claim_source_occurrences"].append(
                             dict(

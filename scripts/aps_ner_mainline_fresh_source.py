@@ -8,9 +8,31 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import re
 
 VERSION = "aps-mainline-fresh-source-verification/1"
 LIMIT = 32 * 1024**2
+
+
+def recovery_reference(context):
+    """A recovery is explicit context, never an automatic legacy fallback."""
+    if "continuation_recovery_ref" not in context:
+        return None
+    ref = context["continuation_recovery_ref"]
+    require(
+        isinstance(ref, dict) and set(ref) == {"path", "sha256"}, "recovery_reference"
+    )
+    require(
+        isinstance(ref["sha256"], str)
+        and re.fullmatch("[a-f0-9]{64}", ref["sha256"]) is not None,
+        "recovery_reference",
+    )
+    require(
+        ref["path"]
+        == "state/campaign/continuation-recoveries/" + ref["sha256"] + ".json",
+        "recovery_reference",
+    )
+    return deepcopy(ref)
 
 
 def require(ok, reason):

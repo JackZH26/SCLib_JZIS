@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -19,6 +20,9 @@ SCRIPTS = (
     "aps_ner_native_worker.py",
     "aps_ner_vps_admin_worker.py",
     "materials_aps_source_capsule.py",
+    "materials_aps_mainline_source_capsule.py",
+    "materials_aps_mainline_intake_bridge.py",
+    "materials_aps_source_sections.py",
     "materials_aps_native_intake.py",
     "materials_aps_catalogue_review.py",
     "materials_aps_catalogue_registration.py",
@@ -180,19 +184,46 @@ def transmit(value, host):
     return code, answer
 
 
-def worker(mode):
-    software = bundle(SITE)
-    plan_ref, plan = load_plan(ROOT)
-    budget = ROOT / "ner/campaign/budget.sqlite3"
-    budget_before = hashlib.sha256(budget.read_bytes()).hexdigest()
-    host = SITE / "scripts/aps_ner_native_host.py"
-    host_sha = hashlib.sha256(host.read_bytes()).hexdigest()
+def selected_plan(root, plan_sha256=None):
+    if plan_sha256 is None:
+        return load_plan(root)
+    if (
+        not isinstance(plan_sha256, str)
+        or re.fullmatch("[a-f0-9]{64}", plan_sha256) is None
+    ):
+        raise ValueError("aps_native_transport_explicit_plan_pin_required")
+    path = (
+        root / "reports" / ("aps-catalogue-registration-plan-" + plan_sha256 + ".json")
+    )
+    if path.resolve(strict=True) != path or path.stat().st_size > 4 * 1024**2:
+        raise ValueError("aps_native_transport_explicit_plan_path_changed")
+    value = json.loads(path.read_bytes())
+    if (
+        digest(value) != plan_sha256
+        or value["schema"] != "aps-catalogue-registration-plan/1"
+        or value["scientific_acceptance"] is not False
+        or value["published"] is not False
+    ):
+        raise ValueError("aps_native_transport_explicit_plan_changed")
+    return dict(report_path=str(path), report_sha256=plan_sha256), value
+
+
+def source_capsule_for_plan(root, plan, mainline_context_sha256=None):
+    if mainline_context_sha256 is not None:
+        if (
+            not isinstance(mainline_context_sha256, str)
+            or re.fullmatch("[a-f0-9]{64}", mainline_context_sha256) is None
+        ):
+            raise ValueError("aps_native_transport_mainline_context_pin_required")
+        from materials_aps_mainline_source_capsule import prepare
+
+        # Kinds come from the fresh native replay and per-anchor assessment.
+        # No caller-supplied prose flag can replace that child.
+        return prepare(root, plan, mainline_context_sha256)
     from materials_aps_source_capsule import prepare
 
-    # This first cross-host pilot is the explicitly reviewed Ta figure slice.
-    # Other source kinds need their own reviewed mapping; do not guess prose.
     stage_path = (
-        ROOT
+        root
         / "imports/canonical-staging"
         / (plan["source"]["staging_sha256"] + ".json")
     )
@@ -203,8 +234,30 @@ def worker(mode):
         raise ValueError(
             "Native pilot requires explicitly reviewed figure source kinds"
         )
-    kinds = {row["assertion_key"]: "figure" for row in stage["rows"]}
-    capsule = prepare(ROOT, plan, kinds)
+    return prepare(
+        root, plan, {row["assertion_key"]: "figure" for row in stage["rows"]}
+    )
+
+
+def worker(mode, *, mainline_context_sha256=None, catalogue_plan_sha256=None):
+    if (mainline_context_sha256 is None) != (catalogue_plan_sha256 is None):
+        raise ValueError(
+            "aps_native_transport_mainline_context_and_explicit_plan_required"
+        )
+    if mainline_context_sha256 is not None and not all(
+        isinstance(value, str) and re.fullmatch("[a-f0-9]{64}", value)
+        for value in (mainline_context_sha256, catalogue_plan_sha256)
+    ):
+        raise ValueError(
+            "aps_native_transport_mainline_context_and_explicit_plan_required"
+        )
+    software = bundle(SITE)
+    plan_ref, plan = selected_plan(ROOT, catalogue_plan_sha256)
+    budget = ROOT / "ner/campaign/budget.sqlite3"
+    budget_before = hashlib.sha256(budget.read_bytes()).hexdigest()
+    host = SITE / "scripts/aps_ner_native_host.py"
+    host_sha = hashlib.sha256(host.read_bytes()).hexdigest()
+    capsule = source_capsule_for_plan(ROOT, plan, mainline_context_sha256)
     capsule_ref = retain(ROOT, "aps-fresh-source-capsule-", capsule)
     backup_ref = json.loads(
         (ROOT / "state/campaign/vps-administration-current.json").read_bytes()
@@ -270,6 +323,8 @@ if __name__ == "__main__":
         nargs="?",
     )
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--mainline-context-sha256")
+    parser.add_argument("--catalogue-plan-sha256")
     args = parser.parse_args()
     sys.path[:0] = [
         str(PROJECT / "runtime/materials-aps-ner-software/current/site/ingestion")
@@ -278,7 +333,11 @@ if __name__ == "__main__":
         # Current API projection/SQL code remains separate from the frozen
         # source child. Put current API/contract paths first in this parent.
         sys.path[:0] = [str(SITE / x) for x in ("scripts", "api", "ingestion")]
-        worker(args.mode)
+        worker(
+            args.mode,
+            mainline_context_sha256=args.mainline_context_sha256,
+            catalogue_plan_sha256=args.catalogue_plan_sha256,
+        )
     else:
         from ingestion.materials_ner.aps_resources import guarded_process
 
@@ -289,15 +348,20 @@ if __name__ == "__main__":
                 / "reports"
                 / ("aps-private-native-" + args.mode + "-" + uuid4().hex + ".log")
             )
+            child = [
+                str(PROJECT / "runtime/api-venv/bin/python"),
+                "-B",
+                str(Path(__file__).resolve()),
+                args.mode,
+                "--worker",
+            ]
+            if args.mainline_context_sha256 is not None:
+                child += ["--mainline-context-sha256", args.mainline_context_sha256]
+            if args.catalogue_plan_sha256 is not None:
+                child += ["--catalogue-plan-sha256", args.catalogue_plan_sha256]
             result = guarded_process(
                 ROOT,
-                [
-                    str(PROJECT / "runtime/api-venv/bin/python"),
-                    "-B",
-                    str(Path(__file__).resolve()),
-                    args.mode,
-                    "--worker",
-                ],
+                child,
                 output=log,
             )
             print(json.dumps(result))

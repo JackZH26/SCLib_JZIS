@@ -23,6 +23,12 @@ import materials_aps_source_sections as sections
 VERSION = "aps-private-mainline-source-capsule/1"
 PROTOCOL = "f5c74aef74a5811f257fcdd06cefb74b13319044e560418d48baeb6e8224ee9c"
 TEST_PROOF = "414dd4f10a6da61e5d2f1df00beee5ae0fc9b269eb29583d47728a6559005d21"
+RECOVERY_PROTOCOL = "76604e8a6bae9754577edb0183ca600a736cf98e884c23f0fe7b84be1d7eaaa3"
+RECOVERY_TEST_PROOF = "68ac3aaa857375f161b1df478d073864d5d9816700ed787edf8d4391deadde31"
+RECOVERY_REF = dict(
+    path="state/campaign/continuation-recoveries/2665b32e84fadcf1552d5710968136fd48b79459c615a47a8ff02f8eee6f84aa.json",
+    sha256="2665b32e84fadcf1552d5710968136fd48b79459c615a47a8ff02f8eee6f84aa",
+)
 LIMIT = 32 * 1024**2
 MAX_AGE_SECONDS = 900
 REQUIRED_IMPORTS = {
@@ -46,6 +52,79 @@ REQUIRED_IMPORTS = {
     "native/ingestion/ingestion/materials_ner/aps_review.py",
     "native/ingestion/ingestion/materials_ner/contract.py",
 }
+
+
+def protocol_spec(protocol):
+    require(protocol in {PROTOCOL, RECOVERY_PROTOCOL}, "frozen_protocol_changed")
+    recovery = protocol == RECOVERY_PROTOCOL
+    return dict(
+        test_proof=RECOVERY_TEST_PROOF if recovery else TEST_PROOF,
+        required_imports=REQUIRED_IMPORTS
+        | ({"history/scripts/aps_ner_continuation_recovery.py"} if recovery else set()),
+        recovery_ref=deepcopy(RECOVERY_REF) if recovery else None,
+    )
+
+
+def recovery_scope(context, proof, protocol):
+    expected = protocol_spec(protocol)["recovery_ref"]
+    if expected is None:
+        require(
+            "continuation_recovery_ref" not in context
+            and "native_completed_queue_recovery_ref" not in proof,
+            "legacy_recovery_forbidden",
+        )
+        require(
+            context.get("source_protocol_sha256", PROTOCOL) == PROTOCOL,
+            "context_protocol_changed",
+        )
+        return
+    require(
+        context.get("source_protocol_sha256") == protocol
+        and context.get("continuation_recovery_ref") == expected
+        and proof.get("native_completed_queue_recovery_ref") == expected,
+        "explicit_recovery_scope_required",
+    )
+    progress = proof.get("native_completed_queue_progress")
+    require(
+        isinstance(progress, list)
+        and 0 < len(progress) <= 28307
+        and all(isinstance(p, dict) for p in progress),
+        "recovery_progress_required",
+    )
+    ordinals = [p.get("ordinal") for p in progress]
+    require(
+        all(type(n) is int and 500 <= n < 28307 for n in ordinals)
+        and type(context.get("original_queue_end")) is int
+        and 500 <= context["original_queue_end"] <= 780
+        and max(ordinals) >= 799
+        and ordinals == list(range(context["original_queue_end"], max(ordinals) + 1)),
+        "recovery_progress_partition",
+    )
+    partial = [p for p in progress if "partial_prefix_recovery_ref" in p]
+    require(
+        [p["ordinal"] for p in partial] == list(range(780, 792))
+        and all(
+            p["partial_prefix_recovery_ref"] == expected
+            and p["plan_sha256"]
+            == "f9b7c86ca5dd5e377ed95d51174f66a1d46a99c108ceefbdbea9fb9c3cae8087"
+            and p["status_sha256"]
+            == "56b1280c7392ede5ad8085289e4b1f1754286e90ade1230bec84bf73049b9160"
+            for p in partial
+        ),
+        "original_failed_prefix_required",
+    )
+    successor = [p for p in progress if 792 <= p["ordinal"] < 800]
+    require(
+        len(successor) == 8
+        and all(
+            p["plan_sha256"]
+            == "57f4effa90cb0cadfff2815c60ea8b744c09901521d60af9d6e9fa7676fb69bf"
+            and p["status_sha256"]
+            == "8a5d65d2bade94c99e5106e23c3673f77ebbe7b7fcbc37b12db4d413603dab8e"
+            for p in successor
+        ),
+        "actual_successor_required",
+    )
 
 
 def require(ok, reason):
@@ -95,7 +174,7 @@ def decoded(value):
     return value, raw
 
 
-def code_inventory(manifest):
+def code_inventory(manifest, protocol=PROTOCOL):
     require(
         manifest["schema"] == "aps-mainline-fresh-source-code/1"
         and manifest["approved_mainline_source_capsule"] is False
@@ -107,7 +186,10 @@ def code_inventory(manifest):
         inventory.update(
             {label + "/" + name: pin for name, pin in root["files"].items()}
         )
-    require(REQUIRED_IMPORTS <= set(inventory), "required_code_inventory_missing")
+    require(
+        protocol_spec(protocol)["required_imports"] <= set(inventory),
+        "required_code_inventory_missing",
+    )
     require(
         sha(Path(sections.__file__).read_bytes())
         == inventory["source_sections/scripts/materials_aps_source_sections.py"],
@@ -140,13 +222,14 @@ def validate(capsule, expected_sha256, catalogue_plan, now):
     )
     require(len(encoded(capsule)) <= LIMIT, "capsule_size")
     manifest, manifest_raw = decoded(capsule["code_manifest_base64"])
-    require(sha(manifest_raw) == PROTOCOL, "frozen_protocol_changed")
-    inventory = code_inventory(manifest)
+    protocol = sha(manifest_raw)
+    spec = protocol_spec(protocol)
+    inventory = code_inventory(manifest, protocol)
     proof, proof_raw = decoded(capsule["source_verification_base64"])
     context, context_raw = decoded(capsule["context_base64"])
     require(
         proof["schema"] == "aps-mainline-fresh-source-verification/1"
-        and proof["code_manifest_sha256"] == PROTOCOL
+        and proof["code_manifest_sha256"] == protocol
         and proof["context_ref"]["sha256"] == sha(context_raw)
         and Path(proof["context_ref"]["path"]).as_posix()
         == "reports/mainline-fresh-source-contexts/" + sha(context_raw) + ".json"
@@ -156,6 +239,7 @@ def validate(capsule, expected_sha256, catalogue_plan, now):
         and proof["source_completion_ref"] == context["source_completion_ref"],
         "original_mainline_scope_changed",
     )
+    recovery_scope(context, proof, protocol)
     require(sha(proof_raw) == digest(proof), "noncanonical_source_proof")
     require(
         proof["fresh_source_verification"] is True
@@ -195,7 +279,7 @@ def validate(capsule, expected_sha256, catalogue_plan, now):
     imported = proof["imported_source_files"]
     require(
         isinstance(imported, dict)
-        and REQUIRED_IMPORTS <= set(imported)
+        and spec["required_imports"] <= set(imported)
         and all(inventory.get(name) == pin for name, pin in imported.items()),
         "loaded_source_closure_changed",
     )
@@ -310,10 +394,11 @@ def bounded(path):
     return raw
 
 
-def local_protocol(root):
-    cap = root / "reports/mainline-fresh-source-code" / PROTOCOL
+def local_protocol(root, protocol=PROTOCOL):
+    protocol_spec(protocol)
+    cap = root / "reports/mainline-fresh-source-code" / protocol
     manifest_raw = bounded(cap / "manifest.json")
-    require(sha(manifest_raw) == PROTOCOL, "frozen_protocol_changed")
+    require(sha(manifest_raw) == protocol, "frozen_protocol_changed")
     manifest = json.loads(manifest_raw)
     project = root.parent.parent
     inventories = [(cap, manifest["files"])]
@@ -359,16 +444,22 @@ def prepare(root, catalogue_plan, context_sha256):
         and re.fullmatch("[a-f0-9]{64}", staging_sha256),
         "staging_pin",
     )
-    cap, manifest_raw = local_protocol(root)
-    manifest = json.loads(manifest_raw)
     context_path = (
         root / "reports/mainline-fresh-source-contexts" / (context_sha256 + ".json")
     )
     context_raw = bounded(context_path)
     require(sha(context_raw) == context_sha256, "context_changed")
+    context = json.loads(context_raw)
+    protocol = context.get("source_protocol_sha256", PROTOCOL)
+    spec = protocol_spec(protocol)
+    cap, manifest_raw = (
+        local_protocol(root) if protocol == PROTOCOL else local_protocol(root, protocol)
+    )
+    manifest = json.loads(manifest_raw)
     test_path = root / "reports" / manifest["test_proof_basename"]
     require(
-        sha(bounded(test_path)) == TEST_PROOF, "original_protocol_test_proof_changed"
+        sha(bounded(test_path)) == spec["test_proof"],
+        "original_protocol_test_proof_changed",
     )
     keep = {"PATH", "HOME", "LANG", "LC_ALL", "TZ", "TMPDIR", "SYSTEMROOT", "TERM"}
     env = {key: value for key, value in os.environ.items() if key in keep}
@@ -391,7 +482,7 @@ def prepare(root, catalogue_plan, context_sha256):
         "--context-sha",
         context_sha256,
         "--test-proof-sha",
-        TEST_PROOF,
+        spec["test_proof"],
     ]
     invoked_at = datetime.now(timezone.utc)
     with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
@@ -433,7 +524,12 @@ def prepare(root, catalogue_plan, context_sha256):
     stage_path = root / "imports/canonical-staging" / (staging_sha256 + ".json")
     staging_raw = bounded(stage_path)
     require(
-        local_protocol(root) == (cap, manifest_raw)
+        (
+            local_protocol(root)
+            if protocol == PROTOCOL
+            else local_protocol(root, protocol)
+        )
+        == (cap, manifest_raw)
         and bounded(context_path) == context_raw
         and not (root / "control/STOP").exists(),
         "replay_inputs_changed",
