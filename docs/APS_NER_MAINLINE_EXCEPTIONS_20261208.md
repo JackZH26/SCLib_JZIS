@@ -246,3 +246,46 @@ Future shared immutable ledger snapshots should preserve full prior-row
 replay while avoiding repeated whole-ledger copies. Existing evidence and
 frozen controller files must remain unchanged, and this storage improvement
 must not block the current bounded mainline.
+
+`aps_ner_mainline_coverage_admission.py` adds a separate read-only admission
+preparation step. It identifies a diagnostic question by the original DOI,
+extraction job, retained response and diagnostic meaning/raw fact. A new row
+ID, policy label, packing, context-part number or rephrased empty-window claim
+does not create another question. A prior paid part retains the whole
+question's obligation for separate read-only resolution. Positive source
+checks are distinguished from coverage questions. This is a conservative
+original-question check, without a claim of general scientific equivalence.
+
+The history scan binds every retained request and paid HTTP/raw response,
+preserves the original three imported baseline rows and two explicit
+synthetic request omissions, and retains request-only directories. It returns
+collision evidence without changing any attempt. Fresh paper preparation,
+key-03/account binding, original budget limits and queue/ledger hashes are
+checked again. Its worker always reports `dispatch_authorized=false` and
+contains no paid entry point. Strict paid coverage transport and posterior
+scientific/fee replay are still required before coverage requests can run.
+
+The first draft code capsule is
+`reports/mainline-coverage-admission-code/881d16042f6a76e17dd922e7b96a49b8fbad9016644b67022b25a737e2d90a95`.
+Compilation and Ruff passed. Its new synthetic history checks and one real
+read-only admission preparation are queued under the resource guard after
+the currently running `[560,580)` slice; they have not yet passed locally.
+An earlier code-only capsule `19324576f46ba56c29cb0ab3d5b38d03efa3a9abb3e5a0f5a95c6cac1c8757c8`
+was retained before the worker was added and has never dispatched anything.
+
+The same finite follow-up first processes the two new positive source sheets
+through the already tested, frozen generic source-audit transaction, with
+fresh admission for each paper. Paper-local scientific failures become tasks;
+unknown charges, provider/integrity holds and resource emergencies stop the
+operation. It never repeats the completed four-candidate source check. The
+waiting helper is
+`aps-mainline-normal-followup-after-560-580-20261208-v2.py`. Its predecessor
+was superseded while still waiting, before dispatch: the review DOI belongs
+to its pinned scope rather than a top-level review field. The predecessor's
+intent, original bytes and zero-dispatch resolution remain retained.
+
+The single next `[580,600)` prefetch and continuation are also queued. They
+wait for this finite follow-up and preserve every existing budget, source,
+resource and capacity gate. The follow-up accepts paper task outcomes as
+completed scheduling work; it does not wait for those exceptions to pass
+science acceptance before continuing the mainline.
