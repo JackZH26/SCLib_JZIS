@@ -67,6 +67,10 @@ def provider_metadata(tmp_path, monkeypatch):
     batch = hashlib.sha256(manifest).hexdigest()
     stage = encode(
         {
+            "schema": "aps-private-canonical-staging/1",
+            "access": "restricted",
+            "canonical_database_committed": False,
+            "published": False,
             "batch_id": batch,
             "rows": [
                 {
@@ -84,15 +88,14 @@ def provider_metadata(tmp_path, monkeypatch):
     (tmp_path / "manifests" / f"{batch}.json").write_bytes(manifest)
     (tmp_path / "metadata.json").write_bytes(metadata)
     monkeypatch.setattr(catalogue, "ROOT", tmp_path)
-    monkeypatch.setattr(catalogue, "STAGING", pin)
-    return catalogue, tmp_path, batch
+    return catalogue, tmp_path, batch, pin
 
 
 def test_explicit_provider_relation_stays_unapproved_without_a_fabricated_version(
     provider_metadata,
 ):
-    catalogue, _, batch = provider_metadata
-    relation = catalogue.source_relation()
+    catalogue, _, batch, pin = provider_metadata
+    relation = catalogue.source_relation(pin)
     assert (
         relation["arxiv_id"] == "2505.22274" and relation["provider_revision"] is None
     )
@@ -103,7 +106,7 @@ def test_explicit_provider_relation_stays_unapproved_without_a_fabricated_versio
 
 @pytest.mark.parametrize("object", ["metadata", "manifest"])
 def test_provider_relation_rejects_altered_custody_bytes(provider_metadata, object):
-    catalogue, root, batch = provider_metadata
+    catalogue, root, batch, pin = provider_metadata
     path = (
         root / "metadata.json"
         if object == "metadata"
@@ -111,4 +114,4 @@ def test_provider_relation_rejects_altered_custody_bytes(provider_metadata, obje
     )
     path.write_bytes(path.read_bytes() + b" ")
     with pytest.raises(ValueError, match="bytes_changed"):
-        catalogue.source_relation()
+        catalogue.source_relation(pin)
