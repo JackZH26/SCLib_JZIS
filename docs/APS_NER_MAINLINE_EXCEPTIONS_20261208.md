@@ -304,12 +304,12 @@ an unresolved reservation and grants no automatic retry or fabricated return.
 
 The frozen library and new synthetic checks are in
 `reports/mainline-coverage-transport-code/87363bf26af5daee4d45c3e47d014c0099cd5d11c3210f38b6c5a793d4cc028e`.
-Compilation and Ruff passed. Native disposable-ledger/FakeProvider checks are
-queued once after `[580,600)` completes, under the original guard and parent
-lock, without competing with the current controller or queued source reviews.
-They have not yet run locally. The library has no standalone CLI, and no live
-coverage worker or complete posterior replay transaction is implemented yet.
-Successful transport tests alone will not authorize a live coverage request.
+Compilation and Ruff passed. Sixteen native disposable-ledger/FakeProvider
+checks subsequently passed after `[580,600)` completed, under the original
+guard and parent lock. They used zero real API calls and left production
+unchanged. The library has no standalone CLI; the separate guarded
+transaction below supplies the live entry point. Successful transport tests
+alone do not authorize a live coverage request.
 The preceding `53c9620465c3f093226efd29d4e9ef7fecaf291bf1bc69780103b0b8b23e95ec`
 capsule remains retained. Only the disposable test clock changed: it now
 assesses synthetic requests inside the frozen verified period without
@@ -372,3 +372,70 @@ review reference against the runtime root and test that path.
 The normal follow-up completed after parking the failed paper. The single
 `[580,600)` prefetch consequently started; its original waiting continuation
 coordinator remains in use. The exception does not block the mainline.
+
+`[580,600)` completed at `2026-12-08T03:00:57.728297Z`, raising extraction
+to 600. The associated prefetch had delivered all 20 papers with 200 local
+papers: 426.577639 seconds, 0.38759 mean cores, 299,220,992 peak RSS bytes,
+18 seconds throttled and no emergency hold. These are separate component
+measurements, without an end-to-end throughput claim.
+
+The separate `aps_ner_mainline_coverage_transaction.py` and worker now provide
+a one-shot paper transaction. Its frozen ten-file capsule is
+`reports/mainline-coverage-transactions/c4d74db9c58ef85d7b21f838a85f47676436292f9ba1ee3905a692b395c573fa`.
+Eighteen new checks passed, including native disposable SQLite/FakeProvider
+execution, native fee and raw-return replay, prior-row and queue preservation,
+response reuse rejection, incomplete-part retention, independent paper tasks,
+reentry refusal and positive review-path resolution. Only that path-resolution
+line changed in the previously tested admission component. The worker verifies
+the exact original history proof, transport proof, new transaction proof and
+all frozen files before live execution. No old passed suite was rerun.
+
+Every dispatch performs an actual fresh replay of the same original prepared
+source and records its timestamp, input hash and job binding. Original
+admission timestamps remain retained. Post-dispatch replay uses new ledger
+connections, reconstructs every native request/context/intent/HTTP/raw/usage
+and classification binding, checks source freshness at reservation, protects
+all prior ledger fields, and refuses reused response IDs or a changed model.
+All split parts remain in the original denominator. Parser-invalid known-cost
+returns become paper tasks; provider, unknown-charge and integrity failures
+stop the operation. Existing paper tasks stay outside normal paid work.
+Equal ledger states share an immutable complete baseline snapshot. These
+snapshots still need the planned storage improvement before unrestricted
+corpus growth; existing full provenance is retained.
+
+The corrected positive-source path also completed a real read-only replay for
+`10.1103/dqyr-pbnr`, without model calls or ledger/queue changes. Its report is
+`reports/mainline-coverage-transaction-admissions/70bdd39a2b0caf07a96965c84b2e097506bde2ec9743b6a348a72e7be25c829f.json`.
+It used 35.267896 seconds, 0.59148 mean cores and 290,734,080 peak RSS bytes,
+without an emergency hold.
+
+The first live coverage transaction then completed for `10.1103/d3rk-kh1k`:
+one original empty-window diagnostic, two contiguous source parts, both
+`correct`, no missing parts and no follow-up task. Its two new requests cost
+$0.003571850. This supports the original no-target disposition for the supplied
+parsed text; it does not measure full-paper recall or grant scientific/public
+admission. The original rationale, all anchors, source checks and paid returns
+remain retained. Production queue fields and every pre-existing ledger field
+were unchanged.
+
+Private evidence:
+
+- Completion:
+  `state/campaign/mainline-coverage/849878e664eecd351626d725e596b27b126d21c5f333c2ae07576880d527d1dc/complete.json`,
+  SHA `e1f2b0efd1ac3554a245711132c7253b7f9bec2f13e05c8be6b2424ae0cd883b`.
+- Evaluation SHA:
+  `de1a08e2d69c70bd83aedc52d84fb27a5b812f3dc7019b04c8b177f57de6a7c1`.
+- Native paid jobs:
+  `a8272e8d86c2ff501749c357424dcaadca32b3f5a4c441fe08c3f803c84b18c9`
+  and `a2ca5874ffe269720e20ff87cf22d42e7f6fcb5966bcf88d035b625a4714bd03`.
+- Execute resource receipt:
+  `aps-mainline-coverage-first-execute-20261208.log.resources.json`,
+  73.485839 seconds, 0.56506 mean cores, 303,874,048 peak RSS bytes,
+  16 seconds throttled and no emergency hold.
+
+The next `[600,620)` prefetch and its single waiting continuation are active.
+They accept completed paper-task outcomes without waiting for exception
+repair. New-component unit-test failures with proven zero live calls and
+unchanged production state hold that component; the unchanged extraction
+controller can continue. A live accounting, source-integrity, provider or
+resource emergency still blocks continuation.

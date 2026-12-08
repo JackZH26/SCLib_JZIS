@@ -249,7 +249,7 @@ def refresh_preparation(root, path):
     require(pin(prepared) == path.parent.name, "preparation_changed")
     if "review_ref" in prepared:
         refs.read_file(root, prepared["review_ref"])
-        replay = coverage.prepare(root, Path(prepared["review_ref"]["path"]))
+        replay = coverage.prepare(root, root / Path(prepared["review_ref"]["path"]))
     else:
         view = prepared["ner_diagnostic_view"]
         members = [
