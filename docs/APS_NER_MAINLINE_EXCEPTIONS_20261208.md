@@ -113,3 +113,66 @@ retain a known-cost HTTP-200 scientific-output failure as a paper task. The
 historical generic audit path classifies parser failures as `provider_failed`
 and creates a global provider hold. Existing provider holds must remain
 protected; do not clear them or use that old classification as a bypass.
+
+The second extraction slice `[520,540)` completed at
+`2026-12-08T01:11:01.384804Z`, raising extraction to 540. Its queued source-audit
+transport checks then ran: 21 passed and three fixture setups failed because
+their manufactured row/anchor IDs did not satisfy the existing 64-hex schema.
+Only those fixture IDs were corrected; the three affected checks passed on
+rerun. The transport code was unchanged. Seventeen additional checks verified
+the new transaction's budget/freshness boundary, complete prior-ledger
+preservation, new-connection cost replay and rejection of changed request,
+account, HTTP, response, cost, old row, response reuse or queue bindings.
+All native SQLite tests used disposable state and left production unchanged.
+
+`aps_ner_mainline_audit.py` retains the original ROW4 request/job identities,
+parser, pricing and atomic reservation. A strictly identified HTTP-200 return
+with known usage that fails that parser becomes an `invalid_scientific_output`
+settled receipt and a paper task. No invalid verdict is accepted. HTTP errors
+still create provider holds, and unknown identity/usage retains an unknown
+charge. Serial dispatch stops this paper before another chunk starts. Neither
+historical provider holds nor parser rules are changed.
+
+`aps_ner_mainline_audit_transaction.py` binds a fresh original-source replay,
+every historical retained request, fixed imported baseline proofs, explicit
+synthetic request omissions, account, budget, paper scope and one-shot intent.
+Unchanged questions share the same transaction identity across timestamps.
+Every old ledger field must survive, and only the expected new job prefix may
+be added. Post-dispatch replay uses new ledger connections and retained native
+request/context/HTTP/raw/receipt/cost bindings. The dedicated worker verifies
+the frozen code and matching test evidence before preparing or executing.
+
+The first live paper review completed for DOI `10.1103/dch7-3f7y`: one new
+request cost $0.002624300, with all four candidates receiving `correct` in the
+model-assisted source check. A private handoff was retained. This is no expert
+Gold assessment, full-paper recall result, final scientific admission or
+publication. The other papers retain their coverage/version/identity gates.
+The transaction and posterior independent evaluation replay completed at
+`2026-12-08T01:18:27.720932Z`; the full NER queue was unchanged. The next source
+prefetch `[540,560)` and a waiting continuation coordinator were then started.
+
+Private evidence:
+
+- Frozen six-file transaction code:
+  `reports/mainline-audit-transactions/99664722544b7f93793bbfbe29842cbadb93a9e892d7ae4504be5b1524ccbf7d`.
+- Original failed fixture run, three targeted fixes and 17 new transaction
+  checks: `aps-mainline-audit-tests-20261208.log`,
+  `aps-mainline-audit-transport-fix-20261208.log`, and
+  `aps-mainline-audit-transaction-tests-20261208.log`, with resource/proof files.
+- Read-only preparation:
+  `reports/mainline-audit-admissions/c6fbc1f54d27d0feac5fbfd562eb9ebf4da508bbfc6ca1d81d2b0ff4e9140ef2.json`.
+  Its $0.015033250 worst bound was not a charge or future admission.
+- Actual fresh execution admission SHA:
+  `a14f2d505fec923f4d18655d6753898c0134e5aa1535e3b0b25d22ccd3985880`.
+- Execution folder:
+  `state/campaign/mainline-audits/0c5131b62d90f2886f398cff28aff93522cd0b42679f1b8e20ecde3132a4f53a`;
+  `complete.json` SHA `c822b6720c212c15e142385d747dc4d1877ab9ddda66ef4025b8baba0883ca73`.
+- Actual paid job:
+  `94cb3157ad69ad910fa6b97855d444692d03aeb6cfe64bfbc13388c43fa4058f`.
+- Execute resource receipt: 71.385390 seconds, 0.54803 mean cores,
+  320,733,184 peak RSS bytes, no emergency hold. This is a component duration.
+
+The earlier second-slice prefetch took 1,155.978416 seconds, including resource
+waiting (680 seconds throttled). It completed with 200 local papers and no
+emergency hold. Resource and waiting time remain part of full-pipeline
+efficiency; they are not removed to claim the end-to-end target.
