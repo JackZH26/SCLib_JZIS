@@ -513,3 +513,45 @@ repair. New-component unit-test failures with proven zero live calls and
 unchanged production state hold that component; the unchanged extraction
 controller can continue. A live accounting, source-integrity, provider or
 resource emergency still blocks continuation.
+
+The seventh extraction slice `[620,640)` completed at
+`2026-12-08T04:21:05.025945Z`, bringing extraction to 640 papers. Its guarded
+prefetch completed all 20 papers with 200 local originals, using 494.147934
+elapsed seconds and 172.307094 CPU seconds, without an emergency hold.
+
+`aps_ner_capacity_scan.py` now supplies an optional process-local capacity
+enumerator using `os.scandir` and `DirEntry.stat`. Every invocation still scans
+the current tree. It preserves native device/inode deduplication, the larger
+of logical size and allocated blocks, directory and symlink accounting,
+no-follow traversal and error propagation. A disappearing directory still
+fails descent; the native allowance for a disappearing file remains. The
+native reservation lock, active leases, write charging, 128-GiB project cap
+and 100-GiB free-space floor remain unchanged. The adapter verifies the exact
+native function and restores it on exit.
+
+Ten new checks passed, including actual filesystem parity for nested paths,
+hardlinks, symlinks/loops and sparse files, scan/stat failures, and native
+temporary-file reservation/write limits. Production queue and ledger fields
+were unchanged, with no source or model request. The frozen four-file capsule
+is `reports/capacity-scan-code/605a0225cbe4622039ab887f6edb5d56eefaa98638d4aa1c9e60b449b179c615`.
+
+A subsequent read-only measurement counted exactly 1,340,578,272 bytes with
+both implementations. In this single native-then-candidate observation,
+elapsed time was 5.100431 versus 2.048554 seconds and CPU time was 2.784124
+versus 1.793272 seconds. Cache order and guard throttling limit the elapsed
+comparison; these are component measurements, without a full-pipeline speed
+claim. The complete guarded measurement used 12.248247 elapsed seconds,
+6.083366 CPU seconds and 255,606,784 peak RSS bytes, without an emergency hold.
+Queue and ledger fields remained unchanged. Test and measurement evidence is
+retained in `aps-capacity-scan-tests-proof-20261208.json` and
+`aps-capacity-scan-benchmark-20261208.log[.resources.json]`.
+
+Only after both checks succeeded did the finite normal-paper follow-up enable
+this enumerator around the unchanged frozen coverage and next-prefetch
+workers. Their original source, budget, strict parser, fee replay and cache
+eviction checks remain. An optional enumeration-test failure with verified
+unchanged production state keeps the previous native enumerator; live
+scientific integrity, accounting and resource failures still stop dispatch.
+The next bounded source scope is `[640,660)`. Retained-history replay and
+normal downstream acceptance remain separate work; extraction growth alone
+does not establish the 40–60 fully processed papers/hour objective.
