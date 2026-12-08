@@ -125,6 +125,13 @@ def validate(root, scope, *, verifier=None):
 
     plan = read_file(root, scope["continuation_plan_ref"])
     planned = verify_scope(plan, rows(root))
+    recovered = None
+    if "continuation_recovery_ref" in scope:
+        import aps_ner_continuation as continuation
+        from aps_ner_continuation_recovery import validate as validate_recovery
+
+        recovered = validate_recovery(root, scope["continuation_recovery_ref"], continuation)
+        require(scope["continuation_plan_ref"]["sha256"] == recovered["original_plan_sha256"], "recovery_plan")
     require(
         [(m["ordinal"], m["doi"].lower()) for m in scope["members"]]
         == [
@@ -162,6 +169,10 @@ def validate(root, scope, *, verifier=None):
                 / "papers"
                 / f"{member['ordinal']}-complete.json"
             )
+            if recovered is not None:
+                origin = recovered["member_origins"][member["ordinal"]]
+                require(member["complete_ref"] == origin["complete_ref"], "recovery_completion")
+                expected_complete = root / origin["complete_ref"]["path"]
             require(
                 member["complete_ref"]["path"]
                 == str(expected_complete.relative_to(root)),
@@ -260,7 +271,7 @@ def installed(root, scope):
         review.verify_local_batch, review._sheet = original_verify, original_sheet
 
 
-def build(root, plan_path):
+def build(root, plan_path, *, recovery_ref=None):
     from ingestion.materials_ner.aps_transfer import read_local_manifest
     from ingestion.materials_ner.contract import digest
     from aps_ner_continuation import read, rows, verify_scope, once
@@ -268,10 +279,15 @@ def build(root, plan_path):
     plan = read(plan_path)
     selected = verify_scope(plan, rows(root))
     folder = root / "state/campaign/continuations" / pin(plan)
-    require(
-        read(folder / "status.json")["state"] == "completed_extraction_slice",
-        "slice_not_complete",
-    )
+    recovered = None
+    if recovery_ref is None:
+        require(read(folder / "status.json")["state"] == "completed_extraction_slice", "slice_not_complete")
+    else:
+        import aps_ner_continuation as continuation
+        from aps_ner_continuation_recovery import validate as validate_recovery
+
+        recovered = validate_recovery(root, recovery_ref, continuation)
+        require(reference(root, plan_path)["sha256"] == recovered["original_plan_sha256"], "recovery_plan")
     scopes = []
     for batch_id in sorted({row["batch_id"] for row in selected}):
         manifest = read_local_manifest(root, batch_id)
@@ -286,6 +302,8 @@ def build(root, plan_path):
         for entry in manifest["entries"]:
             row = queue[entry["doi"].lower()]
             complete_path = folder / "papers" / f"{row['ordinal']}-complete.json"
+            if recovered is not None:
+                complete_path = root / recovered["member_origins"][row["ordinal"]]["complete_ref"]["path"]
             complete = read(complete_path)
             member = dict(
                 doi=entry["doi"],
@@ -322,6 +340,8 @@ def build(root, plan_path):
                 scientific_acceptance=False,
                 published=False,
             )
+            if recovered is not None:
+                scope["continuation_recovery_ref"] = deepcopy(recovery_ref)
             validate(root, scope)
             ref = once(
                 root / "state/campaign/mainline-review-scopes" / (pin(scope) + ".json"),

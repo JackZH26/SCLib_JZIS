@@ -25,11 +25,16 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def queue_progress(root, current, original_end, continuation):
+def queue_progress(root, current, original_end, continuation, *, recovery_ref=None):
     """Bind later queue rows to complete, unchanged native controller receipts."""
     end = next((r["ordinal"] for r in current if r["state"] == "pending"), len(current))
     require(len(current) == 28307 and original_end <= end, "queue_boundary")
     plans = {}
+    recovered = None
+    if recovery_ref is not None:
+        from aps_ner_continuation_recovery import validate
+
+        recovered = validate(root, recovery_ref, continuation, current=current)
     for path in (root / "control/continuations").glob("*.json"):
         plan = read(path)
         if not original_end <= plan["start"] < plan["end"] <= end:
@@ -46,26 +51,31 @@ def queue_progress(root, current, original_end, continuation):
         )
         folder = root / "state/campaign/continuations" / path.stem
         status_path = folder / "status.json"
-        if (
-            not status_path.exists()
-            or read(status_path)["state"] != "completed_extraction_slice"
-        ):
+        if not status_path.exists():
             continue
         status = read(status_path)
-        require(
-            status["plan_sha256"] == path.stem
-            and status["papers"] == plan["end"] - plan["start"],
-            "progress_status_changed",
-        )
+        effective_end = plan["end"]
+        if status["state"] != "completed_extraction_slice":
+            if recovered is None or path.stem != recovered["original_plan_sha256"]:
+                continue
+            effective_end = recovered["prefix_end"]
+        else:
+            require(
+                status["plan_sha256"] == path.stem
+                and status["papers"] == plan["end"] - plan["start"],
+                "progress_status_changed",
+            )
         require(plan["start"] not in plans, "ambiguous_completed_progress")
         continuation.verify_scope(plan, current)
-        plans[plan["start"]] = (path, plan, folder, status_path)
+        plans[plan["start"]] = (path, plan, folder, status_path, effective_end)
     expected, proofs, cursor, used_plans = {}, [], original_end, set()
     while cursor < end:
         require(cursor in plans, "completed_progress_gap")
         used_plans.add(cursor)
-        path, plan, folder, status_path = plans[cursor]
+        path, plan, folder, status_path, effective_end = plans[cursor]
         for ordinal, doi, batch in plan["selected"]:
+            if ordinal >= effective_end:
+                break
             complete_path = folder / "papers" / f"{ordinal}-complete.json"
             done = read(complete_path)
             packet_path = Path(done["packet"]["path"])
@@ -121,7 +131,9 @@ def queue_progress(root, current, original_end, continuation):
                     status_sha256=sha(status_path),
                 )
             )
-        cursor = plan["end"]
+            if recovered is not None and path.stem == recovered["original_plan_sha256"]:
+                proofs[-1]["partial_prefix_recovery_ref"] = recovered["record_ref"]
+        cursor = effective_end
     require(set(plans) == used_plans, "overlapping_progress_plans")
     require(set(expected) == set(range(original_end, end)), "incomplete_progress")
     return expected, proofs

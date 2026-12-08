@@ -662,7 +662,7 @@ def prepare_ner(root, row, cohort_ref):
     )
 
 
-def prepare_cohort(root, plan_path):
+def prepare_cohort(root, plan_path, *, recovery_ref=None):
     from aps_ner_continuation import read, rows, verify_scope
     from ingestion.materials_ner.aps_transfer import read_local_manifest
     from ingestion.materials_ner.aps_capacity import capacity_write
@@ -671,10 +671,15 @@ def prepare_cohort(root, plan_path):
     plan = read(plan_path)
     selected = verify_scope(plan, rows(root))
     folder = root / "state/campaign/continuations" / pin(plan)
-    require(
-        read(folder / "status.json")["state"] == "completed_extraction_slice",
-        "cohort_not_complete",
-    )
+    recovered = None
+    if recovery_ref is None:
+        require(read(folder / "status.json")["state"] == "completed_extraction_slice", "cohort_not_complete")
+    else:
+        import aps_ner_continuation as continuation
+        from aps_ner_continuation_recovery import validate as validate_recovery
+
+        recovered = validate_recovery(root, recovery_ref, continuation)
+        require(refs.reference(root, plan_path)["sha256"] == recovered["original_plan_sha256"], "recovery_plan")
     members = []
     for row in selected:
         require(
@@ -682,6 +687,8 @@ def prepare_cohort(root, plan_path):
             "unsupported_cohort_paper_state",
         )
         path = folder / "papers" / f"{row['ordinal']}-complete.json"
+        if recovered is not None:
+            path = root / recovered["member_origins"][row["ordinal"]]["complete_ref"]["path"]
         complete = read(path)
         require(
             complete["ordinal"] == row["ordinal"]
@@ -723,6 +730,8 @@ def prepare_cohort(root, plan_path):
         scientific_acceptance=False,
         published=False,
     )
+    if recovered is not None:
+        result["continuation_recovery_ref"] = dict(recovery_ref)
     path = root / "reports/mainline-coverage-cohorts" / (pin(result) + ".json")
     capacity_write(root, path, encoded(result))
     return refs.reference(root, path)
