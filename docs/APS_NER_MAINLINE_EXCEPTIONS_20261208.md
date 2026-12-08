@@ -176,3 +176,73 @@ The earlier second-slice prefetch took 1,155.978416 seconds, including resource
 waiting (680 seconds throttled). It completed with 200 local papers and no
 emergency hold. Resource and waiting time remain part of full-pipeline
 efficiency; they are not removed to claim the end-to-end target.
+
+The third extraction slice `[540,560)` completed at
+`2026-12-08T01:46:15.599718Z`, bringing completed extraction to 560 papers.
+It retained the original budget, controller lock, resource guard and paper
+completion receipts. Normal papers continue independently of the archived
+exception tasks. Extraction completion alone grants no scientific or public
+admission.
+
+`aps_ner_mainline_coverage.py` and its dedicated preparation worker now derive
+coverage questions for each completed paper. The complete cohort manifest
+retains every paper and extraction-exception reference. Questions retain every
+original window, held fact, empty-result claim and split-part denominator.
+Packing independently reconstructs all original source character ranges and
+enforces the original coverage policy: at most 25,000 Unicode source
+characters, eight cases, 60,000 UTF-8 request bytes including a 1,024-byte
+margin, and 12,000 output tokens. An oversized complete candidate remains a
+paper preparation hold; identity, source-integrity and unknown errors still
+stop the operation.
+
+For packets with no eligible candidates, a diagnostic view verifies the
+original paid returns, source bundle, candidate compilations, capture member
+and full window inventory. It preserves held records without promoting them.
+Any eligible candidate requires the original source-review reader. Nineteen
+diagnostic views (26 held rows) were checked field for field against their
+previously prepared original source sheets. This is an equivalence check for
+those dispositions, not a new source assessment or an A/B throughput result.
+
+Twenty-one preparation checks passed. Real preparation for `[500,540)` then
+retained all 40 papers and produced 95 diagnostic cases in 101 proposed
+requests, without any preparation-held papers. Two new original source sheets
+were prepared for `10.1103/dqyr-pbnr` (five eligible candidates) and
+`10.1103/dtn4-zd6v` (eight). These are prepared questions and source sheets;
+they contain no new model verdicts. Preparation made zero API requests, cost
+zero, and left every queue and ledger field unchanged. Dispatch authorization,
+paid-history deduplication, coverage completion, final scientific acceptance
+and publication remain false.
+
+Private evidence:
+
+- Frozen four-file coverage preparation code:
+  `reports/mainline-coverage-code/b78bb56125d42a1a5215066277501444b797e86d148ff72de475346ab0c60ee3`.
+- Tests and resource proof: `aps-mainline-coverage-tests-20261208.log` and
+  `aps-mainline-coverage-tests-proof-20261208.json`.
+- Real preparation:
+  `aps-mainline-coverage-cohort-preparation-11339715aa469758da9c243913398932433abe539f30cf46548d9b6cd506daf8.json`.
+- Preparation resource proof:
+  `aps-mainline-coverage-prepare-proof-20261208.json`: 561.002633 seconds,
+  165.539195 CPU seconds, 0.29508 mean cores, 293,175,296 peak RSS bytes and
+  382 seconds throttled, with no emergency hold. Waiting remains in elapsed
+  time; these figures do not establish end-to-end throughput.
+
+One existing guarded prefetch and one waiting coordinator are assigned to
+`[560,580)`. They wait for the completed preparation proof, then use the
+unchanged bounded continuation controller. Their intent and completion files
+are authoritative; do not duplicate their prefetch or dispatch.
+
+The next coverage component needs a separate one-shot transaction with strict
+native `COVERAGE_ENUM/2` output parsing, complete historical-question deduplication,
+atomic budget admission and independent post-dispatch fee replay. It must not
+reuse an unchanged paid question under a new policy, packing or identifier.
+Known-cost invalid scientific output can become a paper task; unknown costs
+and provider/integrity holds retain the global stop. The two new positive
+source sheets can use the existing generic source-audit transaction with fresh
+admission, without repeating the completed four-candidate review.
+
+The 200-paper source-cache bound does not bound derived evidence storage.
+Future shared immutable ledger snapshots should preserve full prior-row
+replay while avoiding repeated whole-ledger copies. Existing evidence and
+frozen controller files must remain unchanged, and this storage improvement
+must not block the current bounded mainline.
