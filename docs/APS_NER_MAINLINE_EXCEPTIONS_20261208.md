@@ -289,3 +289,24 @@ wait for this finite follow-up and preserve every existing budget, source,
 resource and capacity gate. The follow-up accepts paper task outcomes as
 completed scheduling work; it does not wait for those exceptions to pass
 science acceptance before continuing the mainline.
+
+An independent coverage transport library is now prepared in
+`aps_ner_mainline_coverage_transport.py`. It constructs only native
+`COVERAGE_ENUM/2` requests and uses the original strict parser, job identity,
+pricing and atomic reservation/settlement. The ROW4 transport is unchanged.
+Every request requires the original guarded parent lock, exact input/job
+allowlist, fresh source check, current key-03/account/budget configuration,
+25,000-character and full UTF-8 bounds. Existing attempt directories are
+refused before writing any byte. Known-cost invalid output retains its raw
+return and becomes a paper scientific hold; provider errors and unknown
+charges remain global holds. A source check expiring after reservation leaves
+an unresolved reservation and grants no automatic retry or fabricated return.
+
+The frozen library and new synthetic checks are in
+`reports/mainline-coverage-transport-code/53c9620465c3f093226efd29d4e9ef7fecaf291bf1bc69780103b0b8b23e95ec`.
+Compilation and Ruff passed. Native disposable-ledger/FakeProvider checks are
+queued once after `[580,600)` completes, under the original guard and parent
+lock, without competing with the current controller or queued source reviews.
+They have not yet run locally. The library has no standalone CLI, and no live
+coverage worker or complete posterior replay transaction is implemented yet.
+Successful transport tests alone will not authorize a live coverage request.
