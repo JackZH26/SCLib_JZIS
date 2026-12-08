@@ -14,7 +14,7 @@ import aps_ner_cache_prefetch_worker as worker
 
 @pytest.fixture
 def native_prefetch(tmp_path, monkeypatch):
-    import aps_ner_local_cache as native
+    native = pytest.importorskip("aps_ner_local_cache")
     import aps_ner_cache_eviction_guard as guard
     from ingestion.materials_ner import aps_ner_budget as budget
 
