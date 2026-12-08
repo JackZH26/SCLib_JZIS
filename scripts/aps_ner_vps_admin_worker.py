@@ -39,6 +39,37 @@ def require(ok, reason):
         raise ValueError("aps_vps_admin_" + reason)
 
 
+def safe_preflight_error(error):
+    """Return bounded guard codes or fixed categories, never private details."""
+    try:
+        reason = str(error)
+    except Exception:
+        reason = ""
+    if re.fullmatch(r"aps_vps_admin_[a-z0-9_:]{1,160}", reason):
+        return reason
+    if re.fullmatch(r"aps_(?:catalogue_review|canonical)_[a-z0-9_:]{1,120}", reason):
+        return "aps_vps_admin_checked_guard:" + reason
+    kind = type(error).__name__
+    if kind not in {
+        "ValueError", "TypeError", "KeyError", "RuntimeError", "AttributeError",
+        "NameError", "AssertionError", "ProgrammingError", "OperationalError",
+        "IntegrityError", "InvalidRequestError", "StatementError", "DBAPIError",
+        "TimeoutError", "ConnectionError", "PermissionError",
+    }:
+        kind = "Unclassified"
+    code = "aps_vps_admin_private_exception:" + kind.lower()
+    if isinstance(error, sa.exc.DBAPIError):
+        try:
+            state = getattr(error.orig, "sqlstate", None)
+        except Exception:
+            state = None
+        if isinstance(state, str) and state in {
+            "42P01", "42703", "42883", "42501", "40001", "40P01", "25006", "22P02",
+        }:
+            code += ":" + state.lower()
+    return code
+
+
 async def preflight(db, plan, pin, target):
     require(
         db.in_transaction()

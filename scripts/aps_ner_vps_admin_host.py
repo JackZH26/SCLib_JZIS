@@ -195,9 +195,7 @@ sys.path.insert(0,str(folder))
 import asyncio,aps_ner_vps_admin_worker as worker
 try:result=asyncio.run(worker.run(envelope['request']))
 except Exception as error:
- import re
- reason=str(error)
- safe=reason if re.fullmatch(r'aps_vps_admin_[a-z0-9_:]{1,160}',reason) else type(error).__name__
+ safe=worker.safe_preflight_error(error)
  print(json.dumps(dict(public=dict(state='preflight_held',reason=safe),private_backup=None)))
  raise SystemExit(2)
 for name,text in bundle['files'].items():
