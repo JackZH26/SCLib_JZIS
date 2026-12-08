@@ -74,3 +74,42 @@ filter: it can include other members of the capture batch. A precise paper
 scope is needed before applying that path to a mixed normal/deferred batch.
 The 40–60 papers/hour objective remains an end-to-end objective; no extraction
 or task-registration rate is reported as satisfying it.
+
+The first continuation slice completed all 20 papers at
+`2026-12-08T00:29:59.859777Z`, raising extraction to 520. From its controller
+intent at `00:16:22.089187Z`, it took 817.770590 seconds (88.0443 papers/hour
+for extraction only) and added 33 settled requests, $0.045814775. No paper in
+this slice was deferred. These measurements do not establish full-pipeline
+throughput.
+
+`scripts/aps_ner_mainline_review.py` now prepares an explicit one-paper review
+view. Every view retains the complete original capture-batch inventory, all
+20 paper states/completion references, and any separate exception references.
+The selected DOI and packet are exact; the other papers are neither accepted
+nor removed from the denominator. The process-local adapter runs the original
+candidate/window/anchor reader unchanged and restores the original functions
+on exit. An ordinary reader without this explicit scope cannot silently accept
+the resulting scoped sheet. Production readers still require corresponding
+explicit support and all existing admission gates.
+
+Fifteen new synthetic checks passed, including complete batch partitioning,
+rejection of foreign or missing members, exact selected packets, immutable
+evidence, restoration after failure, and rejection of cross-paper rows. Real
+preparation and independent source-sheet replay completed for all 20 new
+papers. Four eligible candidates belong to one paper; the other papers retain
+their held/no-target and coverage obligations. This preparation made no model
+requests and did not change the queue or ledger.
+
+The frozen adapter is
+`reports/mainline-review-code/59c13a0e79b4894f8abdc0d6652326651ba7d49419f47b693e5b0bdc8e0d7bf9/aps_ner_mainline_review.py`.
+The complete private preparation report is
+`reports/aps-mainline-review-preparation-db86d2bac2c070449669bb25bc7ab3a838baed97bb850467ea5da414c2824d0f.json`.
+Preparation used 287.552536 seconds at 0.59894 mean cores and 203,898,880 peak
+RSS bytes, without an emergency hold. It grants no paid dispatch, scientific
+acceptance, coverage completion, or publication.
+
+Before paid mainline review, implement a one-shot audit transaction that can
+retain a known-cost HTTP-200 scientific-output failure as a paper task. The
+historical generic audit path classifies parser failures as `provider_failed`
+and creates a global provider hold. Existing provider holds must remain
+protected; do not clear them or use that old classification as a bypass.
