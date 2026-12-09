@@ -14,7 +14,7 @@ from uuid import UUID
 
 import sqlalchemy as sa
 
-from materials_aps_catalogue_review import instant, registration_plan, verify_candidate_context
+from materials_aps_catalogue_review import instant, registration_plan, verify_candidate_context, paper_anchor_link_matches
 from materials_aps_ner_target import target_identity
 from models.db import Base, get_session_factory
 from services.source_lifecycle import resolve_paper_lifecycle, resolve_work_lifecycle
@@ -113,7 +113,7 @@ async def preflight(db, plan, pin, target):
         and paper["id_scheme"] == "doi"
         and paper["doi"].lower() == plan["source"]["doi"]
         and paper["status"] == "published"
-        and paper["related_paper_id"] is None,
+        and paper_anchor_link_matches(plan, paper),
         "paper_anchor_changed",
     )
     status = (await resolve_paper_lifecycle(db, [paper["id"]])).get(paper["id"])

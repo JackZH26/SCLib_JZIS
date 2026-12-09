@@ -200,7 +200,7 @@ def selected_plan(root, plan_sha256=None):
     value = json.loads(path.read_bytes())
     if (
         digest(value) != plan_sha256
-        or value["schema"] not in {"aps-catalogue-registration-plan/1", "aps-catalogue-registration-plan/2"}
+        or value["schema"] not in {"aps-catalogue-registration-plan/1", "aps-catalogue-registration-plan/2", "aps-catalogue-registration-plan/3"}
         or value["scientific_acceptance"] is not False
         or value["published"] is not False
     ):

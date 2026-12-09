@@ -94,7 +94,8 @@ def source_metadata(root, verified):
     )
 
 
-def project(verified, metadata, source, observation, observation_sha256, *, retain_unmerged_candidates=False):
+def project(verified, metadata, source, observation, observation_sha256, *, retain_unmerged_candidates=False,
+            related_observation=None, related_observation_sha256=None):
     """Internal pure projection of already verified private inputs; no authority."""
     require(digest(observation) == observation_sha256, "catalogue_observation_changed")
     require(
@@ -138,14 +139,24 @@ def project(verified, metadata, source, observation, observation_sha256, *, reta
         "existing_identity_requires_explicit_review",
     )
     require(type(retain_unmerged_candidates) is bool, "explicit_candidate_policy_required")
+    require((related_observation is None and related_observation_sha256 is None)
+            or (retain_unmerged_candidates and isinstance(related_observation, dict)
+                and isinstance(related_observation_sha256, str)),
+            "explicit_related_observation_policy_required")
     context = None
     version = VERSION
     if retain_unmerged_candidates:
         from materials_aps_catalogue_review import candidate_context, PROPOSAL_CANDIDATES_VERSION
         require(metadata["identifiers"].get("arxiv") == source["provider_arxiv_literal"],
                 "provider_declaration_changed")
-        context = candidate_context(source, observation, observation_sha256)
-        version = PROPOSAL_CANDIDATES_VERSION
+        if related_observation is not None:
+            from materials_aps_catalogue_review import related_candidate_context, PROPOSAL_RELATED_VERSION
+            context = related_candidate_context(source, observation, observation_sha256,
+                                                related_observation, related_observation_sha256)
+            version = PROPOSAL_RELATED_VERSION
+        else:
+            context = candidate_context(source, observation, observation_sha256)
+            version = PROPOSAL_CANDIDATES_VERSION
         paper = next(p for p in observation["papers"] if p["id"] == context["exact_aps_anchor"]["id"])
     else:
         require(len(observation["papers"]) == 1, "one_existing_aps_paper_required")

@@ -119,6 +119,92 @@ def candidate_context(source, observation, observation_sha256):
     )
 
 
+
+PROPOSAL_RELATED_VERSION = "aps-source-catalogue-proposal/3"
+CANDIDATES_RELATED_VERSION = "aps-unmerged-catalogue-candidates/2"
+ASSESSMENT_RELATED_VERSION = "aps-catalogue-assessment/3"
+
+
+def related_candidate_context(source, observation, observation_sha256,
+                              related_observation, related_observation_sha256):
+    """Retain one observed APS-to-candidate pointer without accepting identity."""
+    context = candidate_context(source, observation, observation_sha256)
+    require(isinstance(related_observation, dict)
+            and digest(related_observation) == related_observation_sha256,
+            "related_observation_changed")
+    value = related_observation
+    false_fields = {
+        "credentials_exported", "cross_source_identity_accepted", "existing_links_modified",
+        "identity_or_material_assignments_applied", "published", "scientific_acceptance",
+        "source_kind_approval", "source_verification_refreshed", "target_designated_for_import",
+        "related_target_rows_fetched",
+    }
+    fields = false_fields | {
+        "base_observation_sha256", "database_writes", "fingerprint", "observed_at",
+        "paper_work_maps", "papers", "probe_source_sha256", "provider_calls",
+        "read_only_transaction_verified", "related_paper_ids_observed", "schema",
+        "source_linked_material_candidates", "source_plan_sha256", "source_relation",
+        "work_candidates",
+    }
+    require(set(value) == fields
+            and value["schema"] == "aps-catalogue-related-readonly-observation/1"
+            and all(value[k] is False for k in false_fields)
+            and value["read_only_transaction_verified"] is True
+            and value["related_paper_ids_observed"] is True
+            and type(value["database_writes"]) is int and value["database_writes"] == 0
+            and type(value["provider_calls"]) is int and value["provider_calls"] == 0
+            and value["base_observation_sha256"] == observation_sha256
+            and value["fingerprint"] == context["observed_target"]
+            and value["source_relation"] == observation["source_relation"]
+            and value["source_relation"].get("identity_accepted", False) is False
+            and not value["paper_work_maps"] and not value["work_candidates"]
+            and not value["source_linked_material_candidates"],
+            "related_readonly_context_required")
+    require(all(isinstance(value[k], str) and re.fullmatch(r"[a-f0-9]{64}", value[k])
+                for k in ("source_plan_sha256", "probe_source_sha256")),
+            "related_observation_source_pin")
+    require(instant(value["observed_at"]) >= instant(observation["observed_at"]),
+            "related_observation_predates_base")
+    papers = value["papers"]
+    require(isinstance(papers, list) and len(papers) == len(observation["papers"])
+            and all(isinstance(p, dict) and "related_paper_id" in p for p in papers)
+            and [{k: v for k, v in p.items() if k != "related_paper_id"} for p in papers]
+            == observation["papers"], "related_whole_paper_set_changed")
+    anchor = context["exact_aps_anchor"]["id"]
+    extras = {p["id"] for p in context["unmerged_paper_candidates"]}
+    # This protocol preserves only the bounded shape actually observed.
+    # It neither traverses arbitrary pointers nor accepts a cross-source work map.
+    require(any(p["id"] == anchor and isinstance(p["related_paper_id"], str)
+                and p["related_paper_id"] in extras for p in papers)
+            and all(p["related_paper_id"] is None for p in papers if p["id"] != anchor),
+            "related_single_anchor_pointer_required")
+    context.update(
+        schema=CANDIDATES_RELATED_VERSION,
+        full_related_observation=deepcopy(value),
+        related_observation_sha256=related_observation_sha256,
+        retained_paper_links=[
+            dict(paper_id=p["id"], related_paper_id=p["related_paper_id"],
+                 row_sha256=p["row_sha256"]) for p in papers
+        ],
+        existing_links_modified=False,
+        related_links_are_metadata_only=True,
+    )
+    return context
+
+
+def context_protocol_version(context):
+    if context is None:
+        return "1"
+    if context["schema"] == CANDIDATES_VERSION:
+        return "2"
+    require(context["schema"] == CANDIDATES_RELATED_VERSION, "candidate_protocol_version")
+    return "3"
+
+
+def assessment_version(context):
+    return "aps-catalogue-assessment/" + context_protocol_version(context)
+
+
 def proposal_candidate_context(proposal):
     """Reject context grafts and preserve exact bindings through assessment."""
     context = proposal.get("unmerged_candidate_context")
@@ -129,14 +215,20 @@ def proposal_candidate_context(proposal):
                 and all("unmerged_candidate_context" not in w.get("identity_metadata", {}) for w in works),
                 "legacy_candidate_context_graft")
         return None
-    require(proposal["schema"] == PROPOSAL_CANDIDATES_VERSION and isinstance(context, dict),
+    require(proposal["schema"] in {PROPOSAL_CANDIDATES_VERSION, PROPOSAL_RELATED_VERSION} and isinstance(context, dict),
             "explicit_candidate_protocol_required")
     manifest = proposal["source_manifest"]
-    require(context == candidate_context(proposal["source"], context["full_observation"],
-                                         proposal["catalogue_observation_sha256"]), "candidate_context_changed")
+    expected_context = (
+        related_candidate_context(proposal["source"], context["full_observation"],
+                                  proposal["catalogue_observation_sha256"],
+                                  context["full_related_observation"], context["related_observation_sha256"])
+        if proposal["schema"] == PROPOSAL_RELATED_VERSION else
+        candidate_context(proposal["source"], context["full_observation"], proposal["catalogue_observation_sha256"])
+    )
+    require(context == expected_context, "candidate_context_changed")
     require(proposal["existing_paper_anchor"] == context["exact_aps_anchor"]
             and proposal["observed_target"] == context["observed_target"]
-            and manifest["schema"] == PROPOSAL_CANDIDATES_VERSION
+            and manifest["schema"] == proposal["schema"]
             and manifest["unmerged_candidate_context"] == context
             and digest(manifest) == proposal["source_manifest_sha256"]
             and len(works) == 1 and works[0]["canonical_arxiv_id"] is None
@@ -154,12 +246,25 @@ def plan_candidate_context(plan):
                 and "unmerged_candidate_context" not in plan
                 and "unmerged_candidate_context" not in plan["assessment"], "legacy_plan_context_graft")
         return None
-    require(plan["schema"] == "aps-catalogue-registration-plan/2"
+    require(plan["schema"] == "aps-catalogue-registration-plan/" + context_protocol_version(context)
             and plan["unmerged_candidate_context"] == context
             and plan["assessment"]["unmerged_candidate_context"] == context
             and plan["existing_paper_anchor"] == context["exact_aps_anchor"]
             and plan["observed_target"] == context["observed_target"], "candidate_plan_context_changed")
     return context
+
+
+def paper_anchor_link_matches(plan, paper):
+    """Only the explicit retained-link protocol accepts its pinned anchor pointer."""
+    context = plan_candidate_context(plan)
+    if context is not None and context["schema"] == CANDIDATES_RELATED_VERSION:
+        expected = [item for item in context["retained_paper_links"]
+                    if item["paper_id"] == plan["existing_paper_anchor"]["id"]]
+        return (len(expected) == 1
+                and paper["id"] == expected[0]["paper_id"]
+                and digest(dict(paper)) == expected[0]["row_sha256"]
+                and paper["related_paper_id"] == expected[0]["related_paper_id"])
+    return paper["related_paper_id"] is None
 
 
 async def verify_candidate_context(db, plan, *, for_update=False):
@@ -194,7 +299,12 @@ async def verify_candidate_context(db, plan, *, for_update=False):
     rows = [dict(row) for row in (await db.execute(query)).mappings().all()]
     require([(p["id"], digest(p)) for p in rows] == [(p["id"], p["row_sha256"]) for p in expected],
             "candidate_rows_or_matching_set_changed")
-    require(all(p["related_paper_id"] is None for p in rows), "existing_cross_source_paper_link")
+    if context["schema"] == CANDIDATES_RELATED_VERSION:
+        require([(p["id"], p["related_paper_id"], digest(p)) for p in rows]
+                == [(p["paper_id"], p["related_paper_id"], p["row_sha256"])
+                    for p in context["retained_paper_links"]], "retained_paper_links_changed")
+    else:
+        require(all(p["related_paper_id"] is None for p in rows), "existing_cross_source_paper_link")
     statuses = await resolve_paper_lifecycle(db, ids)
     require(all(statuses.get(i) == "published" and not lifecycle_review_required(statuses.get(i)) for i in ids),
             "candidate_local_lifecycle_hold")
@@ -341,7 +451,7 @@ def assess(
             "source_scoped_material_assignment_changed",
         )
     value = dict(
-        schema=ASSESSMENT_CANDIDATES_VERSION if context is not None else VERSION,
+        schema=assessment_version(context),
         proposal_report_sha256=proposal_report_sha256,
         proposal_sha256=digest(proposal),
         lifecycle_witness_sha256=witness_sha256,
@@ -434,9 +544,15 @@ def prepare(
     observation = load_canonical(
         root, "catalogue-readonly-observation-", observation_pin
     )
+    related = None
+    related_pin = None
+    if proposal["schema"] == PROPOSAL_RELATED_VERSION:
+        related_pin = proposal["unmerged_candidate_context"]["related_observation_sha256"]
+        related = load_canonical(root, "catalogue-related-readonly-observation-", related_pin)
     reconstructed = project(
         verified, metadata, source, observation, observation_pin,
-        retain_unmerged_candidates=proposal["schema"] == PROPOSAL_CANDIDATES_VERSION,
+        retain_unmerged_candidates=proposal["schema"] in {PROPOSAL_CANDIDATES_VERSION, PROPOSAL_RELATED_VERSION},
+        related_observation=related, related_observation_sha256=related_pin,
     )
     require(
         reconstructed == {k: v for k, v in proposal.items() if k != "source_verifier"},
@@ -461,7 +577,7 @@ def prepare(
 def registration_plan(proposal, assessment, expected_assessment_sha256):
     """Bounded rows from an authored assessment, still not permission to commit."""
     context = proposal_candidate_context(proposal)
-    version = ASSESSMENT_CANDIDATES_VERSION if context is not None else VERSION
+    version = assessment_version(context)
     require(
         digest(assessment) == expected_assessment_sha256
         and assessment["schema"] == version
@@ -497,7 +613,7 @@ def registration_plan(proposal, assessment, expected_assessment_sha256):
     )
     rows["paper_work_map"][0]["review_status"] = "accepted"
     manifest = dict(
-        schema="aps-catalogue-registration-manifest/2" if context is not None else "aps-catalogue-registration-manifest/1",
+        schema="aps-catalogue-registration-manifest/" + context_protocol_version(context),
         original_proposal_sha256=digest(proposal),
         assessment_sha256=expected_assessment_sha256,
         source=proposal["source"],
@@ -535,7 +651,7 @@ def registration_plan(proposal, assessment, expected_assessment_sha256):
         )
     ]
     value = dict(
-        schema="aps-catalogue-registration-plan/2" if context is not None else "aps-catalogue-registration-plan/1",
+        schema="aps-catalogue-registration-plan/" + context_protocol_version(context),
         source_proposal=deepcopy(proposal),
         source=proposal["source"],
         existing_paper_anchor=deepcopy(proposal["existing_paper_anchor"]),
