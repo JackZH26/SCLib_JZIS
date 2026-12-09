@@ -2,7 +2,7 @@ import Link from "@/components/AppLink";
 import { listAdmittedTcResults } from "@/lib/api";
 import { MaterialsDownloads } from "@/components/MaterialsDownloads";
 import type { MaterialsSearchParams } from "@/lib/materials-browser";
-import { admittedPressureLabel, admittedTcLabel, materialDisplay, tcCriteria, type AdmittedTcPage } from "@/lib/materials-vnext";
+import { admittedPressureLabel, admittedTcLabel, materialDisplay, tcCriteria, tcSourceQualificationLabels, type AdmittedTcPage } from "@/lib/materials-vnext";
 import { FormulaDisplay } from "@/components/FormulaDisplay";
 import { renderSourceNotation, sourceNotationLabel } from "@/lib/source-notation";
 import { LatexText } from "@/components/LatexText";
@@ -34,21 +34,32 @@ export function MaterialsVNextResults({ data }: { data: AdmittedTcPage }) {
           {reported(row.sample_form) && <p className="materials-vnext-secondary"><LatexText>{row.sample_form!}</LatexText></p>}
           {row.substrate && <p className="materials-vnext-secondary">Substrate: <LatexText>{row.substrate}</LatexText></p>}
         </td>
-        <td className="materials-vnext-tc"><LatexText>{admittedTcLabel(row)}</LatexText></td>
+        <td className="materials-vnext-tc"><LatexText>{admittedTcLabel(row)}</LatexText>
+          {row.source_qualifications?.map(q => <p className="materials-vnext-secondary" key={q.metadata_sha256}>{tcSourceQualificationLabels[q.kind]}</p>)}
+        </td>
         <td>{row.criterion === "unspecified" && row.criterion_raw ? "Criterion not classified" : (tcCriteria[row.criterion] ?? row.criterion)}
           {row.criterion_raw && <p className="materials-vnext-secondary">Reported criterion: <LatexText>{row.criterion_raw}</LatexText></p>}
           <p className="materials-vnext-secondary"><LatexText>{row.method_raw ?? (row.method === "unspecified" ? "Method not specified" : row.method.replaceAll("_", " "))}</LatexText></p></td>
         <td><LatexText>{admittedPressureLabel(row)}</LatexText>{row.measurement_context && (row.measurement_context.length > 240
           ? <details className="materials-vnext-evidence"><summary>Read measurement context</summary><p><LatexText>{row.measurement_context}</LatexText></p></details>
           : <p className="materials-vnext-secondary"><LatexText>{row.measurement_context}</LatexText></p>)}</td>
-        <td><a className="site-text-link" href={row.source_url} target="_blank" rel="noreferrer">{row.paper_id.replace("arxiv:", "arXiv ")}</a>
+        <td><a className="site-text-link" href={row.source_url} target="_blank" rel="noreferrer">{row.paper_id.replace(/^arxiv:/, "arXiv ").replace(/^aps:/, "APS ")}</a>
           <p className="materials-vnext-review">{row.review.per_record_checked ? "Model source checked" : "Batch sample passed"}</p>
           <details className="materials-vnext-evidence"><summary>Evidence &amp; context</summary>
             <p><LatexText>{row.paper_title}</LatexText></p><p>Source version: {row.source_versions.join(", ") || "Not supplied"}</p>
-            <p>Tc as written: <LatexText math>{row.quantity.raw}</LatexText></p>
+            <p>{row.source_qualifications?.some(q => q.kind === "approximate_figure_value") ? "Extracted text wording:" : "Tc as written:"} <LatexText math>{row.quantity.raw}</LatexText></p>
+            {Boolean(row.source_qualifications?.length) && <div>
+              <p>Source qualification:</p>
+              {row.source_qualifications?.map(q => <div key={q.metadata_sha256}>
+                <p>{q.summary}</p>
+                {q.prior_source_judgments.map(j => <p key={j.generation}>Earlier source check ({j.generation === "original_text" ? "original text" : "superseded zero-resistance interpretation"}): {j.verdict}.</p>)}
+              </div>)}
+            </div>}
             {row.compositions.map((c, i) => <p key={i}>Reported composition: <ReportedFormula formula={c.formula} />{c.basis === "unresolved" ? " · basis not resolved" : ` · ${c.basis}`}</p>)}
-            <ul>{Array.from(new Map(row.evidence.map(e => [e.locator, e])).values()).map(e => <li key={e.locator}>
-              <a className="site-text-link" href={`${row.source_url}${e.page ? `#page=${e.page}` : ""}`} target="_blank" rel="noreferrer">{e.page ? `Read source, page ${e.page}` : "Read original source"}</a>
+            <ul>{Array.from(new Map(row.evidence.map(e => [JSON.stringify([e.locator, e.evidence_kind ?? "text", e.quote_sha256, e.image_sha256]), e])).entries()).map(([key, e]) => <li key={key}>
+              <a className="site-text-link" href={`${row.source_url}${e.page && row.paper_id.startsWith("arxiv:") ? `#page=${e.page}` : ""}`} target="_blank" rel="noreferrer">{row.paper_id.startsWith("aps:") ? "Open publisher record" : e.page ? `Read source, page ${e.page}` : "Read original source"}</a>
+              {row.paper_id.startsWith("aps:") && e.page && <span> · Source page {e.page}</span>}
+              {e.evidence_kind === "figure" && <span> · {e.figure_panel} · {e.image_role === "detail" ? "figure detail" : "full page image"}</span>}
               {!e.page && <span> · {e.locator}</span>}
             </li>)}</ul>
             <p>{row.review.per_record_checked ? "This result received a model check against its original source." : "This result belongs to a passing sampled batch; it has not been checked individually."} Independent domain review is pending.</p>

@@ -3,7 +3,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MaterialsVNext, MaterialsVNextResults } from "@/components/MaterialsVNext";
 import MaterialDetailPage, { generateMetadata } from "@/app/materials/[id]/page";
 import { getMaterial, getMaterialsDataset, listAdmittedTcResults, me, PUBLIC_API_BASE } from "@/lib/api";
-import { admittedTcLabel, type AdmittedTcPage, type AdmittedTcResult } from "@/lib/materials-vnext";
+import { admittedTcLabel, tcSourceQualificationLabels, type AdmittedTcPage, type AdmittedTcResult, type TcSourceQualification } from "@/lib/materials-vnext";
+
+import publicScopeViews from "../helpers/aps-source-qualifications-public.json";
+import graphicalEvidenceViews from "../helpers/aps-graphical-evidence-public.json";
 
 vi.mock("@/lib/api", async importOriginal => ({ ...await importOriginal<typeof import("@/lib/api")>(), listAdmittedTcResults: vi.fn(), getMaterial: vi.fn(), getMaterialsDataset: vi.fn(), me: vi.fn() }));
 const result = (overrides: Partial<AdmittedTcResult> = {}): AdmittedTcResult => ({
@@ -62,6 +65,52 @@ it("retains equal Tc results with different samples and criteria, with English e
   expect(document.body).toHaveTextContent("Source version: v2");
   expect(document.body).toHaveTextContent("Independent domain review is pending");
   expect(document.body.textContent).not.toMatch(/[\u4e00-\u9fff]/);
+});
+
+it.each((publicScopeViews as TcSourceQualification[]).filter((q, i, all) => all.findIndex(x => x.kind === q.kind) === i))(
+  "shows the reviewed $kind qualification in English without exposing private provenance", q => {
+    const figure = q.kind === "approximate_figure_value";
+    render(<MaterialsVNextResults data={page([result({ paper_id: "aps:10.1103/5qvz-d3vl",
+      source_url: "https://doi.org/10.1103/5qvz-d3vl", source_versions: [],
+      value_kelvin: 3.8, quantity: { raw: "approximately 3.8 K", unit: "K", approximate: figure },
+      criterion: "unspecified", criterion_raw: figure ? "1% of Rn" : null,
+      pressure_regime: "unknown", measurement_context: null,
+      source_qualifications: [q],
+      evidence: [{ locator: "pdf_page:2", page: 2, quote_sha256: "a".repeat(64), field_paths: ["tc"] }],
+    })])} />);
+    expect(screen.getByText(tcSourceQualificationLabels[q.kind])).toBeInTheDocument();
+    expect(screen.getByText(q.summary)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open publisher record" })).toHaveAttribute("href", "https://doi.org/10.1103/5qvz-d3vl");
+    expect(document.body).toHaveTextContent("Source page 2");
+    expect(document.body).toHaveTextContent("Source version: Not supplied");
+    expect(document.body).not.toHaveTextContent("Source version: v1");
+    if (figure) {
+      expect(screen.getByText("≈ 3.8 K")).toBeInTheDocument();
+      expect(document.body).toHaveTextContent("Earlier source check (original text): indeterminate");
+      expect(document.body).toHaveTextContent("Earlier source check (superseded zero-resistance interpretation): incorrect");
+    }
+    expect(document.body.textContent).not.toMatch(/[\u4e00-\u9fff]|\/Users\/|\/data\/|provider_response/);
+  });
+
+it("keeps a full page and figure detail distinct without inventing a text quotation or PDF link", () => {
+  const example = graphicalEvidenceViews[0];
+  render(<MaterialsVNextResults data={page([result({ formula: "2H-Ta2S3Se", sample_label: "Device 1",
+    paper_id: "aps:10.1103/5qvz-d3vl", source_url: "https://doi.org/10.1103/5qvz-d3vl", source_versions: [],
+    value_kelvin: 3.8, quantity: { raw: "approximately 3.8 K", unit: "K", approximate: true },
+    criterion: "unspecified", criterion_raw: "1% of Rn", pressure_regime: "unknown", measurement_context: null,
+    source_qualifications: [example.qualification as TcSourceQualification],
+    evidence: example.evidence as AdmittedTcResult["evidence"],
+  })])} />);
+  const links = screen.getAllByRole("link", { name: "Open publisher record" });
+  expect(links).toHaveLength(2);
+  for (const link of links) expect(link).toHaveAttribute("href", "https://doi.org/10.1103/5qvz-d3vl");
+  expect(document.body).toHaveTextContent("Figure1(b) · full page image");
+  expect(document.body).toHaveTextContent("Figure1(b) · figure detail");
+  expect(document.body).toHaveTextContent("Extracted text wording:");
+  expect(document.body).not.toHaveTextContent("Tc as written:");
+  expect(screen.getByText("≈ 3.8 K")).toBeInTheDocument();
+  expect(example.evidence.every(e => e.quote_sha256 === null && e.evidence_kind === "figure")).toBe(true);
+  expect(document.body.textContent).not.toMatch(/[\u4e00-\u9fff]|\/Users\/|\/data\/|provider_response/);
 });
 
 it.each([

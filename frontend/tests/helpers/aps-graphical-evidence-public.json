@@ -1,0 +1,132 @@
+[
+  {
+    "qualification": {
+      "approximate_value_only": true,
+      "experimental_uncertainty_assigned": false,
+      "field_value_assigned": false,
+      "figure_panel": "Figure1(b)",
+      "kind": "approximate_figure_value",
+      "metadata_sha256": "25f967089b26332215c9e575e31b5aec712d7520b7c1cb164a0a799a141aac48",
+      "numerical_digitization_performed": false,
+      "page": 2,
+      "policy": "aps-ta-original-figure-formal-tc-qualification/1",
+      "pressure_value_assigned": false,
+      "prior_source_judgments": [
+        {
+          "generation": "original_text",
+          "verdict": "indeterminate"
+        },
+        {
+          "generation": "superseded_zero",
+          "verdict": "incorrect"
+        }
+      ],
+      "quantity_sha256": "2f16b4a48548c158552d021d1052cd56e1c3d2fbbca3c84ee9cb07a6085c701a",
+      "scope": "bound_source_assertion_not_whole_paper",
+      "source_hashes": [
+        "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+        "4eb7c3a397575fcff44df027a993c64838a27104cc71102691e15ba2aa811ab4",
+        "5d18c0ff4b7884823b4f460adebf82a17cf69e8dbf8de45f95bdbbdea86eebf7"
+      ],
+      "summary": "This device's approximate formal Tc is supported by its point in original Figure 1(b), linked to the 1%-of-Rn definition. It is not obtained by equating zero resistance with that criterion. The unchanged quantity raw wording comes from the original text extraction, not an individual numeric plot label. No numerical digitization, experimental uncertainty, zero field or ambient pressure is assigned. Earlier text-only and zero-resistance source judgments remain distinct historical records.",
+      "version": "tc-source-qualification-public/1"
+    },
+    "evidence": [
+      {
+        "document_sha256": "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+        "evidence_kind": "figure",
+        "field_paths": [
+          "/results/0/quantity/value",
+          "/results/0/quantity/approximate"
+        ],
+        "figure_panel": "Figure1(b)",
+        "image_role": "full_page",
+        "image_sha256": "4eb7c3a397575fcff44df027a993c64838a27104cc71102691e15ba2aa811ab4",
+        "locator": "pdf_page:2:Figure1(b)",
+        "page": 2,
+        "qualification_sha256": "25f967089b26332215c9e575e31b5aec712d7520b7c1cb164a0a799a141aac48",
+        "quote_sha256": null
+      },
+      {
+        "document_sha256": "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+        "evidence_kind": "figure",
+        "field_paths": [
+          "/results/0/quantity/value",
+          "/results/0/quantity/approximate"
+        ],
+        "figure_panel": "Figure1(b)",
+        "image_role": "detail",
+        "image_sha256": "5d18c0ff4b7884823b4f460adebf82a17cf69e8dbf8de45f95bdbbdea86eebf7",
+        "locator": "pdf_page:2:Figure1(b)",
+        "page": 2,
+        "qualification_sha256": "25f967089b26332215c9e575e31b5aec712d7520b7c1cb164a0a799a141aac48",
+        "quote_sha256": null
+      }
+    ]
+  },
+  {
+    "qualification": {
+      "approximate_value_only": true,
+      "experimental_uncertainty_assigned": false,
+      "field_value_assigned": false,
+      "figure_panel": "Figure1(b)",
+      "kind": "approximate_figure_value",
+      "metadata_sha256": "e7c02af0823b11ad4a48f03c2aa5425b2318a1fff1cafad96d38e1526edb1d1c",
+      "numerical_digitization_performed": false,
+      "page": 2,
+      "policy": "aps-ta-original-figure-formal-tc-qualification/1",
+      "pressure_value_assigned": false,
+      "prior_source_judgments": [
+        {
+          "generation": "original_text",
+          "verdict": "indeterminate"
+        },
+        {
+          "generation": "superseded_zero",
+          "verdict": "incorrect"
+        }
+      ],
+      "quantity_sha256": "2f16b4a48548c158552d021d1052cd56e1c3d2fbbca3c84ee9cb07a6085c701a",
+      "scope": "bound_source_assertion_not_whole_paper",
+      "source_hashes": [
+        "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+        "4eb7c3a397575fcff44df027a993c64838a27104cc71102691e15ba2aa811ab4",
+        "5d18c0ff4b7884823b4f460adebf82a17cf69e8dbf8de45f95bdbbdea86eebf7"
+      ],
+      "summary": "This device's approximate formal Tc is supported by its point in original Figure 1(b), linked to the 1%-of-Rn definition. It is not obtained by equating zero resistance with that criterion. The unchanged quantity raw wording comes from the original text extraction, not an individual numeric plot label. No numerical digitization, experimental uncertainty, zero field or ambient pressure is assigned. Earlier text-only and zero-resistance source judgments remain distinct historical records.",
+      "version": "tc-source-qualification-public/1"
+    },
+    "evidence": [
+      {
+        "document_sha256": "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+        "evidence_kind": "figure",
+        "field_paths": [
+          "/results/0/quantity/value",
+          "/results/0/quantity/approximate"
+        ],
+        "figure_panel": "Figure1(b)",
+        "image_role": "full_page",
+        "image_sha256": "4eb7c3a397575fcff44df027a993c64838a27104cc71102691e15ba2aa811ab4",
+        "locator": "pdf_page:2:Figure1(b)",
+        "page": 2,
+        "qualification_sha256": "e7c02af0823b11ad4a48f03c2aa5425b2318a1fff1cafad96d38e1526edb1d1c",
+        "quote_sha256": null
+      },
+      {
+        "document_sha256": "376cacb653b6dc9c4ed5ef88e639fecd65b2c544812addb1dc4d2aa313e66260",
+        "evidence_kind": "figure",
+        "field_paths": [
+          "/results/0/quantity/value",
+          "/results/0/quantity/approximate"
+        ],
+        "figure_panel": "Figure1(b)",
+        "image_role": "detail",
+        "image_sha256": "5d18c0ff4b7884823b4f460adebf82a17cf69e8dbf8de45f95bdbbdea86eebf7",
+        "locator": "pdf_page:2:Figure1(b)",
+        "page": 2,
+        "qualification_sha256": "e7c02af0823b11ad4a48f03c2aa5425b2318a1fff1cafad96d38e1526edb1d1c",
+        "quote_sha256": null
+      }
+    ]
+  }
+]

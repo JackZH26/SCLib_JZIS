@@ -1,0 +1,54 @@
+{
+  "schema": "aps-catalogue-readonly-observation/1",
+  "observed_at": "2026-12-08T09:09:15.911278+00:00",
+  "source_relation": {
+    "doi": "10.1103/fbwl-c5x7",
+    "arxiv_id": null,
+    "provider_arxiv_literal": null,
+    "provider_revision": null,
+    "metadata_sha256": "5684d6abf787c7f17a3965924d34fb5fb6aba092f905578294b060e5813a19fa",
+    "manifest_sha256": "5f53e93486cd406949451e1d6d4c5cf6c018b45b487f6dc1bef58a692b5941a8",
+    "staging_sha256": "4ea2835e5bca05a48a44ef80d4b38aef9abed6fcde8136a78dac9277928bdfa1",
+    "original_capture_id": "b71381a661c81d723d337dba0781a98f5462fd20c961cd6b89ffa52b47347f02",
+    "bag_sha256": "f5608328f879c682b10e4d4e6be65ad4a096602dcc3c14b7f314ec2ac8480c8e",
+    "declaration_basis": "exact_aps_metadata_identifiers_doi",
+    "identity_accepted": false
+  },
+  "fingerprint": {
+    "identity_sha256": "9a25d16fa2408e97d8824d49a6822a2bc3a8d40b103992e3add7195596ee61ce",
+    "schema_sha256": "66834fbb9e5e4a00e0efc335a142d665bf6cbba11e93ab17e09751c248527cd1"
+  },
+  "papers": [
+    {
+      "id": "aps:10.1103/fbwl-c5x7",
+      "row_sha256": "7ee7fc0da55795790c3c146eeca9c1bcc26d85e6cc1f819927b0cb7f310970d4",
+      "source": "aps",
+      "id_scheme": "doi",
+      "external_id": "10.1103/fbwl-c5x7",
+      "doi": "10.1103/fbwl-c5x7",
+      "paper_status": "published"
+    },
+    {
+      "id": "arxiv:2601.04712",
+      "row_sha256": "eaf4c00a9bc5be0ef47327dcf9a965d2666aac78f7007c4b9b14636a03cffe41",
+      "source": "arxiv",
+      "id_scheme": "arxiv",
+      "external_id": "2601.04712",
+      "doi": "10.1103/fbwl-c5x7",
+      "paper_status": "published"
+    }
+  ],
+  "paper_work_maps": [],
+  "work_candidates": [],
+  "source_linked_material_candidates": [],
+  "read_only_transaction_verified": true,
+  "identity_or_material_assignments_applied": false,
+  "database_writes": 0,
+  "credentials_exported": false,
+  "target_designated_for_import": false,
+  "probe_source_sha256": "8fa046cddb7a6e493b8ea020a249d56afca75a6607a0bdb272568cc73dd55fa2",
+  "provider_calls": 0,
+  "source_verification_refreshed": false,
+  "source_kind_approval": false,
+  "published": false
+}

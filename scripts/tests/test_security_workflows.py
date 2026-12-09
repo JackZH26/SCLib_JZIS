@@ -495,6 +495,12 @@ class SecurityWorkflowTests(unittest.TestCase):
                     "35919294b89b3b229a2f0704958ec82190966292:"
                     "docs/pilot/materials-ner-mgb2-forensics-2026-10-13.md:generic-api-key:27"
                 ),
+                # Exact Docker container identifier, not an API credential;
+                # independently replay the immutable source bytes below.
+                (
+                    "35a7355e912e555929495fec6f30e492fb1f38cf:"
+                    "scripts/aps_ner_vps_admin.py:generic-api-key:23"
+                ),
             } | REVIEWED_FIXTURE_FINGERPRINTS | REVIEWED_SOURCE_DIGEST_FINGERPRINTS | REVIEWED_PRESSURE_TABLE_DIGEST_FINGERPRINTS | REVIEWED_AB2H24_DIGEST_FINGERPRINTS | REVIEWED_LAH10_DIGEST_FINGERPRINTS,
         )
 
@@ -506,6 +512,15 @@ class SecurityWorkflowTests(unittest.TestCase):
                          "89b0d41b6c9a0893e11e02b5c68e73b027b3d44ae05c185004ac8aac8a2a55e8")
         self.assertRegex(raw.decode().splitlines()[26],
                          r"^Implementation hash: `[a-f0-9]{64}`\. Tokenizer receipt hash: `[a-f0-9]{64}`\.$")
+
+    def test_historical_aps_container_identifier_exception_replays_exact_bytes(self) -> None:
+        raw = subprocess.check_output(
+            ["git", "show", "35a7355e912e555929495fec6f30e492fb1f38cf:scripts/aps_ner_vps_admin.py"],
+            cwd=ROOT, timeout=10,
+        )
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "7321d3d80bc4a8d646f2ff7b53aed31f9ce37d045e40f247b3532a0421ca80cc")
+        self.assertRegex(raw.decode().splitlines()[22], r'^API = "[a-f0-9]{64}"$')
 
     def test_original_delivery_request_id_exceptions_replay_historical_bytes(self) -> None:
         triage = json.loads((ROOT / "docs/reviews/2026-10-05/calculation-returns/historical-request-id-triage.json").read_text())
